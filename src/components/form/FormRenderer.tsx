@@ -117,6 +117,9 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
   const [ready, setReady] = useState<boolean[]>([]);
   const [drop, setDrop] = useState<{ idx: number; after: boolean } | null>(null);
   const [sending, setSending] = useState(false);
+  // Animated background: on when the design has one; anyone can pause it (and reduced motion stops it in CSS).
+  const fxOn = !!form.design.fx && form.design.fx.kind !== "none";
+  const [fxPaused, setFxPaused] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
   const [clientKey, setClientKey] = useState(newClientKey);
   const [formKey, setFormKey] = useState(0);
@@ -492,7 +495,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
           onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onInsertArtwork(insertAt.current, file); }} />
       )}
       <div
-        className={`qf-wrap qf-${L}${art ? "" : " noart"}${E ? " editing" : ""}`}
+        className={`qf-wrap qf-${L}${art ? "" : " noart"}${E ? " editing" : ""}${fxOn && fxPaused ? " fx-paused" : ""}`}
         data-qf={form.id}
         style={themeVars(t) as React.CSSProperties}
         onClickCapture={E ? onEditClick : undefined}
@@ -509,13 +512,21 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
         <div className="qf">
           {art && L !== "background" && <div className="qf-art"><img src={art} alt={`${form.title} artwork`} /></div>}
           {art && L === "background" && <div className="qf-bg"><img src={art} alt="" /></div>}
+          {fxOn && <div className="qf-fx" aria-hidden="true"><i /><i /><i /></div>}
           <div className="qf-main">
             {envelope || <div className={`qf-card${doors != null ? " qf-card-opening" : ""}${!E && env.on && envStage === "open" && coverShown ? " qf-env-arrived" : ""}`} ref={cardRef} style={doors != null ? { minHeight: doors } : undefined}>
               {showThanks || done ? thanks : coverShown ? coverPage
                 : <div className={cover.on && (opened || doors != null) && cover.effect !== "none" ? `qf-opened${cover.effect === "unveil" ? " qf-opened-unveil" : ""}` : undefined}>{head}{closedMessage ? <div className="qf-closed">{closedMessage}</div> : body}</div>}
               {doorsEl}
             </div>}
-            <div className="qf-powered">{isRsvp ? "RSVP" : "Order form"} by {businessName} · Powered by QueuedToGo</div>
+            <div className="qf-powered">
+              {isRsvp ? "RSVP" : "Order form"} by {businessName} · Powered by QueuedToGo
+              {fxOn && (
+                <button type="button" className="qf-fx-toggle" aria-pressed={fxPaused} tabIndex={ti} onClick={() => setFxPaused((p) => !p)}>
+                  {fxPaused ? "Play background animation" : "Pause background animation"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

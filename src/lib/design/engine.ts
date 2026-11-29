@@ -4,6 +4,7 @@
 // enums whitelisted, colours parsed), so the design JSON can come from anywhere and still only
 // produce safe CSS. Images are referenced by storage path only, never by arbitrary URL.
 
+import { fxCss, normalizeFx, type FxSettings } from "./fx";
 import { alphaMul, bestOn, cc, lum, mix, over, rgbOf, shade, readableOn } from "./color";
 import { FONT_CATALOG, FONT_GROUPS } from "./fonts";
 import { PRICEABLE, normalizePay, normalizePrices, normalizeTickets, type PaySettings, type TicketType } from "../pricing";
@@ -99,6 +100,8 @@ export type Design = {
   headArt: ArtSettings | null;
   /** Artwork on the cover page (for example the invitation card). */
   coverArt: ArtSettings | null;
+  /** Animated page background (snow, confetti, hearts...). */
+  fx: FxSettings;
 };
 export type FieldConfig = {
   display?: "list" | "buttons";
@@ -600,6 +603,7 @@ export function designCss(form: FormModel, assetBase: string): string {
   const pt = texLayer(form.design.page), ct = texLayer(form.design.card);
   if (pt) out += `${W}{${pt}}`;
   if (ct) out += `${W} .qf-card,${W} .qf-cover-door,${W} .qf-env-card{${ct}}`;
+  out += fxCss(W, form.design.fx);
   for (const el of elementsOf(form)) {
     // Options without their own overrides inherit the question's option CSS, so skip them.
     if (el.part === "opt" && !Object.keys(el.f?.config.optMeta?.[el.opt ?? -1]?.style ?? {}).length) continue;
@@ -654,6 +658,7 @@ export function normalizeDesign(raw: unknown): Design {
     adv: { progress: obj(d.adv).progress !== false, disableUntilValid: obj(d.adv).disableUntilValid === true },
     headArt: normalizeArt(d.headArt, artDefaultFor("head")),
     coverArt: normalizeArt(d.coverArt, artDefaultFor("cover")),
+    fx: normalizeFx(d.fx),
   };
 }
 

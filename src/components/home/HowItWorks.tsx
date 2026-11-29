@@ -42,7 +42,7 @@ const FLOWS: Flow[] = [
 const INCLUDED: { title: string; text: string }[] = [
   { title: "A QR code and a link", text: "Print it, post it or text it: guests open your form on any phone, no app needed." },
   { title: "Real-time texts and emails", text: "Guests are told when orders are ready, tickets are confirmed or RSVPs change." },
-  { title: "Templates and full design", text: "Ready-made looks for every kind of event, and every colour, font and layout yours to change." },
+  { title: "Templates and full design", text: "Ready-made looks for every kind of event, holiday themes with animated backgrounds like falling snow or confetti, and every colour, font and layout yours to change." },
   { title: "Your team, with roles", text: "Invite helpers as owners, admins or members, each seeing what they need." },
   { title: "Event-day tools", text: "A pickup screen, a daily summary, printed order tickets and labels, and a spreadsheet of every order." },
 ];

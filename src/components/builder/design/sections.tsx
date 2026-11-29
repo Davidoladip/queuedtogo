@@ -18,6 +18,9 @@ function lookList() {
   return templateLooks;
 }
 import { ArtUploader } from "../media-controls";
+import { ColorInput } from "../controls";
+import { FX, FX_AMOUNTS, FX_KINDS, FX_NONE, FX_SPEEDS, HOLIDAYS, MAX_FX_COLORS, fxPreviewTile, normalizeFx, type FxKind, type FxSettings } from "@/lib/design/fx";
+import { applyHoliday } from "@/lib/design/holidays-apply";
 import { TEMPLATES, applyTemplateLook } from "@/lib/templates";
 import { flyerSpec, type FlyerSpec } from "@/lib/design/flyer";
 import { Flyer } from "@/components/forms/Flyer";
@@ -547,8 +550,66 @@ export function resetAllStyles(d: FormModel) {
   d.design.card = { tex: "none", texColor: d.design.theme.text, texOp: 6, texScale: 14 };
 }
 
+// ---------------------------------------------------------------- Holiday themes and animated backgrounds
+export function SecFx() {
+  const { form, update, notify } = useDesign();
+  const fx = form.design.fx ?? FX_NONE;
+  const set = (patch: Partial<FxSettings>) => update((d) => { d.design.fx = normalizeFx({ ...(d.design.fx ?? FX_NONE), ...patch }); });
+  return (
+    <>
+      <div className="c">
+        <span className="cl">Holiday and seasonal themes</span>
+        <div className="looks-row hol-row" role="list">
+          {HOLIDAYS.map((h) => {
+            const tile = fxPreviewTile(normalizeFx(h.fx));
+            return (
+              <button key={h.key} type="button" role="listitem" className="look-chip" title={`Apply the ${h.name} theme`}
+                onClick={() => { update((d) => applyHoliday(d, h.key)); notify(`${h.name} theme applied. Use Undo to go back.`); }}>
+                <span className="hol-prev" aria-hidden="true" style={{ background: h.theme.page, backgroundImage: tile ?? undefined, backgroundSize: "100% 100%" }}>
+                  <span className="hol-card" style={{ background: h.theme.card }}><span style={{ background: h.theme.accent }} /></span>
+                </span>
+                <span>{h.name}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="hint">Changes colours, fonts and the background animation. Your questions, text and artwork stay as they are.</span>
+      </div>
+      <label className="c" htmlFor="fx-kind">
+        <span className="cl">Background animation</span>
+        <select id="fx-kind" value={fx.kind} onChange={(e) => set({ kind: e.target.value as FxKind, colors: [] })}>
+          {FX_KINDS.map((k) => <option key={k} value={k}>{FX[k].name}</option>)}
+        </select>
+      </label>
+      {fx.kind !== "none" && (
+        <>
+          <div className="c">
+            <span className="cl">Colours</span>
+            <div className="fx-colors">
+              {fx.colors.map((c, i) => (
+                <span key={i} className="fx-color">
+                  <ColorInput label={`Colour ${i + 1}`} value={c} onChange={(v) => { if (v) set({ colors: fx.colors.map((x, k) => (k === i ? v : x)) }); }} />
+                  {fx.colors.length > 1 && <button type="button" className="linkbtn" aria-label={`Remove colour ${i + 1}`} onClick={() => set({ colors: fx.colors.filter((_, k) => k !== i) })}>Remove</button>}
+                </span>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {fx.colors.length < MAX_FX_COLORS && <button type="button" className="btn small" onClick={() => set({ colors: [...fx.colors, form.design.theme.accent] })}>+ Add colour</button>}
+              <button type="button" className="linkbtn" onClick={() => set({ colors: [...FX[fx.kind].colors] })}>Use the default colours</button>
+            </div>
+          </div>
+          <CSeg label="How many" value={fx.amount} options={FX_AMOUNTS.map(([v, l]) => [v, l] as [FxSettings["amount"], string])} onPick={(v) => set({ amount: v })} />
+          <CSeg label="Speed" value={fx.speed} options={FX_SPEEDS.map(([v, l]) => [v, l] as [FxSettings["speed"], string])} onPick={(v) => set({ speed: v })} />
+          <span className="hint">The animation plays behind the form, never over the questions. Guests can pause it, and it stays still for anyone whose device is set to reduce motion.</span>
+        </>
+      )}
+    </>
+  );
+}
+
 export const SECTIONS: [string, string, () => ReactNode][] = [
   ["theme", "Global theme", SecTheme],
+  ["fx", "Holiday and animated backgrounds", SecFx],
   ["hart", "Heading artwork", SecHeadArt],
   ["element", "Individual element styles", SecElement],
   ["type", "Typography", SecType],

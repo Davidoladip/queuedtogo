@@ -139,7 +139,7 @@ with sync_playwright() as p:
     SUB = '.b-frame [data-sid="__submit"]'
     pg.get_by_role("tab", name="Design").click()
     names = pg.eval_on_selector_all(".dsec > summary", "els => els.map(e => e.childNodes[0].textContent.trim())")
-    check("design tab has the ten prototype sections plus heading artwork", names == ["Global theme", "Heading artwork", "Individual element styles", "Typography", "Buttons", "Text boxes and input fields",
+    check("design tab has the ten prototype sections plus heading artwork", names == ["Global theme", "Holiday and animated backgrounds", "Heading artwork", "Individual element styles", "Typography", "Buttons", "Text boxes and input fields",
         "Colours and brand palette", "Borders and corners", "Backgrounds and textures", "Artwork and images", "Advanced settings"], names)
 
     acc = pg.get_by_label("Buttons colour code", exact=True)
@@ -193,6 +193,31 @@ with sync_playwright() as p:
     pg.locator(".sub", has_text="Page background").locator(".texbtn", has_text="Dots").click()
     check("page texture applies", "data:image/svg+xml" in css_color(pg, ".b-frame .qf-wrap", "backgroundImage"))
     pg.locator(".dsec > summary", has_text="Backgrounds and textures").click()
+
+    # Holiday themes and animated backgrounds
+    pg.locator(".dsec > summary", has_text="Holiday and animated backgrounds").click()
+    sec = pg.locator(".dsec", has_text="Holiday and seasonal themes")
+    chips = sec.locator(".hol-row .look-chip")
+    chips.filter(has_text="Christmas").wait_for()
+    check("holiday themes are offered", chips.count() >= 12 and "Christmas" in chips.all_inner_texts() and "Halloween" in chips.all_inner_texts())
+    check("no animation until one is chosen", pg.locator(".b-frame .qf-fx").count() == 0)
+    chips.filter(has_text="Christmas").click(); pg.wait_for_timeout(300)
+    check("a holiday theme turns on its animation behind the form", pg.locator(".b-frame .qf-fx > i").count() == 3)
+    check("... and changes the colours", css_color(pg, ".b-frame .qf-wrap", "backgroundColor") == "rgb(15, 61, 46)")
+    check("the animation control shows the effect", sec.locator("#fx-kind").input_value() == "snow")
+    anim = pg.locator(".b-frame .qf-fx > i").first.evaluate("e => getComputedStyle(e).animationName")
+    check("the snow layers are animated", anim.startswith("qfx-snow-"), anim)
+    check("the particles are drawn as SVG tiles", "data:image/svg+xml" in pg.locator(".b-frame .qf-fx > i").nth(2).evaluate("e => getComputedStyle(e).backgroundImage"))
+    tog = pg.locator(".b-frame .qf-fx-toggle")
+    check("guests get a pause button", tog.count() == 1 and tog.inner_text() == "Pause background animation")
+    sec.locator("#fx-kind").select_option("confetti"); pg.wait_for_timeout(200)
+    check("switching to confetti uses confetti colours", sec.locator(".fx-color").count() == 4 and pg.locator(".b-frame .qf-fx > i").first.evaluate("e => getComputedStyle(e).animationName").startswith("qfx-confetti-"))
+    sec.get_by_role("button", name="Lots").click(); sec.get_by_role("button", name="Slow").click()
+    check("amount and speed can be set", sec.get_by_role("button", name="Lots").get_attribute("aria-pressed") == "true" and sec.get_by_role("button", name="Slow").get_attribute("aria-pressed") == "true")
+    sec.locator("#fx-kind").select_option("none"); pg.wait_for_timeout(200)
+    check("None removes the animation", pg.locator(".b-frame .qf-fx").count() == 0 and pg.locator(".b-frame .qf-fx-toggle").count() == 0)
+    chips.filter(has_text="Christmas").click(); pg.wait_for_timeout(200)
+    pg.locator(".dsec > summary", has_text="Holiday and animated backgrounds").click()
 
     # Individual element styles
     pg.locator('.b-frame [data-sid="__title"]').click()
