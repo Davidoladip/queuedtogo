@@ -22,7 +22,7 @@ export type DayJob = {
   answers: Record<string, Answer>;
 };
 
-const COUNTED = new Set(["choice", "dropdown", "multi", "sizes"]);
+const COUNTED = new Set(["choice", "dropdown", "multi", "sizes", "colors"]);
 
 export type Tally = { question: string; items: { item: string; count: number }[]; total: number };
 
@@ -41,7 +41,8 @@ export function tallyItems(jobs: Pick<DayJob, "answers">[]): Tally[] {
       const q = a.label || "Question";
       const v = a.value;
       const colour = (opt: string) => a.optionColours?.[opt] ? `${opt} · ${a.optionColours[opt].replace(/\s*\(#[0-9a-f]{3,8}\)$/i, "")}` : opt;
-      if (typeof v === "string") add(q, colour(v), 1);
+      if (a.type === "colors" && typeof v === "string") add(q, v.replace(/\s*\(#[0-9a-f]{3,8}\)$/i, ""), 1);
+      else if (typeof v === "string") add(q, colour(v), 1);
       else if (Array.isArray(v)) v.forEach((x) => add(q, colour(String(x)), 1));
       else if (v && typeof v === "object" && !("file" in v)) for (const [k, n] of Object.entries(v)) add(q, k, Number(n));
     }

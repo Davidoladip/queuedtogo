@@ -106,6 +106,16 @@ export function checkSubmission(form: FormModel, fd: Fields, now = Date.now()): 
         rsvpPick = { status: v as RsvpStatus, party };
         break;
       }
+      case "colors": {
+        // A colour-swatch question: the answer is the colour picked.
+        const v = text(fd.get(f.id));
+        filled = !!v;
+        if (!v) break;
+        const c = f.config.swatches ? pickColour(f.config.swatches, v) : null;
+        if (!c) { errors[f.id] = "Choose one of the colours shown."; break; }
+        value = c;
+        break;
+      }
       case "multi": {
         const vs = [...new Set(fd.getAll(f.id).map(text).filter(Boolean))];
         filled = vs.length > 0;
@@ -166,7 +176,7 @@ export function checkSubmission(form: FormModel, fd: Fields, now = Date.now()): 
       }
     }
     if (errors[f.id]) continue;
-    if (f.required && !filled) { errors[f.id] = f.type === "sizes" ? "Enter a quantity for at least one size." : f.type === "tickets" ? "Choose at least one ticket." : "This is required."; continue; }
+    if (f.required && !filled) { errors[f.id] = f.type === "sizes" ? "Enter a quantity for at least one size." : f.type === "tickets" ? "Choose at least one ticket." : f.type === "colors" ? "Choose a colour." : "This is required."; continue; }
 
     const answer: Answer = { label, type: f.type, value };
     if (filled && fieldIsPaid(f)) { const ls = fieldLines(f, fd); if (ls.length) answer.lines = ls; }
@@ -176,7 +186,7 @@ export function checkSubmission(form: FormModel, fd: Fields, now = Date.now()): 
       rsvp ??= rsvpPick;
     }
     // Colour chosen for the whole question.
-    const sw = f.config.swatches;
+    const sw = f.type === "colors" ? null : f.config.swatches;
     if (sw?.selectable) {
       const v = text(fd.get(`${f.id}__color`));
       if (v) { const c = pickColour(sw, v); if (!c) { errors[f.id] = "Choose one of the colours shown."; continue; } answer.colour = c; }
@@ -217,7 +227,7 @@ export function checkSubmission(form: FormModel, fd: Fields, now = Date.now()): 
   const consent = isRsvp ? form.settings.rsvp.texts && ticked && !!customer.phone : form.settings.notify.consent && ticked;
   const who = customer.name || customer.email || customer.phone || "Order";
   const summary = list
-    .filter((f) => ["choice", "multi", "dropdown", "sizes", "tickets", "rsvp"].includes(f.type) && answers[f.id].value)
+    .filter((f) => ["choice", "multi", "dropdown", "colors", "sizes", "tickets", "rsvp"].includes(f.type) && answers[f.id].value)
     .map((f) => `${answers[f.id].label}: ${formatAnswer(answers[f.id])}`)
     .join(" · ")
     .slice(0, 500);

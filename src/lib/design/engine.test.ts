@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cc, contrast, paletteFromPixels, themeFromPalette } from "./color";
 import {
-  assetBaseFor, designCss, elementsOf, merge, normalizeDesign, normalizeFields, normalizeSettings, pagesOf, safeUrl, srcOf, starterFields, themeVars,
+  assetBaseFor, blankField, designCss, elementsOf, merge, normalizeDesign, normalizeField, normalizeFields, normalizeSettings, pagesOf, safeUrl, srcOf, starterFields, themeVars,
   type FormModel,
 } from "./engine";
 import { parseDraft, toDraftInput } from "@/lib/validation/form";
@@ -225,5 +225,19 @@ describe("new design settings survive save and reload", () => {
     const css = designCss({ ...f, design: r.data.design, fields: r.fields as FormModel["fields"] }, BASE);
     expect(css).not.toContain("display:none");
     expect(css).not.toContain("javascript");
+  });
+});
+
+describe("colour-swatch question", () => {
+  it("always has swatches the customer picks from, with required set on the question", () => {
+    const f = normalizeField({ id: "c1", type: "colors", label: "Colour", required: true, config: { swatches: { items: [{ color: "#112233", label: "Ink" }], selectable: false, required: true } } })!;
+    expect(f.type).toBe("colors");
+    expect(f.config.swatches).toMatchObject({ items: [{ color: "#112233", label: "Ink" }], selectable: true, required: false });
+    expect(f.required).toBe(true);
+    const empty = normalizeField({ id: "c2", type: "colors", label: "Colour", config: {} })!;
+    expect(empty.config.swatches?.items.length).toBeGreaterThan(0);
+    const fresh = blankField("colors");
+    expect(fresh.label).toBe("Pick a colour");
+    expect(fresh.config.swatches?.labels).toBe(true);
   });
 });

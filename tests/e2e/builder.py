@@ -99,6 +99,25 @@ with sync_playwright() as p:
     pg.locator(".b-row.open").get_by_role("button", name="Delete block").click()
     check("deleting removes it", pg.locator(".b-rows > li").count() == n0 and pg.locator(".b-frame .qf-h").count() == 0)
 
+    # Colour swatches as their own question
+    n0 = pg.locator(".b-rows > li").count()
+    check("Colour swatches is in the Add a block list", pg.locator("#b-add-type option[value=colors]").count() == 1)
+    pg.select_option("#b-add-type", "colors")
+    pg.get_by_role("button", name="Add", exact=True).click()
+    check("adding a colour question adds a row", pg.locator(".b-rows > li").count() == n0 + 1 and "Colour swatches" in pg.locator(".b-row.open").inner_text())
+    grp = pg.locator(".b-frame [role=radiogroup]", has=pg.locator("input[name]")).filter(has_text="Black").last
+    check("the preview shows the colours to pick from, labelled by the question", grp.count() == 1 and grp.get_attribute("aria-labelledby", timeout=2000).startswith("ql-"))
+    check("the colours have their names", "Black" in grp.inner_text() and "White" in grp.inner_text())
+    ed = pg.locator(".b-row.open")
+    check("the colour list is right under the question, with no 'customers pick' switch", ed.get_by_text("Colours to choose from").count() == 1 and ed.get_by_label("Customers pick a colour").count() == 0)
+    ed.get_by_role("button", name="+ Add colour").click()
+    ed.get_by_label("Name (optional)").last.fill("Cobalt")
+    check("added colours show in the preview", "Cobalt" in grp.inner_text())
+    ed.get_by_label("Required").check()
+    check("a required colour question shows the asterisk", pg.locator(".b-frame .qf-label", has_text="Pick a colour").locator(".qf-req").count() == 1)
+    ed.get_by_role("button", name="Delete block").click()
+    check("deleting the colour question removes it", pg.locator(".b-rows > li").count() == n0)
+
     # Options editor
     pg.locator(".b-frame .qf-opt", has_text="Hoodie").first.click()
     pg.locator(".b-row.open").get_by_role("button", name="Paste a list").click()

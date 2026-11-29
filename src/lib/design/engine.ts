@@ -9,7 +9,7 @@ import { FONT_CATALOG, FONT_GROUPS } from "./fonts";
 import { PRICEABLE, normalizePay, normalizePrices, normalizeTickets, type PaySettings, type TicketType } from "../pricing";
 import { PARTY_LIMIT, RSVP_DEFAULT_OPTIONS, RSVP_DEFAULT_PARTY_LABEL, normalizeRsvp, type RsvpSettings } from "../rsvp";
 import {
-  DEFAULT_CONSENT, artCss, artDefaultFor, normalizeArt, normalizeOptionMeta, normalizeSwatches, shadowCss, swatchCss,
+  DEFAULT_CONSENT, artCss, artDefaultFor, normalizeArt, normalizeOptionMeta, normalizeSwatches, shadowCss, swatchCss, SWATCH_DEFAULT,
   type ArtSettings, type OptionMeta, type SwatchSettings,
 } from "./media";
 
@@ -57,6 +57,7 @@ export const BLOCKS = {
   multi: { name: "Multi-select", k: "☑", opts: true },
   rsvp: { name: "RSVP (yes / no / maybe)", k: "✉", opts: true },
   dropdown: { name: "Dropdown", k: "▾", opts: true },
+  colors: { name: "Colour swatches", k: "●" },
   sizes: { name: "Quantity per size", k: "S/M", opts: true },
   tickets: { name: "Tickets", k: "🎟", opts: true },
   date: { name: "Date", k: "D" },
@@ -677,6 +678,8 @@ export function normalizeField(raw: unknown): FormField | null {
     const art = normalizeArt(config.art, artDefaultFor("field")), sw = normalizeSwatches(config.swatches);
     if (art) config.art = art; else delete config.art;
     if (sw) config.swatches = sw; else delete config.swatches;
+    // A colour-swatch question always has swatches, and the pick is its answer (required is the question's own setting).
+    if (type === "colors") config.swatches = { ...(sw ?? structuredClone(SWATCH_DEFAULT)), selectable: true, required: false };
   } else { delete config.art; delete config.swatches; }
   // Prices: whole cents only, one per option; ticket types always line up with the ticket names.
   const prices = PRICEABLE.has(type) ? normalizePrices(config.prices, options.length) : undefined;
@@ -765,6 +768,7 @@ export function blankField(type: FieldType): FormField {
     case "phone": f.label = "Mobile number"; f.placeholder = "(555) 123-4567"; break;
     case "number": f.label = "How many?"; break;
     case "choice": case "multi": case "dropdown": f.label = "Pick one"; f.options = ["Option 1", "Option 2"]; if (type === "multi") f.label = "Pick any"; break;
+    case "colors": f.label = "Pick a colour"; f.config.swatches = { ...structuredClone(SWATCH_DEFAULT), labels: true, size: 36 }; break;
     case "sizes": f.label = "Quantity per size"; f.options = ["S", "M", "L", "XL"]; break;
     case "tickets": f.label = "Tickets"; f.required = true; f.options = ["General admission"]; f.config.tickets = normalizeTickets([{ price: 2500 }], 1); break;
     case "rsvp": f.label = "Will you be there?"; f.options = [...RSVP_DEFAULT_OPTIONS]; f.required = true; f.config.partyMax = 4; f.config.partyLabel = RSVP_DEFAULT_PARTY_LABEL; break;

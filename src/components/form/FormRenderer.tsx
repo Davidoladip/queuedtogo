@@ -576,10 +576,11 @@ function ArtBlock({ sid, a, alt, assetBase, editing, selected, onResize }: { sid
 }
 
 /** Round colour swatches. When selectable, the customer's pick is submitted as `<name>`. */
-function Swatches({ sid, s, name, label, editing, fs }: { sid: string; s: SwatchSettings; name: string; label: string; editing: boolean; fs: (sid: string, kind: string) => string }) {
+function Swatches({ sid, s, name, label, editing, fs, labelledBy, describedBy, required }: { sid: string; s: SwatchSettings; name: string; label: string; editing: boolean; fs: (sid: string, kind: string) => string; labelledBy?: string; describedBy?: string; required?: boolean }) {
   const forcedSel = fs(sid, "swatch").includes("fs-selected");
   return (
-    <div className={`qf-sw${fs(sid, "swatch")}`} data-sid={sid} data-kind="swatch" role={s.selectable ? "radiogroup" : "list"} aria-label={label}>
+    <div className={`qf-sw${fs(sid, "swatch")}`} data-sid={sid} data-kind="swatch" role={s.selectable ? "radiogroup" : "list"}
+      aria-label={labelledBy ? undefined : label} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-required={required || undefined}>
       {s.items.map((c, i) => {
         const dot = <span className="qf-sw-dot" style={{ background: c.color }} />;
         const text = s.labels && c.label ? <span className="qf-sw-l">{c.label}</span> : null;
@@ -612,7 +613,7 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
   const lab = <label className={`qf-label${fs(labSid, "label")}`} data-sid={labSid} data-kind="label" htmlFor={inId}>{f.label}{req}</label>;
   const glab = <span className={`qf-label${fs(labSid, "label")}`} data-sid={labSid} data-kind="label" id={`ql-${f.id}`}>{f.label}{req}</span>;
   const fArt = f.config.art ? <ArtBlock sid={`${f.id}__art`} a={f.config.art} alt={f.config.art.alt} {...art} /> : null;
-  const fSw = f.config.swatches ? <Swatches sid={`${f.id}__sw`} s={f.config.swatches} name={`${f.id}__color`} label={`${f.label || "Question"}: colours`} editing={editing} fs={fs} /> : null;
+  const fSw = f.config.swatches && f.type !== "colors" ? <Swatches sid={`${f.id}__sw`} s={f.config.swatches} name={`${f.id}__color`} label={`${f.label || "Question"}: colours`} editing={editing} fs={fs} /> : null;
   const wrap = (kind: string, inner: ReactNode) => {
     const pos = f.config.art?.pos ?? "above";
     const body = !fArt ? inner
@@ -649,6 +650,11 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
         {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : {})} {...common} /></>);
     }
     case "long": return wrap("input", <>{lab}{help}<textarea className="qf-in" placeholder={f.placeholder || undefined} {...common} /></>);
+    case "colors":
+      return wrap("field", <>{glab}{help}{f.config.swatches && (
+        <Swatches sid={`${f.id}__sw`} s={f.config.swatches} name={f.id} label={f.label || "Colour"} editing={editing} fs={fs}
+          labelledBy={`ql-${f.id}`} describedBy={describedBy} required={f.required} />
+      )}</>);
     case "dropdown":
       return wrap("input", <>{lab}{help}<select className="qf-in" defaultValue="" {...common}><option value="">Choose…</option>{opts.map(({ o, i }) => <option key={i} value={o}>{optionPrice(f, i) > 0 ? `${o} · ${showPrice(optionPrice(f, i))}` : o}</option>)}</select></>);
     case "choice": case "multi": {

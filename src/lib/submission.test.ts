@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blankField, normalizeDesign, normalizeSettings, type FormModel } from "./design/engine";
+import { blankField, normalizeDesign, normalizeField, normalizeSettings, type FormModel } from "./design/engine";
 import { SWATCH_DEFAULT, emptyMeta } from "./design/media";
 import { checkSubmission, formatAnswer, sniffMatches, toE164 } from "./submission";
 
@@ -97,6 +97,31 @@ describe("checking a submission", () => {
     f.settings.notify.consent = false;
     const r = checkSubmission(f, fd(good()));
     expect(r.ok && r.consent).toBe(false);
+  });
+});
+
+describe("a colour-swatch question", () => {
+  const withColour = (required: boolean) => {
+    const f = form();
+    const colour = { ...blankField("colors"), id: "colour", label: "Colour", required };
+    f.fields.splice(f.fields.length - 1, 0, normalizeField(colour)!);
+    return f;
+  };
+  it("takes the colour picked as the answer, and puts it in the summary", () => {
+    const r = checkSubmission(withColour(true), fd([...good(), ["colour", "White (#FFFFFF)"]]));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.answers.colour).toMatchObject({ type: "colors", label: "Colour", value: "White (#FFFFFF)" });
+    expect(r.summary).toContain("Colour: White (#FFFFFF)");
+  });
+  it("is required when the question is, and only accepts colours on the form", () => {
+    const missing = checkSubmission(withColour(true), fd(good()));
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.errors.colour).toBe("Choose a colour.");
+    const fake = checkSubmission(withColour(false), fd([...good(), ["colour", "Gold (#FFD700)"]]));
+    expect(fake.ok).toBe(false);
+    if (!fake.ok) expect(fake.errors.colour).toBe("Choose one of the colours shown.");
+    expect(checkSubmission(withColour(false), fd(good())).ok).toBe(true);
   });
 });
 

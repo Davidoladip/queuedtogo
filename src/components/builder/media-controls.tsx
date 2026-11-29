@@ -64,8 +64,9 @@ export function ArtQuick({ art, set, beside = true, asTitle = false }: { art: Ar
   );
 }
 
-/** Add, edit, reorder and remove round colour swatches, plus how they behave for customers. */
-export function SwatchEditor({ value, onChange, onRemoveAll }: { value: SwatchSettings; onChange: (s: SwatchSettings) => void; onRemoveAll: () => void }) {
+/** Add, edit, reorder and remove round colour swatches, plus how they behave for customers.
+ *  `standalone`: the swatches are a Colour swatches question (always picked; required is the question's setting). */
+export function SwatchEditor({ value, onChange, onRemoveAll, standalone }: { value: SwatchSettings; onChange: (s: SwatchSettings) => void; onRemoveAll?: () => void; standalone?: boolean }) {
   const items = value.items;
   const setItems = (next: SwatchSettings["items"]) => onChange({ ...value, items: next });
   const move = (i: number, dir: -1 | 1) => {
@@ -93,10 +94,10 @@ export function SwatchEditor({ value, onChange, onRemoveAll }: { value: SwatchSe
       </ol>
       <div className="b-row-actions">
         <button type="button" className="btn small" disabled={items.length >= MAX_SWATCHES} onClick={() => setItems([...items, { color: "#3346D3", label: "" }])}>+ Add colour</button>
-        <button type="button" className="btn small danger" onClick={onRemoveAll}>Remove swatches</button>
+        {onRemoveAll && <button type="button" className="btn small danger" onClick={onRemoveAll}>Remove swatches</button>}
       </div>
-      <Toggle label="Customers pick a colour" hint="Their choice is sent with their answers." checked={value.selectable} onChange={(v) => onChange({ ...value, selectable: v, required: v && value.required })} />
-      {value.selectable && <Toggle label="Colour choice is required" checked={value.required} onChange={(v) => onChange({ ...value, required: v })} />}
+      {!standalone && <Toggle label="Customers pick a colour" hint="Their choice is sent with their answers." checked={value.selectable} onChange={(v) => onChange({ ...value, selectable: v, required: v && value.required })} />}
+      {!standalone && value.selectable && <Toggle label="Colour choice is required" checked={value.required} onChange={(v) => onChange({ ...value, required: v })} />}
       <Toggle label="Show colour names under the swatches" checked={value.labels} onChange={(v) => onChange({ ...value, labels: v })} />
       <div className="row">
         <NumberInput label="Swatch size" value={value.size} min={12} max={96} suffix="px" onChange={(v) => onChange({ ...value, size: v })} />

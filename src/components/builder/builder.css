@@ -96,8 +96,11 @@ details.b-card[open] > summary { margin-bottom: 10px; }
 .b-art-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .b-sw-ed { display: flex; flex-direction: column; gap: 10px; }
 .b-sw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.b-sw-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
-@media (max-width: 520px) { .b-sw-row { grid-template-columns: minmax(0, 1fr); } }
+/* Each colour: picker and hex with its move/remove buttons on one line, the name underneath (fits the narrow panel). */
+.b-sw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "color tools" "name name"; gap: 6px 8px; align-items: end; border-bottom: 1px dashed var(--line); padding-bottom: 10px; }
+.b-sw-row > .b-color { grid-area: color; }
+.b-sw-row > .field { grid-area: name; }
+.b-sw-row > .b-sw-tools { grid-area: tools; padding-bottom: 4px; }
 .b-sw-tools { display: flex; }
 .b-msg-prev { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; background: var(--bg); white-space: pre-wrap; }
 .b-warn { color: var(--warn); font-size: 12.5px; font-weight: 500; }
@@ -136,3 +139,4 @@ details.b-card[open] > summary { margin-bottom: 10px; }
 .b-test-bar h2 { margin: 0; font-size: 17px; }
 .b-test-bar p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .b-test-body { overflow: auto; flex: 1; min-height: 0; }
+.b-swq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

@@ -211,6 +211,12 @@ function FieldEditor({ form, f, patch, update, upload, assetBase, openDesign, ca
           {["short", "long", "email", "phone", "number"].includes(f.type) && (
             <TextInput label="Placeholder" value={f.placeholder} maxLength={200} onChange={(v) => patch(f.id, (x) => { x.placeholder = v; }, "ph")} />
           )}
+          {f.type === "colors" && (
+            <div className="b-swq">
+              <span className="b-label">Colours to choose from</span>
+              <SwatchEditor standalone value={f.config.swatches ?? newSwatches()} onChange={(sw) => patch(f.id, (x) => { x.config.swatches = { ...sw, selectable: true, required: false }; }, "fs")} />
+            </div>
+          )}
           {hasOptions(f.type) && <OptionsEditor f={f} patch={patch} upload={upload} assetBase={assetBase} openDesign={openDesign} canPrice={canPrice} />}
           {f.type === "rsvp" && (
             <>
@@ -382,7 +388,7 @@ function QuestionMedia({ f, patch, upload, assetBase, openDesign }: { f: FormFie
           )}
         </div>
       </details>
-      <details className="b-sub" open={!!f.config.swatches || undefined}>
+      {f.type === "colors" ? null : <details className="b-sub" open={!!f.config.swatches || undefined}>
         <summary>Colour swatches under this question{f.config.swatches ? " ✓" : ""}</summary>
         <div className="form">
           {f.config.swatches ? (
@@ -392,7 +398,7 @@ function QuestionMedia({ f, patch, upload, assetBase, openDesign }: { f: FormFie
             <button type="button" className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => patch(f.id, (x) => { x.config.swatches = newSwatches(); })}>+ Add colour swatches</button>
           )}
         </div>
-      </details>
+      </details>}
     </>
   );
 }

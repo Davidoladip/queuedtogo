@@ -33,6 +33,13 @@ function field(type: Parameters<typeof blankField>[0], label: string, extra: Par
   return f;
 }
 
+/** Merch table: shirt and hoodie colours, as a colour-swatch question. */
+function merchColour(): FormField {
+  const f = field("colors", "Colour", { help: "For tees and hoodies." });
+  f.config.swatches = normalizeSwatches({ items: [{ color: "#111111", label: "Black" }, { color: "#FF4FA3", label: "Pink" }, { color: "#F4F1FF", label: "Lilac white" }], size: 36, selectable: true, labels: true });
+  return f;
+}
+
 type Look = {
   theme: Partial<Theme>;
   page?: { tex: string; texColor: string; texOp: number; texScale: number };
@@ -110,8 +117,8 @@ export const TEMPLATES: Template[] = [
     blurb: "Embroidery, engraving, printing or monogramming done on the spot.",
     example: "Spring Monogram Bar",
     build: () => {
-      const thread = field("choice", "Thread colour", { required: true, options: ["Gold", "Navy", "Blush", "White"] });
-      thread.config.swatches = normalizeSwatches({ items: [{ color: "#C9A227", label: "Gold" }, { color: "#1F2A4D", label: "Navy" }, { color: "#E8A8B4", label: "Blush" }, { color: "#FFFFFF", label: "White" }], size: 30, selectable: false, labels: true });
+      const thread = field("colors", "Thread colour", { required: true });
+      thread.config.swatches = normalizeSwatches({ items: [{ color: "#C9A227", label: "Gold" }, { color: "#1F2A4D", label: "Navy" }, { color: "#E8A8B4", label: "Blush" }, { color: "#FFFFFF", label: "White" }], size: 36, selectable: true, labels: true });
       return model("Spring Monogram Bar", {
         intro: "Choose your item and how you'd like it personalised. We'll stitch it while you enjoy the event.",
         thanks: "Thanks! We'll start stitching soon and text you when it's ready.",
@@ -164,6 +171,7 @@ export const TEMPLATES: Template[] = [
       },
       fields: [name(), phone(),
         field("choice", "Item", { required: true, options: ["Tour tee", "Hoodie", "Poster", "Cap"] }),
+        merchColour(),
         field("sizes", "Sizes", { options: ["S", "M", "L", "XL", "XXL"] })],
     }),
   },

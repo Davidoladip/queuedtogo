@@ -94,6 +94,9 @@ select tests.fails($$insert into public.forms (org_id, title, slug) values (test
 select tests.ok((select count(*) from public.forms where id = tests.id('formB')) = 0, 'alice cannot see another business''s form');
 select tests.affects($$update public.forms set title = 'Mine now' where id = tests.id('formB')$$, 0, 'alice cannot edit another business''s form');
 select tests.fails($$insert into public.form_fields (org_id, form_id, position, type, label) values (tests.id('orgA'), tests.id('formB'), 0, 'short', 'x')$$, 'a field cannot point at another business''s form (composite key)');
+select tests.affects($$insert into public.form_fields (org_id, form_id, position, type, label) values (tests.id('orgA'), tests.id('formA'), 90, 'colors', 'Colour')$$, 1, 'a form can have a colour-swatch question');
+delete from public.form_fields where form_id = tests.id('formA') and position = 90;
+select tests.fails($$insert into public.form_fields (org_id, form_id, position, type, label) values (tests.id('orgA'), tests.id('formA'), 91, 'bogus', 'x')$$, 'unknown question types are still refused');
 insert into public.form_fields (org_id, form_id, position, type, label, required) values
   (tests.id('orgA'), tests.id('formA'), 0, 'short', 'Your name', true),
   (tests.id('orgA'), tests.id('formA'), 1, 'submit', '', false);
