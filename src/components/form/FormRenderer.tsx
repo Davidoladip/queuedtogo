@@ -679,7 +679,7 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
             return (
               <label key={i} className={`qf-opt qf-ic${fs(sid, "option")}`} data-sid={sid} data-kind="option">
                 <input type={many ? "checkbox" : "radio"} name={f.id} value={o} tabIndex={ti} />
-                <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={ICONS[key as IconKey]?.d ?? ICONS.love.d} /></svg><span className="qf-ic-t">{o}</span></span>
+                <span><StitchedIcon id={`${f.id}-${i}`} d={ICONS[key as IconKey]?.d ?? ICONS.love.d} /><span className="qf-ic-t">{o}</span></span>
               </label>
             );
           })}
@@ -806,6 +806,28 @@ const SPARKS: [number, number, number, number][] = [
   [6, 8, 10, 0], [18, 3, 7, 1.6], [84, 6, 12, 0.8], [94, 14, 7, 2.4], [3, 34, 8, 3.1], [96, 40, 9, 1.2], [8, 62, 7, 2.0],
   [92, 66, 11, 0.4], [14, 90, 9, 2.8], [30, 96, 6, 1.0], [70, 95, 8, 3.4], [88, 88, 7, 1.8], [50, 2, 6, 2.6], [60, 98, 6, 0.2],
 ];
+/**
+ * An icon drawn as embroidery: a running-stitch outline with a soft thread shadow, and (when chosen) a satin-stitch
+ * fill of fine diagonal threads that catch the light. Colours come from the form (currentColor).
+ */
+function StitchedIcon({ id, d }: { id: string; d: string }) {
+  const pat = `qf-sat-${id}`.replace(/[^A-Za-z0-9_-]/g, "");
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="qf-stitch">
+      <defs>
+        <pattern id={pat} width="1.3" height="1.3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+          <rect width="1.3" height="1.3" fill="currentColor" />
+          <rect width=".42" height="1.3" fill="#fff" fillOpacity=".28" />
+          <rect x=".9" width=".18" height="1.3" fill="#000" fillOpacity=".18" />
+        </pattern>
+      </defs>
+      <path className="qf-st-fill" d={d} fill={`url(#${pat})`} fillRule="evenodd" />
+      <path className="qf-st-shadow" d={d} transform="translate(.35 .45)" />
+      <path className="qf-st-line" d={d} />
+    </svg>
+  );
+}
+
 function Sparkles() {
   return (
     <span className="qf-sparkles" aria-hidden="true">

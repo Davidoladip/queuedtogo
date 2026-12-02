@@ -267,13 +267,20 @@ span.qf-sw-i{cursor:default}
 .has-scene .qf{min-height:100vh;min-height:100dvh}
 .qf-greet{margin:6px 0 4px;font-size:1.06em;font-weight:600}
 .qf-cover-t .qf-greet{text-align:center}
-/* Icon choice: tap an icon (love, star, kiss...). Each tile takes the choice-button styling (colours, selected state);
-   the icon is drawn in outline and fills in when chosen. */
+/* Icon choice: tap an icon (love, star, kiss...). Each tile takes the choice-button styling (colours, selected state).
+   The icons look embroidered: a running-stitch outline, and a satin-stitch fill when chosen. */
 .qf-icons{flex-wrap:wrap}
 .qf-opt.qf-ic>span{flex-direction:column;justify-content:center;gap:6px;min-width:calc(var(--ic,48px) + 34px);padding:12px 10px 10px;text-align:center}
-.qf-ic svg{width:var(--ic,48px);height:var(--ic,48px);fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;transition:transform .15s,fill .15s}
+.qf-ic svg{width:var(--ic,48px);height:var(--ic,48px);overflow:visible;transition:transform .15s}
+.qf-st-line,.qf-st-shadow{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.15;stroke-dasharray:1.5 .85}
+.qf-st-line{stroke:currentColor}
+.qf-st-shadow{stroke:#000;stroke-opacity:.16}
+.qf-st-fill{opacity:0;transition:opacity .2s}
 .qf-ic-t{font-size:.9em;line-height:1.2}
 .qf-ic:hover svg{transform:scale(1.06)}
-.qf-ic input:checked+span svg{fill:currentColor;transform:scale(1.08)}
+.qf-ic input:checked+span svg{transform:scale(1.08)}
+.qf-ic input:checked+span .qf-st-fill{opacity:1}
+/* Chosen: the outline becomes a tight back-stitch border around the satin. */
+.qf-ic input:checked+span .qf-st-line{stroke-dasharray:1.1 .35;stroke-width:1.3}
 .qf-ic input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--a) 55%,transparent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.qf-ic svg{transition:none}.qf-ic:hover svg,.qf-ic input:checked+span svg{transform:none}}
+@media (prefers-reduced-motion:reduce){.qf-ic svg,.qf-st-fill{transition:none}.qf-ic:hover svg,.qf-ic input:checked+span svg{transform:none}}

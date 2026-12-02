@@ -150,7 +150,7 @@ details.b-card[open] > summary { margin-bottom: 10px; }
 .ic-pick > summary { list-style: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--bg); }
 .ic-pick > summary::-webkit-details-marker { display: none; }
 .ic-pick > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ic-pick svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.ic-pick svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1.5 .85; }
 .ic-grid { position: absolute; z-index: 20; top: 46px; left: 0; display: grid; grid-template-columns: repeat(6, 38px); gap: 4px; padding: 8px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px rgba(22, 26, 43, .18); }
 .ic-grid button { all: unset; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 7px; cursor: pointer; }
 .ic-grid button:hover, .ic-grid button:focus-visible { background: var(--mist, #EEF0F6); }

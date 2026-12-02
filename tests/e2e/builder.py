@@ -127,7 +127,7 @@ with sync_playwright() as p:
     grp = pg.locator(".b-frame .qf-icons").last
     check("a new icon question starts with Love, Star and Kiss", grp.locator(".qf-ic-t").all_inner_texts() == ["Love", "Star", "Kiss"], grp.locator(".qf-ic-t").all_inner_texts())
     check("guests pick one by default (radio buttons)", grp.get_attribute("role") == "radiogroup" and grp.locator("input[type=radio]").count() == 3)
-    check("each icon is drawn", grp.locator("svg path").count() == 3)
+    check("each icon is drawn in stitches", grp.locator(".qf-st-line").count() == 3)
     ed.get_by_role("button", name="+ Add icon").click()
     check("+ Add icon adds the next icon", grp.locator(".qf-ic").count() == 4 and grp.locator(".qf-ic-t").nth(3).inner_text() == "Smile")
     ed.locator(".ic-pick summary").nth(3).click()
