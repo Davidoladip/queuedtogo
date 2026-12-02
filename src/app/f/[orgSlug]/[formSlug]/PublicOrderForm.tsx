@@ -7,16 +7,19 @@ import type { FormModel } from "@/lib/design/engine";
 import { submitOrder } from "@/server/actions/submit";
 
 /** The customer-facing form, sending orders through the server (never straight to the database). */
-export function PublicOrderForm({ form, orgSlug, formSlug, orgName, assetBase, version, orderingOn, closedMessage, rsvpTexts, freePlan, feeRate, ticketsLeft, checkoutCanceled }: {
+export function PublicOrderForm({ form, orgSlug, formSlug, orgName, assetBase, version, orderingOn, closedMessage, rsvpTexts, freePlan, feeRate, ticketsLeft, checkoutCanceled, invitation }: {
   form: FormModel; orgSlug: string; formSlug: string; orgName: string; assetBase: string; version: number | undefined;
   orderingOn: boolean; closedMessage: string | null; rsvpTexts: boolean; freePlan: boolean; feeRate: number;
   ticketsLeft: Record<string, number> | null; checkoutCanceled: boolean;
+  /** A personal invitation: its token (sent with the RSVP), greeting and filled-in answers. */
+  invitation?: { token: string; greeting: string; prefill: Record<string, string> } | null;
 }) {
   const bot = useRef<{ token: () => string; reset: () => void } | null>(null);
   const onReady = useCallback((api: { token: () => string; reset: () => void }) => { bot.current = api; }, []);
   const send = async (fd: FormData) => {
     const token = bot.current?.token();
     if (token) fd.set("cf-turnstile-response", token);
+    if (invitation) fd.set("__inv", invitation.token);
     try {
       return await submitOrder(orgSlug, formSlug, fd);
     } finally {
@@ -38,6 +41,7 @@ export function PublicOrderForm({ form, orgSlug, formSlug, orgName, assetBase, v
         onSubmitOrder={orderingOn ? send : undefined}
         feeRate={feeRate}
         ticketsLeft={ticketsLeft}
+        invitee={invitation ? { greeting: invitation.greeting, prefill: invitation.prefill } : null}
       />
       {orderingOn && <div className="pf-bot"><BotCheck onReady={onReady} /></div>}
       {freePlan && (

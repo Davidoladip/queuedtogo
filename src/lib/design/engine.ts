@@ -5,6 +5,7 @@
 // produce safe CSS. Images are referenced by storage path only, never by arbitrary URL.
 
 import { fxCss, normalizeFx, type FxSettings } from "./fx";
+import { HOLIDAY_LINERS, isSceneKey, sceneCss, type SceneKey } from "./holiday-art";
 import { alphaMul, bestOn, cc, lum, mix, over, rgbOf, shade, readableOn } from "./color";
 import { FONT_CATALOG, FONT_GROUPS } from "./fonts";
 import { PRICEABLE, normalizePay, normalizePrices, normalizeTickets, type PaySettings, type TicketType } from "../pricing";
@@ -102,6 +103,8 @@ export type Design = {
   coverArt: ArtSettings | null;
   /** Animated page background (snow, confetti, hearts...). */
   fx: FxSettings;
+  /** Illustrated holiday artwork along the top and bottom of the page. */
+  scene: SceneKey;
 };
 export type FieldConfig = {
   display?: "list" | "buttons";
@@ -190,8 +193,8 @@ export type EnvelopeSettings = {
 };
 export const SEALS = ["emblem", "initials", "plain"] as const;
 export const ENV_FLAPS = ["pointed", "rounded", "straight"] as const;
-export const ENV_PAPERS = ["smooth", "linen", "grain", "dots", "stripes"] as const;
-export const ENV_LINERS = ["diagonal", "plain", "dots", "checks", "waves", "grid"] as const;
+export const ENV_PAPERS = ["smooth", "linen", "grain", "dots", "stripes", ...HOLIDAY_LINERS] as const;
+export const ENV_LINERS = ["diagonal", "plain", "dots", "checks", "waves", "grid", ...HOLIDAY_LINERS] as const;
 export const ENV_SEAL_SHAPES = ["round", "scalloped"] as const;
 export const ENV_SIZES = ["small", "medium", "large"] as const;
 /** Initials from a title: "Dr. Funmi's Golden Experience" → "DFG". */
@@ -603,6 +606,7 @@ export function designCss(form: FormModel, assetBase: string): string {
   const pt = texLayer(form.design.page), ct = texLayer(form.design.card);
   if (pt) out += `${W}{${pt}}`;
   if (ct) out += `${W} .qf-card,${W} .qf-cover-door,${W} .qf-env-card{${ct}}`;
+  out += sceneCss(W, form.design.scene ?? "none");
   out += fxCss(W, form.design.fx);
   for (const el of elementsOf(form)) {
     // Options without their own overrides inherit the question's option CSS, so skip them.
@@ -659,6 +663,7 @@ export function normalizeDesign(raw: unknown): Design {
     headArt: normalizeArt(d.headArt, artDefaultFor("head")),
     coverArt: normalizeArt(d.coverArt, artDefaultFor("cover")),
     fx: normalizeFx(d.fx),
+    scene: isSceneKey(d.scene) ? d.scene : "none",
   };
 }
 
@@ -753,7 +758,7 @@ function normalizeEnvelope(raw: unknown): EnvelopeSettings {
 }
 
 /** Ready-made envelope styles: one click sets colours, paper, liner, flap and seal. */
-export const ENVELOPE_STYLES: { key: string; name: string; set: Partial<EnvelopeSettings> }[] = [
+export const ENVELOPE_STYLES: { key: string; name: string; holiday?: boolean; set: Partial<EnvelopeSettings> }[] = [
   { key: "ivory", name: "Ivory and gold", set: { color: "#F1E8D4", liner: "#B8913A", sealColor: "", ink: "", paper: "linen", linerPattern: "diagonal", flap: "pointed", sealShape: "round" } },
   { key: "kraft", name: "Kraft and wax", set: { color: "#C49A6C", liner: "#5E4128", sealColor: "#8E2A2A", ink: "#3B2A1A", paper: "grain", linerPattern: "checks", flap: "straight", sealShape: "scalloped" } },
   { key: "midnight", name: "Midnight and silver", set: { color: "#1E2440", liner: "#C3C9D4", sealColor: "", ink: "#DDE2EA", paper: "smooth", linerPattern: "dots", flap: "pointed", sealShape: "round" } },
@@ -762,6 +767,22 @@ export const ENVELOPE_STYLES: { key: string; name: string; set: Partial<Envelope
   { key: "modern", name: "Modern black and white", set: { color: "#FAFAFA", liner: "#111111", sealColor: "", ink: "#111111", paper: "smooth", linerPattern: "plain", flap: "straight", sealShape: "round" } },
   { key: "party", name: "Party pop", set: { color: "#FFD23F", liner: "#E2367F", sealColor: "#7A2BD9", ink: "#5A1840", paper: "stripes", linerPattern: "dots", flap: "rounded", sealShape: "scalloped" } },
   { key: "sky", name: "Something blue", set: { color: "#DCE7F5", liner: "#2F4F8F", sealColor: "", ink: "#24406F", paper: "smooth", linerPattern: "waves", flap: "pointed", sealShape: "round" } },
+  // Holiday envelopes (keys match the holiday themes, which apply them)
+  { key: "christmas", name: "Christmas", holiday: true, set: { color: "#B71C2B", liner: "#1F6B3A", sealColor: "#D4AF37", ink: "#FFF4E0", paper: "snowflakes", linerPattern: "holly", flap: "pointed", sealShape: "scalloped" } },
+  { key: "winter", name: "Winter wonderland", holiday: true, set: { color: "#EAF3FC", liner: "#2D67BC", sealColor: "#9CC3EE", ink: "#1D3B5C", paper: "snowflakes", linerPattern: "snowflakes", flap: "pointed", sealShape: "round" } },
+  { key: "hanukkah", name: "Hanukkah", holiday: true, set: { color: "#1B3E86", liner: "#C3CCDA", sealColor: "#E8EDF5", ink: "#E8EDF5", paper: "stars", linerPattern: "stars", flap: "pointed", sealShape: "round" } },
+  { key: "kwanzaa", name: "Kwanzaa", holiday: true, set: { color: "#1A1A1A", liner: "#1E7B34", sealColor: "#B3261E", ink: "#F5C542", paper: "confetti", linerPattern: "confetti", flap: "straight", sealShape: "round" } },
+  { key: "new-year", name: "New Year's Eve", holiday: true, set: { color: "#16161D", liner: "#C9A227", sealColor: "#E7C25B", ink: "#E7C25B", paper: "confetti", linerPattern: "confetti", flap: "pointed", sealShape: "scalloped" } },
+  { key: "lunar-new-year", name: "Lunar New Year", holiday: true, set: { color: "#C8102E", liner: "#D4AF37", sealColor: "#F5C542", ink: "#FFE9A8", paper: "lanterns", linerPattern: "lanterns", flap: "rounded", sealShape: "round" } },
+  { key: "valentines", name: "Valentine's Day", holiday: true, set: { color: "#F9D5DE", liner: "#D6336C", sealColor: "#B3123F", ink: "#7A1235", paper: "hearts", linerPattern: "hearts", flap: "rounded", sealShape: "scalloped" } },
+  { key: "st-patricks", name: "St. Patrick's Day", holiday: true, set: { color: "#E6F4EA", liner: "#187A42", sealColor: "#C9A227", ink: "#14532D", paper: "shamrocks", linerPattern: "shamrocks", flap: "pointed", sealShape: "round" } },
+  { key: "eid", name: "Eid", holiday: true, set: { color: "#0D3B3E", liner: "#C99A2E", sealColor: "#E2B85A", ink: "#F5E6C4", paper: "stars", linerPattern: "stars", flap: "rounded", sealShape: "scalloped" } },
+  { key: "easter", name: "Easter and spring", holiday: true, set: { color: "#EFE6FA", liner: "#8E5CD9", sealColor: "#F7B6C8", ink: "#4A2E6B", paper: "dots", linerPattern: "confetti", flap: "rounded", sealShape: "scalloped" } },
+  { key: "july-4", name: "Fourth of July", holiday: true, set: { color: "#F8F8F8", liner: "#1D3E8C", sealColor: "#C1121F", ink: "#14213D", paper: "stripes", linerPattern: "stars", flap: "straight", sealShape: "round" } },
+  { key: "halloween", name: "Halloween", holiday: true, set: { color: "#1C1424", liner: "#E8681A", sealColor: "#F07A1A", ink: "#FBD9B8", paper: "pumpkins", linerPattern: "pumpkins", flap: "pointed", sealShape: "scalloped" } },
+  { key: "thanksgiving", name: "Thanksgiving and autumn", holiday: true, set: { color: "#C49A6C", liner: "#8C3B12", sealColor: "#B04E16", ink: "#3B2414", paper: "leaves", linerPattern: "leaves", flap: "straight", sealShape: "scalloped" } },
+  { key: "diwali", name: "Diwali", holiday: true, set: { color: "#4A1468", liner: "#F28C28", sealColor: "#F5C542", ink: "#FFE2B0", paper: "lanterns", linerPattern: "lanterns", flap: "rounded", sealShape: "scalloped" } },
+  { key: "birthday", name: "Birthday party", holiday: true, set: { color: "#FFE9F2", liner: "#D81B55", sealColor: "#8B5CF6", ink: "#5A1840", paper: "confetti", linerPattern: "confetti", flap: "rounded", sealShape: "scalloped" } },
 ];
 
 export function blankField(type: FieldType): FormField {

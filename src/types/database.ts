@@ -919,6 +919,85 @@ export type Database = {
         }
         Relationships: []
       }
+      invitations: {
+        Row: {
+          id: string
+          org_id: string
+          form_id: string
+          name: string
+          email: string | null
+          party_max: number
+          token: string
+          rsvp_id: string | null
+          sent_at: string | null
+          last_sent_at: string | null
+          send_count: number
+          opened_at: string | null
+          email_opt_out: boolean
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          org_id: string
+          form_id: string
+          name: string
+          email?: string | null
+          party_max?: number
+          token?: string
+          rsvp_id?: string | null
+          sent_at?: string | null
+          last_sent_at?: string | null
+          send_count?: number
+          opened_at?: string | null
+          email_opt_out?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          org_id?: string
+          form_id?: string
+          name?: string
+          email?: string | null
+          party_max?: number
+          token?: string
+          rsvp_id?: string | null
+          sent_at?: string | null
+          last_sent_at?: string | null
+          send_count?: number
+          opened_at?: string | null
+          email_opt_out?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_rsvp_id_org_id_fkey"
+            columns: ["rsvp_id", "org_id"]
+            isOneToOne: true
+            referencedRelation: "rsvps"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "invitations_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitations_form_id_org_id_fkey"
+            columns: ["form_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "forms"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       organization_invitations: {
         Row: {
           accepted_at: string | null;

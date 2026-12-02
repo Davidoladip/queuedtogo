@@ -242,6 +242,41 @@ export function rsvpEmail(v: RsvpEmailInput) {
   return { subject: subject.slice(0, 200), text, html: layout({ preheader: paragraphs[1] ?? heading, heading, paragraphs, details, button, links, footer, accent: v.accent }) };
 }
 
+export type InvitationEmailInput = {
+  business: string; guestName: string; eventTitle: string; when: string; venue: string; seats: number;
+  /** A short personal note from the host (optional). */
+  note: string | null;
+  url: string; stopUrl: string; replyTo: string | null; reminder: boolean;
+  accent?: { bg: string; text: string } | null;
+};
+
+/** A personal invitation (or a reminder to reply), from the host to one guest. */
+export function invitationEmail(v: InvitationEmailInput) {
+  const details: [string, string][] = [["Event", v.eventTitle]];
+  if (v.when) details.push(["When", v.when]);
+  if (v.venue) details.push(["Where", v.venue]);
+  if (v.seats > 1) details.push(["Places for you", `${v.seats}`]);
+  const heading = v.reminder ? `${v.business} is waiting for your reply` : `You're invited to ${v.eventTitle}`;
+  const subject = v.reminder ? `Reminder: please reply to ${v.eventTitle}` : `${v.business} invites you to ${v.eventTitle}`;
+  const paragraphs = [
+    `Dear ${v.guestName},`,
+    v.reminder ? `${v.business} hasn't had your reply to ${v.eventTitle} yet. It only takes a moment.` : `${v.business} would love you to join them for ${v.eventTitle}.`,
+    ...(v.note ? [v.note] : []),
+    "Your invitation is personal to you. Open it to reply.",
+  ];
+  const button = { url: v.url, label: v.reminder ? "Reply now" : "Open my invitation" };
+  const contact = v.replyTo
+    ? `Questions? Email ${esc(v.business)} at <a href="mailto:${esc(v.replyTo)}" style="color:#5A6077">${esc(v.replyTo)}</a>.`
+    : `Questions? Contact ${esc(v.business)}.`;
+  const footer = [
+    contact,
+    `You're getting this because ${esc(v.business)} invited you. <a href="${esc(v.stopUrl)}" style="color:#5A6077">Don't email me about this event</a>.`,
+    `Sent by QueuedToGo for ${esc(v.business)}.`,
+  ];
+  const text = [...paragraphs, "", ...details.map(([k, val]) => `${k}: ${val}`), "", `${button.label}: ${button.url}`, "", stripTags(contact), `Don't email me about this event: ${v.stopUrl}`].join("\n").trim();
+  return { subject: subject.slice(0, 200), text, html: layout({ preheader: paragraphs[1], heading, paragraphs, details, button, footer, accent: v.accent }) };
+}
+
 /** Shortens an email address for lists: lena@example.com → l•••@example.com. */
 export const maskEmail = (e: string) => { const [u, d] = e.split("@"); return d ? `${u.slice(0, 1)}•••@${d}` : "•••"; };
 

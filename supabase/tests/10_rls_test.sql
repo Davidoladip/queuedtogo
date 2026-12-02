@@ -513,6 +513,49 @@ select tests.fails($$select public.update_rsvp(repeat('a', 64), 'no', 0)$$, 'vis
 reset role;
 select tests.login('alice');
 select tests.fails($$select public.submit_rsvp(gen_random_uuid(), tests.id('formR'), 1, '{}', '{}', 'yes', 1, '[]', null, null, null)$$, 'signed-in users cannot call submit_rsvp directly');
+reset role;
+
+-- personal invitations
+select tests.login('alice');
+select tests.affects($$insert into public.invitations (org_id, form_id, name, email, party_max) values (tests.id('orgA'), tests.id('formR'), '  Ada Okafor ', 'ADA@Example.com', 2)$$, 1, 'an owner can invite a guest to an RSVP form');
+select tests.ok((select name = 'Ada Okafor' and email = 'ada@example.com' and token ~ '^[0-9a-f]{64}$' and send_count = 0 from public.invitations where form_id = tests.id('formR')), 'names and emails are tidied, and each invitation gets a private token');
+select tests.fails($$insert into public.invitations (org_id, form_id, name, email) values (tests.id('orgA'), tests.id('formR'), 'Ada again', 'ada@example.com')$$, 'the same email can''t be invited twice to one event');
+select tests.fails($$insert into public.invitations (org_id, form_id, name) values (tests.id('orgA'), tests.id('formA'), 'Order guest')$$, 'invitations are only for RSVP forms');
+select tests.fails($$insert into public.invitations (org_id, form_id, name, party_max) values (tests.id('orgA'), tests.id('formR'), 'Too many', 99)$$, 'places are limited');
+select tests.fails($$insert into public.invitations (org_id, form_id, name, token) values (tests.id('orgA'), tests.id('formR'), 'Chosen token', repeat('a', 64))$$, 'hosts can''t choose a token');
+select tests.affects($$update public.invitations set party_max = 3, name = 'Ada and James' where form_id = tests.id('formR')$$, 1, 'an owner can change a guest''s name and places');
+select tests.fails($$update public.invitations set send_count = 0, sent_at = now() where form_id = tests.id('formR')$$, 'hosts can''t fake sending');
+select tests.fails($$update public.invitations set rsvp_id = null, opened_at = now() where form_id = tests.id('formR')$$, 'hosts can''t mark invitations opened or replied');
+select tests.fails($$insert into public.invitations (org_id, form_id, name) values (tests.id('orgB'), tests.id('formR'), 'Wrong business')$$, 'invitations can''t be filed under another business');
+reset role;
+update public.organization_members set role = 'member' where org_id = tests.id('orgA') and user_id = tests.id('dan');
+select tests.login('dan');
+select tests.ok((select count(*) from public.invitations) = 1, 'team members can see the invitations');
+select tests.fails($$insert into public.invitations (org_id, form_id, name) values (tests.id('orgA'), tests.id('formR'), 'By a member')$$, 'members can''t add invitations');
+select tests.affects($$update public.invitations set party_max = 9$$, 0, 'members can''t change invitations');
+select tests.affects($$delete from public.invitations$$, 0, 'members can''t remove invitations');
+reset role;
+update public.organization_members set role = 'admin' where org_id = tests.id('orgA') and user_id = tests.id('dan');
+select tests.login('bob');
+select tests.ok((select count(*) from public.invitations) = 0, 'another business can''t see the invitations');
+select tests.fails($$insert into public.invitations (org_id, form_id, name) values (tests.id('orgB'), tests.id('formR'), 'Sneaky')$$, 'another business can''t invite guests to this form');
+select tests.affects($$delete from public.invitations$$, 0, 'another business can''t remove them');
+reset role;
+select tests.anon();
+select tests.fails($$select * from public.invitations$$, 'visitors can''t read invitations');
+reset role;
+-- the server links the reply; removing the RSVP keeps the invitation
+with x as (insert into public.rsvps (org_id, form_id, name, status, party_size) values (tests.id('orgA'), tests.id('formR'), 'Ada and James', 'yes', 2) returning id) insert into tests.ids select 'rsvpInv', id from x;
+update public.invitations set rsvp_id = tests.id('rsvpInv') where form_id = tests.id('formR');
+select tests.ok((select rsvp_id from public.invitations where form_id = tests.id('formR')) = tests.id('rsvpInv'), 'the server can link a reply to its invitation');
+select tests.fails($$insert into public.invitations (org_id, form_id, name, rsvp_id) select org_id, form_id, 'Second', rsvp_id from public.invitations where form_id = tests.id('formR')$$, 'one RSVP belongs to at most one invitation');
+select tests.login('alice');
+select tests.affects($$delete from public.invitations where form_id = tests.id('formR')$$, 1, 'an owner can remove an invitation');
+reset role;
+select tests.ok(exists (select 1 from public.rsvps where id = tests.id('rsvpInv')), 'removing an invitation keeps the guest''s RSVP');
+delete from public.rsvps where id = tests.id('rsvpInv');
+select tests.login('alice');
+
 select tests.fails($$select public.queue_rsvp_reminders()$$, 'signed-in users cannot queue reminders');
 reset role;
 

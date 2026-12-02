@@ -18,6 +18,7 @@ import type { Json } from "@/types/database";
 import { dispatchQueued } from "@/server/messaging";
 import { BOT_MESSAGE, clientIp, passesBotCheck } from "@/server/abuse";
 import { rsvpTextsApproved } from "@/lib/rsvp-texts";
+import { loadInvitation } from "@/server/invitations";
 import { eventTimes, googleCalendarUrl, type RsvpStatus } from "@/lib/rsvp";
 import type { RsvpDone } from "@/components/form/FormRenderer";
 
@@ -56,6 +57,22 @@ export async function submitOrder(orgSlug: string, formSlug: string, fd: FormDat
   const model = formFromPublished(form.id, form.slug, form.published_config as Record<string, unknown>);
   const checked = checkSubmission(model, fd);
   if (!checked.ok) return { ok: false, message: checked.message, errors: checked.errors };
+
+  // Personal invitations: the link's token must belong to this form and not be used yet, the guest can bring at
+  // most their seats, and invite-only events need an invitation.
+  let invite: Awaited<ReturnType<typeof loadInvitation>> = null;
+  if (model.settings.mode === "rsvp") {
+    const t = String(fd.get("__inv") ?? "");
+    if (t) {
+      invite = await loadInvitation(form.id, t);
+      if (!invite) return { ok: false, message: "This invitation link isn't working. Ask the host to send it again." };
+      if (invite.rsvpId) return { ok: false, message: "You've already replied to this invitation. Open your invitation link again to see or change your reply." };
+    }
+    if (model.settings.rsvp.inviteOnly && !invite) return { ok: false, message: "This event is by invitation only. Open the personal link from your invitation to reply." };
+    if (invite && checked.rsvp && checked.rsvp.party > invite.party_max) {
+      return { ok: false, message: `Your invitation is for up to ${invite.party_max} ${invite.party_max === 1 ? "person" : "people"}, including you.` };
+    }
+  }
   const total = checked.uploads.reduce((n, u) => n + u.file.size, 0);
   if (total > MAX_TOTAL) return { ok: false, message: "Your files add up to more than 25 MB. Use smaller files." };
 
@@ -190,6 +207,11 @@ export async function submitOrder(orgSlug: string, formSlug: string, fd: FormDat
       return { ok: false, message: known[error.code ?? ""] ?? shown ?? "We couldn't save your RSVP. Please try again." };
     }
     const r = data as { token: string; status: RsvpStatus; waitlisted: boolean; party: number; repeat: boolean };
+    // Link the reply to its invitation (once), so the host sees who has answered.
+    if (invite) {
+      const { data: row } = await admin.from("rsvps").select("id").eq("token", r.token).maybeSingle();
+      if (row) await admin.from("invitations").update({ rsvp_id: row.id }).eq("id", invite.id).is("rsvp_id", null);
+    }
     if (r.repeat) await removeFiles(admin, stored);
     else after(() => dispatchQueued({ orgId: form.org_id }));
     const base = `${await siteUrl()}/r/${r.token}`;

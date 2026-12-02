@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
+import { INVITE_TOKEN, personalize } from "@/lib/invitations";
+import { loadInvitation, markInvitationOpened } from "@/server/invitations";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -54,14 +57,35 @@ export default async function PublicFormPage({ params, searchParams }: { params:
   // A closed form has no config in the response; show its heading from a minimal model.
   const model = formFromPublished(form.form_id, formSlug, form.config ?? { title: "Order form" });
   const rsvp = form.rsvp ?? null;
+
+  // A personal invitation (?i=<token>): the guest's name, seats and greeting. Once they've replied, the link
+  // opens their RSVP instead.
+  const isRsvp = model.settings.mode === "rsvp";
+  const tok = typeof sp.i === "string" && INVITE_TOKEN.test(sp.i) ? sp.i : null;
+  let view = model;
+  let invitation: { token: string; greeting: string; prefill: Record<string, string> } | null = null;
+  if (tok && isRsvp && form.status === "live") {
+    const inv = await loadInvitation(form.form_id, tok);
+    if (inv?.rsvpToken) redirect(`/r/${inv.rsvpToken}`);
+    if (inv) {
+      const p = personalize(model, inv);
+      view = p.form;
+      invitation = { token: tok, ...p.invitee };
+      if (!inv.openedAt) after(() => markInvitationOpened(inv.id));
+    }
+  }
+  const inviteOnly = isRsvp && model.settings.rsvp.inviteOnly && !invitation;
+
   const closedMessage = form.status === "closed"
     ? rsvp ? `${form.org_name} is no longer taking RSVPs through this form.` : `${form.org_name} is no longer taking orders through this form.`
     : rsvp?.closed ? "RSVPs for this event have closed."
-      : rsvp?.full ? "Sorry, this event is full." : null;
+      : rsvp?.full ? "Sorry, this event is full."
+        : inviteOnly ? (tok ? `This invitation link isn't working. Check you opened the whole link, or ask ${form.org_name} to send it again.` : `This event is by invitation only. Open the personal link from your invitation to reply.`)
+          : null;
   return (
     <div className="pf-page">
       <PublicOrderForm
-        form={model}
+        form={view}
         orgSlug={orgSlug}
         formSlug={formSlug}
         orgName={form.org_name}
@@ -74,6 +98,7 @@ export default async function PublicFormPage({ params, searchParams }: { params:
         feeRate={form.config && formIsPaid(model) ? await feeRateFor(orgSlug) : 0}
         ticketsLeft={form.tickets_left ?? null}
         checkoutCanceled={sp.checkout === "canceled"}
+        invitation={invitation}
       />
     </div>
   );

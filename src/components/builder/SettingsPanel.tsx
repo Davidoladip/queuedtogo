@@ -177,7 +177,17 @@ export function SettingsPanel({ form, update, orgSlug, siteUrl, status, version,
                 <div>
                   <span className="b-label">Envelope styles</span>
                   <div className="env-styles" role="list">
-                    {ENVELOPE_STYLES.map((st) => (
+                    {ENVELOPE_STYLES.filter((st) => !st.holiday).map((st) => (
+                      <button key={st.key} type="button" role="listitem" className="env-style" title={`Apply ${st.name}`}
+                        onClick={() => { update((d) => { Object.assign(d.settings.cover.envelope, st.set); }); onPreviewEnvelope(); }}>
+                        <span className="env-style-sw" aria-hidden="true" style={{ background: st.set.color, ["--l" as string]: st.set.liner, ["--s" as string]: st.set.sealColor || st.set.liner }} />
+                        <span>{st.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <span className="b-label" style={{ marginTop: 10 }}>Holiday envelopes</span>
+                  <div className="env-styles" role="list">
+                    {ENVELOPE_STYLES.filter((st) => st.holiday).map((st) => (
                       <button key={st.key} type="button" role="listitem" className="env-style" title={`Apply ${st.name}`}
                         onClick={() => { update((d) => { Object.assign(d.settings.cover.envelope, st.set); }); onPreviewEnvelope(); }}>
                         <span className="env-style-sw" aria-hidden="true" style={{ background: st.set.color, ["--l" as string]: st.set.liner, ["--s" as string]: st.set.sealColor || st.set.liner }} />
@@ -194,10 +204,12 @@ export function SettingsPanel({ form, update, orgSlug, siteUrl, status, version,
                   onChange={(v) => update((d) => { d.settings.cover.envelope.flap = v; })} />
                 <div className="row">
                   <Select label="Paper" value={form.settings.cover.envelope.paper}
-                    options={[["smooth", "Smooth"], ["linen", "Linen"], ["grain", "Recycled grain"], ["dots", "Dotted"], ["stripes", "Pinstripe"]]}
+                    options={[["smooth", "Smooth"], ["linen", "Linen"], ["grain", "Recycled grain"], ["dots", "Dotted"], ["stripes", "Pinstripe"],
+                      ["snowflakes", "Snowflake print"], ["holly", "Holly print"], ["stars", "Star print"], ["hearts", "Heart print"], ["leaves", "Leaf print"], ["pumpkins", "Pumpkin print"], ["shamrocks", "Shamrock print"], ["lanterns", "Lantern print"], ["confetti", "Confetti print"]]}
                     onChange={(v) => update((d) => { d.settings.cover.envelope.paper = v; })} />
                   <Select label="Liner pattern" value={form.settings.cover.envelope.linerPattern}
-                    options={[["diagonal", "Silk sheen"], ["plain", "Plain"], ["dots", "Dots"], ["checks", "Gingham"], ["waves", "Waves"], ["grid", "Grid"]]}
+                    options={[["diagonal", "Silk sheen"], ["plain", "Plain"], ["dots", "Dots"], ["checks", "Gingham"], ["waves", "Waves"], ["grid", "Grid"],
+                      ["snowflakes", "Snowflakes"], ["holly", "Holly"], ["stars", "Stars"], ["hearts", "Hearts"], ["leaves", "Autumn leaves"], ["pumpkins", "Pumpkins"], ["shamrocks", "Shamrocks"], ["lanterns", "Lanterns"], ["confetti", "Confetti"]]}
                     onChange={(v) => update((d) => { d.settings.cover.envelope.linerPattern = v; })} />
                 </div>
                 <div className="row">
@@ -281,6 +293,8 @@ export function SettingsPanel({ form, update, orgSlug, siteUrl, status, version,
             hint="After this day the form closes. Guests can still cancel. Leave empty to keep it open." />
           <Toggle label="Guests can change or cancel their reply" checked={r.allowChange} onChange={(v) => update((d) => { d.settings.rsvp.allowChange = v; })}
             hint="From the link in their confirmation email and thank-you screen." />
+          <Toggle label="Invitation only" checked={r.inviteOnly} onChange={(v) => update((d) => { d.settings.rsvp.inviteOnly = v; })}
+            hint={r.inviteOnly ? "Only guests with a personal invitation can reply. Add them on the Guests page under Invitations. The public link and QR code show an invitation-only message." : "Anyone with the link can reply. You can still send personal invitations from the Guests page."} />
           <Toggle label="Email a reminder the day before" checked={r.reminder} onChange={(v) => update((d) => { d.settings.rsvp.reminder = v; })}
             hint="To guests who said yes or maybe and gave an email address. Needs the event date, and email switched on in Notifications." />
         </section>

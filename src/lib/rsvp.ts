@@ -17,6 +17,8 @@ export type RsvpSettings = {
   deadline: string | null;
   /** Guests can change or cancel from the link in their confirmation. */
   allowChange: boolean;
+  /** Only guests with a personal invitation link can reply (the public link shows an invitation-only notice). */
+  inviteOnly: boolean;
   /** Event start and end times (HH:MM, 24-hour), used for "add to calendar". */
   start: string;
   end: string;
@@ -58,6 +60,7 @@ export function normalizeRsvp(raw: unknown): RsvpSettings {
     waitlist: r.waitlist === true,
     deadline: isDate(r.deadline) ? r.deadline : null,
     allowChange: r.allowChange !== false,
+    inviteOnly: r.inviteOnly === true,
     start: isTime(r.start) ? r.start : "",
     end: isTime(r.end) ? r.end : "",
     reminder: r.reminder === true,

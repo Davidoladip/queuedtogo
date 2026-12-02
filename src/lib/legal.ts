@@ -12,7 +12,7 @@ export const LEGAL = {
   /** Texting terms (/terms). */
   updated: "October 22, 2026",
   /** Privacy policy (/privacy). */
-  privacyUpdated: "November 21, 2026",
+  privacyUpdated: "December 2, 2026",
   /** Terms of Service (/terms-of-service). */
   tosUpdated: "November 26, 2026",
 };

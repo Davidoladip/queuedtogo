@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadGuests, loadRsvpForms } from "@/lib/guests-data";
 import { formatAnswer } from "@/lib/submission";
 import { GuestList } from "@/components/guests/GuestList";
+import { GuestTabs } from "@/components/guests/GuestTabs";
 import { removeGuest, setCheckedIn } from "@/server/actions/guests";
 
 export const metadata: Metadata = { title: "Guests" };
@@ -59,6 +60,7 @@ export default async function GuestsPage({ params, searchParams }: { params: Pro
           </form>
         )}
       </div>
+      <GuestTabs orgSlug={org.slug} formId={form.id} active="replies" />
       <GuestList key={form.id} guests={rows} capacity={form.capacity} canManage={manage} timeZone={org.timezone} checkIn={checkIn} remove={remove}
         exportHref={manage ? `${base}/export?form=${form.id}` : null} printHref={`${base}/print?form=${form.id}`} door={sp.door === "1"} />
     </div>

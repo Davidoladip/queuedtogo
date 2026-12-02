@@ -32,6 +32,10 @@ export default function PrivacyPage() {
           Square&apos;s own page: we receive the payment&apos;s status and amount, never your full card number.
         </li>
         <li>
+          <b>When a host invites you:</b> the name, email address and number of places the host enters for you, whether your invitation
+          was emailed and opened, and your reply. The host is responsible for having your permission to send you an invitation.
+        </li>
+        <li>
           <b>Account holders:</b> the name and email address of each person who signs in (or the name and email Google shares if you sign in
           with Google), a profile picture if you add one, the business&apos;s name and settings, its forms and images, its plan and billing history, and a record of when you
           accepted our Terms of Service. Card details for plans are handled by Stripe.
@@ -47,6 +51,8 @@ export default function PrivacyPage() {
       <ul>
         <li>To pass your order or RSVP to the business, so they can make it, and to show its progress on its private tracking page.</li>
         <li>If you agreed, to text you updates about your order or RSVP (see the <Link href="/terms">texting terms</Link>), and to email you about it.</li>
+        <li>To email you a personal invitation, and up to a few reminders, when a host asks us to. Every invitation email has a link to stop
+          further emails about that event.</li>
         <li>To run accounts: sign-in, billing, receipts, and important notices about the service.</li>
         <li>To keep QueuedToGo secure, prevent spam and fraud, and meet our legal obligations.</li>
       </ul>

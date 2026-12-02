@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- artwork sizing is controlled by the form design CSS, not next/image */
+import { holidayLinerUrl } from "@/lib/design/holiday-art";
 import { legalReady } from "@/lib/legal";
 import "./form.css";
 
@@ -72,6 +73,8 @@ type Props = {
   feeRate?: number;
   /** Paid forms: tickets left per limited ticket type (by type id). */
   ticketsLeft?: Record<string, number> | null;
+  /** A personal invitation: a greeting for the guest, and answers filled in for them (by field id). */
+  invitee?: { greeting: string; prefill: Record<string, string> } | null;
 };
 
 /** What a guest sees after replying to an RSVP form. */
@@ -97,7 +100,7 @@ const PHONE = (v: string) => {
 };
 const isLocked = (f: FormField) => LOCKABLE.has(f.type) && f.config.locked === true;
 
-export function FormRenderer({ form, assetBase, mode, businessName, selected, onSelect, forced, onInsertArtwork, onResizeArt, showThanks, closedMessage, version, onSubmitOrder, previewRsvp, rsvpTexts, showCover, showEnvelope, openSignal, onOpenPlayed, feeRate = 0, ticketsLeft }: Props) {
+export function FormRenderer({ form, assetBase, mode, businessName, selected, onSelect, forced, onInsertArtwork, onResizeArt, showThanks, closedMessage, version, onSubmitOrder, previewRsvp, rsvpTexts, showCover, showEnvelope, openSignal, onOpenPlayed, feeRate = 0, ticketsLeft, invitee }: Props) {
   const E = mode === "edit";
   const paid = formIsPaid(form);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -120,6 +123,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
   // Animated background: on when the design has one; anyone can pause it (and reduced motion stops it in CSS).
   const fxOn = !!form.design.fx && form.design.fx.kind !== "none";
   const [fxPaused, setFxPaused] = useState(false);
+  const sceneOn = !!form.design.scene && form.design.scene !== "none";
   const [done, setDone] = useState<Done | null>(null);
   const [clientKey, setClientKey] = useState(newClientKey);
   const [formKey, setFormKey] = useState(0);
@@ -327,6 +331,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
       ) : (
         <h2 className={`qf-title${fs("__title", "heading")}`} data-sid="__title" data-kind="heading">{form.title}</h2>
       )}
+      {invitee?.greeting && <p className="qf-greet">{invitee.greeting}</p>}
       {form.intro && <p className={`qf-intro${fs("__intro", "text")}`} data-sid="__intro" data-kind="text">{form.intro}</p>}
     </div>
   );
@@ -348,6 +353,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
       {caSrc && ca!.pos === "title"
         ? <h2 className="qf-title qf-vh">{fillMessage(cover.heading, coverVars)}</h2>
         : <h2 className={`qf-title${fs("__ctitle", "heading")}`} data-sid="__ctitle" data-kind="heading">{fillMessage(cover.heading, coverVars)}</h2>}
+      {invitee?.greeting && <p className="qf-greet">{invitee.greeting}</p>}
       {cover.text.trim() && <p className={`qf-intro qf-cover-p${fs("__ctext", "text")}`} data-sid="__ctext" data-kind="text">{fillMessage(cover.text, coverVars)}</p>}
       <div className="qf-nav qf-cover-act">
         <button type="button" className={`qf-btn qf-cover-btn${fs("__cbtn", "button")}`} data-sid="__cbtn" data-kind="button" onClick={E ? undefined : openForm} tabIndex={E ? -1 : undefined}>{cover.button}</button>
@@ -471,7 +477,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
                 </>
               ), last, f.id);
             }
-            const content = <Block f={f} left={ticketsLeft} price={(unit) => money(shownPrice(unit, feeRate, form.settings.pay.feePayer))} editing={E} error={errors[f.id] ?? (E && forced?.state === "error" && fs(f.id, "input") ? "Please answer this question." : undefined)} fs={fs} art={artProps} />;
+            const content = <Block f={f} left={ticketsLeft} price={(unit) => money(shownPrice(unit, feeRate, form.settings.pay.feePayer))} editing={E} error={errors[f.id] ?? (E && forced?.state === "error" && fs(f.id, "input") ? "Please answer this question." : undefined)} fs={fs} art={artProps} prefill={invitee?.prefill[f.id]} />;
             if (!E && f.type === "image" && !srcOf(merge(IMG_DEFAULT, f.config.img).src, assetBase)) return null;
             return blk(idx, content, last, f.id);
           })}
@@ -495,7 +501,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
           onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onInsertArtwork(insertAt.current, file); }} />
       )}
       <div
-        className={`qf-wrap qf-${L}${art ? "" : " noart"}${E ? " editing" : ""}${fxOn && fxPaused ? " fx-paused" : ""}`}
+        className={`qf-wrap qf-${L}${art ? "" : " noart"}${E ? " editing" : ""}${fxOn && fxPaused ? " fx-paused" : ""}${sceneOn ? " has-scene" : ""}`}
         data-qf={form.id}
         style={themeVars(t) as React.CSSProperties}
         onClickCapture={E ? onEditClick : undefined}
@@ -512,6 +518,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
         <div className="qf">
           {art && L !== "background" && <div className="qf-art"><img src={art} alt={`${form.title} artwork`} /></div>}
           {art && L === "background" && <div className="qf-bg"><img src={art} alt="" /></div>}
+          {sceneOn && <div className="qf-scene" aria-hidden="true"><i className="qf-scene-t" /><i className="qf-scene-b" /></div>}
           {fxOn && <div className="qf-fx" aria-hidden="true"><i /><i /><i /></div>}
           <div className="qf-main">
             {envelope || <div className={`qf-card${doors != null ? " qf-card-opening" : ""}${!E && env.on && envStage === "open" && coverShown ? " qf-env-arrived" : ""}`} ref={cardRef} style={doors != null ? { minHeight: doors } : undefined}>
@@ -609,7 +616,7 @@ function Swatches({ sid, s, name, label, editing, fs, labelledBy, describedBy, r
   );
 }
 
-function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money }: { f: FormField; editing: boolean; error?: string; fs: (sid: string, kind: string) => string; art: ArtCtx; left?: Record<string, number> | null; /** Formats a unit price as shown to buyers (fee included when they pay it). */ price?: (unit: number) => string }) {
+function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money, prefill }: { f: FormField; editing: boolean; error?: string; fs: (sid: string, kind: string) => string; art: ArtCtx; left?: Record<string, number> | null; /** Formats a unit price as shown to buyers (fee included when they pay it). */ price?: (unit: number) => string; /** A personal invitation's answer, filled in. */ prefill?: string }) {
   // Keep each option's original index, so per-option artwork, swatches and styles stay attached.
   const opts = raw.options.map((o, i) => ({ o: o.trim(), i })).filter((x) => x.o);
   const f = raw;
@@ -658,7 +665,7 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
       const type = { short: "text", email: "email", phone: "tel", date: "date", number: "number" }[f.type];
       return wrap("input", <>{lab}{help}<input className="qf-in" type={type} placeholder={f.placeholder || undefined}
         inputMode={f.type === "phone" ? "tel" : undefined} autoComplete={f.type === "phone" ? "tel" : f.type === "email" ? "email" : undefined}
-        {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : {})} {...common} /></>);
+        {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : prefill ? { defaultValue: prefill } : {})} {...common} /></>);
     }
     case "long": return wrap("input", <>{lab}{help}<textarea className="qf-in" placeholder={f.placeholder || undefined} {...common} /></>);
     case "colors":
@@ -799,12 +806,16 @@ const LINER_TEX: Record<string, [string, number]> = { dots: ["dots", 12], checks
 function envLook(env: EnvelopeSettings): Record<string, string> {
   const out: Record<string, string> = {};
   const paper = PAPER_TEX[env.paper];
-  if (paper) {
+  const holPaper = holidayLinerUrl(env.paper, env.color && lum(env.color) < 0.3 ? "#FFFFFF" : "#000000", 0.13);
+  if (holPaper) { out["--paper"] = holPaper.url; out["--paper-s"] = `${holPaper.size}px`; }
+  else if (paper) {
     const dark = env.color ? lum(env.color) < 0.3 : false;
     const u = texUrl(paper[0], dark ? "#FFFFFF" : "#000000", paper[1], paper[2]);
     if (u) { out["--paper"] = u; out["--paper-s"] = `${paper[2]}px`; }
   }
-  if (env.linerPattern === "plain") out["--liner-pat"] = "linear-gradient(transparent,transparent)";
+  const hol = holidayLinerUrl(env.linerPattern);
+  if (hol) { out["--liner-pat"] = hol.url; out["--liner-pat-s"] = `${hol.size}px ${hol.size}px`; }
+  else if (env.linerPattern === "plain") out["--liner-pat"] = "linear-gradient(transparent,transparent)";
   else if (LINER_TEX[env.linerPattern]) {
     const [id, size] = LINER_TEX[env.linerPattern];
     const u = texUrl(id, "#FFFFFF", 28, size);

@@ -134,3 +134,7 @@
 .fx-colors { display: grid; gap: 8px; }
 .fx-color { display: flex; gap: 8px; align-items: flex-end; }
 .fx-color .b-color { flex: 1; min-width: 0; }
+.scene-row { grid-auto-columns: 112px; }
+.scene-prev { display: grid; place-items: center; height: 70px; border-radius: 7px; background-repeat: repeat-x, repeat-x; background-position: center top, center bottom; background-size: auto 34%, auto 42%; box-shadow: 0 1px 0 rgba(22, 26, 43, .06), 0 4px 10px -6px rgba(22, 26, 43, .45); }
+.scene-prev .hol-card { width: 38%; height: 34%; }
+.look-chip.on .scene-prev { outline: 2px solid var(--accent, #2E5BFF); outline-offset: 2px; }

@@ -21,6 +21,7 @@ import { ArtUploader } from "../media-controls";
 import { ColorInput } from "../controls";
 import { FX, FX_AMOUNTS, FX_KINDS, FX_NONE, FX_SPEEDS, HOLIDAYS, MAX_FX_COLORS, fxPreviewTile, normalizeFx, type FxKind, type FxSettings } from "@/lib/design/fx";
 import { applyHoliday } from "@/lib/design/holidays-apply";
+import { SCENES, SCENE_KEYS, scenePreview } from "@/lib/design/holiday-art";
 import { TEMPLATES, applyTemplateLook } from "@/lib/templates";
 import { flyerSpec, type FlyerSpec } from "@/lib/design/flyer";
 import { Flyer } from "@/components/forms/Flyer";
@@ -573,7 +574,26 @@ export function SecFx() {
             );
           })}
         </div>
-        <span className="hint">Changes colours, fonts and the background animation. Your questions, text and artwork stay as they are.</span>
+        <span className="hint">Changes colours, fonts, holiday artwork, the background animation and the envelope. Your questions and text stay as they are.</span>
+      </div>
+      <div className="c">
+        <span className="cl">Holiday artwork</span>
+        <div className="looks-row scene-row" role="group" aria-label="Holiday artwork">
+          {SCENE_KEYS.map((k) => {
+            const pv = scenePreview(k);
+            const on = (form.design.scene ?? "none") === k;
+            return (
+              <button key={k} type="button" className={`look-chip${on ? " on" : ""}`} aria-pressed={on}
+                onClick={() => update((d) => { d.design.scene = k; })}>
+                <span className="scene-prev" aria-hidden="true" style={{ backgroundColor: form.design.theme.page, backgroundImage: pv ? `${pv.top}, ${pv.bottom}` : undefined }}>
+                  <span className="hol-card" style={{ background: form.design.theme.card }}><span style={{ background: form.design.theme.accent }} /></span>
+                </span>
+                <span>{k === "none" ? "None" : SCENES[k].name}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="hint">Drawn artwork along the top and bottom of the page, behind your form.</span>
       </div>
       <label className="c" htmlFor="fx-kind">
         <span className="cl">Background animation</span>
