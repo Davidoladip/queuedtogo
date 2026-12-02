@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- artwork sizing is controlled by the form design CSS, not next/image */
 
+import { IconChoicesEditor } from "./IconChoicesEditor";
 import { useState } from "react";
 import { BLOCKS, IMG_DEFAULT, LOCKABLE, baseFieldId, blankField, hasChoiceOptions, hasOptions, isInput, newId, srcOf, supportsMedia, type FieldType, type FormField, type FormModel } from "@/lib/design/engine";
 import { artDefaultFor, emptyMeta, type OptionMeta } from "@/lib/design/media";
@@ -217,6 +218,7 @@ function FieldEditor({ form, f, patch, update, upload, assetBase, openDesign, ca
               <SwatchEditor standalone value={f.config.swatches ?? newSwatches()} onChange={(sw) => patch(f.id, (x) => { x.config.swatches = { ...sw, selectable: true, required: false }; }, "fs")} />
             </div>
           )}
+          {f.type === "icons" && <IconChoicesEditor f={f} patch={patch} />}
           {hasOptions(f.type) && <OptionsEditor f={f} patch={patch} upload={upload} assetBase={assetBase} openDesign={openDesign} canPrice={canPrice} />}
           {f.type === "rsvp" && (
             <>

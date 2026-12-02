@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- artwork sizing is controlled by the form design CSS, not next/image */
 import { holidayLinerUrl } from "@/lib/design/holiday-art";
+import { ICONS, ICON_SIZES, type IconKey } from "@/lib/design/icons";
 import { legalReady } from "@/lib/legal";
 import "./form.css";
 
@@ -668,6 +669,22 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
         {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : prefill ? { defaultValue: prefill } : {})} {...common} /></>);
     }
     case "long": return wrap("input", <>{lab}{help}<textarea className="qf-in" placeholder={f.placeholder || undefined} {...common} /></>);
+    case "icons": {
+      const many = f.config.multiple === true, px = ICON_SIZES.find(([k]) => k === (f.config.iconSize ?? "medium"))?.[1] ?? 48;
+      return wrap("choice", <>{glab}{help}
+        <div className="qf-opts qf-icons" role={many ? "group" : "radiogroup"} aria-labelledby={`ql-${f.id}`} aria-describedby={describedBy}
+          aria-required={(!many && f.required) || undefined} style={{ ["--ic" as string]: `${px}px` }}>
+          {opts.map(({ o, i }) => {
+            const sid = `${f.id}__o${i}`, key = f.config.icons?.[i] ?? "love";
+            return (
+              <label key={i} className={`qf-opt qf-ic${fs(sid, "option")}`} data-sid={sid} data-kind="option">
+                <input type={many ? "checkbox" : "radio"} name={f.id} value={o} tabIndex={ti} />
+                <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={ICONS[key as IconKey]?.d ?? ICONS.love.d} /></svg><span className="qf-ic-t">{o}</span></span>
+              </label>
+            );
+          })}
+        </div></>);
+    }
     case "colors":
       return wrap("field", <>{glab}{help}{f.config.swatches && (
         <Swatches sid={`${f.id}__sw`} s={f.config.swatches} name={f.id} label={f.label || "Colour"} editing={editing} fs={fs}

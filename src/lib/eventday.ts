@@ -22,7 +22,7 @@ export type DayJob = {
   answers: Record<string, Answer>;
 };
 
-const COUNTED = new Set(["choice", "dropdown", "multi", "sizes", "colors"]);
+const COUNTED = new Set(["choice", "dropdown", "multi", "sizes", "colors", "icons"]);
 
 export type Tally = { question: string; items: { item: string; count: number }[]; total: number };
 

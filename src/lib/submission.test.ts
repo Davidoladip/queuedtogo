@@ -125,6 +125,30 @@ describe("a colour-swatch question", () => {
   });
 });
 
+describe("an icon choice question", () => {
+  const withIcons = (multiple: boolean, required = true) => {
+    const f = form();
+    f.fields.splice(f.fields.length - 1, 0, normalizeField({ ...blankField("icons"), id: "vibe", label: "Vibe", required, config: { icons: ["love", "star", "kiss"], multiple } })!);
+    return f;
+  };
+  it("takes one icon, or several when allowed", () => {
+    const one = checkSubmission(withIcons(false), fd([...good(), ["vibe", "Star"]]));
+    expect(one.ok && one.answers.vibe.value).toBe("Star");
+    if (one.ok) expect(one.summary).toContain("Vibe: Star");
+    const many = checkSubmission(withIcons(true), fd([...good(), ["vibe", "Love"], ["vibe", "Kiss"]]));
+    expect(many.ok && many.answers.vibe.value).toEqual(["Love", "Kiss"]);
+  });
+  it("refuses icons that aren't on the form, two picks when only one is allowed, and none when required", () => {
+    const bad = checkSubmission(withIcons(false), fd([...good(), ["vibe", "Rocket"]]));
+    expect(!bad.ok && bad.errors.vibe).toBe("Choose from the icons shown.");
+    const two = checkSubmission(withIcons(false), fd([...good(), ["vibe", "Love"], ["vibe", "Star"]]));
+    expect(!two.ok && two.errors.vibe).toBe("Choose from the icons shown.");
+    const none = checkSubmission(withIcons(true), fd(good()));
+    expect(!none.ok && none.errors.vibe).toBe("Choose at least one.");
+    expect(checkSubmission(withIcons(false, false), fd(good())).ok).toBe(true);
+  });
+});
+
 describe("files and display", () => {
   it("checks file contents match the declared type", () => {
     expect(sniffMatches("image/png", new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe(true);

@@ -6,6 +6,7 @@
 
 import { fxCss, normalizeFx, type FxSettings } from "./fx";
 import { HOLIDAY_LINERS, isSceneKey, sceneCss, type SceneKey } from "./holiday-art";
+import { DEFAULT_ICON_CHOICES, ICONS, MAX_ICON_CHOICES, isIconKey, type IconKey } from "./icons";
 import { alphaMul, bestOn, cc, lum, mix, over, rgbOf, shade, readableOn } from "./color";
 import { FONT_CATALOG, FONT_GROUPS } from "./fonts";
 import { PRICEABLE, normalizePay, normalizePrices, normalizeTickets, type PaySettings, type TicketType } from "../pricing";
@@ -60,6 +61,7 @@ export const BLOCKS = {
   rsvp: { name: "RSVP (yes / no / maybe)", k: "✉", opts: true },
   dropdown: { name: "Dropdown", k: "▾", opts: true },
   colors: { name: "Colour swatches", k: "●" },
+  icons: { name: "Icon choice", k: "♥" },
   sizes: { name: "Quantity per size", k: "S/M", opts: true },
   tickets: { name: "Tickets", k: "🎟", opts: true },
   date: { name: "Date", k: "D" },
@@ -129,6 +131,10 @@ export type FieldConfig = {
   prices?: number[];
   /** Tickets question: each ticket type's price, quantity, limit per order and sales end, in the same order as `options`. */
   tickets?: TicketType[];
+  /** Icon choice question: the icon for each option (same order as `options`), whether guests can pick several, and icon size. */
+  icons?: IconKey[];
+  multiple?: boolean;
+  iconSize?: "small" | "medium" | "large";
 };
 export type FormField = {
   id: string;
@@ -307,7 +313,8 @@ export function elementsOf(form: FormModel): El[] {
       case "button": L.push({ sid: f.id, kind: "button", btn: "link", name: "Link button: " + nm, f }); break;
       case "image": L.push({ sid: f.id, kind: "image", name: "Artwork: " + ((f.config.img?.alt || f.config.img?.name) || "image").slice(0, 30), f }); break;
       default: {
-        const ch = hasChoiceOptions(f.type);
+        // Icon choices are styled like choice buttons (each icon tile is an option).
+        const ch = hasChoiceOptions(f.type) || f.type === "icons";
         L.push({ sid: f.id, kind: ch ? "choice" : "input", name: nm + (ch ? " · options" : " · input box"), f, part: "main" });
         L.push({ sid: f.id + "__label", kind: "label", name: nm + " · label", f, part: "label" });
         if (asksParty(f)) L.push({ sid: f.id + "__party", kind: "input", name: nm + " · guest count box", f, part: "party" });
@@ -684,6 +691,17 @@ export function normalizeField(raw: unknown): FormField | null {
     config.partyLabel = typeof config.partyLabel === "string" && config.partyLabel.trim() ? config.partyLabel.slice(0, 120) : RSVP_DEFAULT_PARTY_LABEL;
     delete config.display;
   } else { delete config.partyMax; delete config.partyLabel; }
+  if (type === "icons") {
+    // Each choice is an icon and a label (the label is the answer); 1 to 12 choices.
+    const keys = (Array.isArray(config.icons) ? config.icons : []).slice(0, MAX_ICON_CHOICES);
+    if (!keys.length) { keys.push(...DEFAULT_ICON_CHOICES); options = DEFAULT_ICON_CHOICES.map((k) => ICONS[k].name); }
+    config.icons = keys.map((k, i) => (isIconKey(k) ? k : DEFAULT_ICON_CHOICES[i % 3]));
+    options = config.icons.map((k, i) => (String(options[i] ?? "").trim() || ICONS[k].name).slice(0, 60));
+    // Answers must be different from each other.
+    options = options.map((o, i) => (options.indexOf(o) < i ? `${o} ${i + 1}` : o));
+    config.multiple = config.multiple === true;
+    config.iconSize = config.iconSize === "small" || config.iconSize === "large" ? config.iconSize : "medium";
+  } else { delete config.icons; delete config.multiple; delete config.iconSize; }
   if (isInput(type)) {
     const art = normalizeArt(config.art, artDefaultFor("field")), sw = normalizeSwatches(config.swatches);
     if (art) config.art = art; else delete config.art;
@@ -794,6 +812,7 @@ export function blankField(type: FieldType): FormField {
     case "phone": f.label = "Mobile number"; f.placeholder = "(555) 123-4567"; break;
     case "number": f.label = "How many?"; break;
     case "choice": case "multi": case "dropdown": f.label = "Pick one"; f.options = ["Option 1", "Option 2"]; if (type === "multi") f.label = "Pick any"; break;
+    case "icons": f.label = "How do you feel?"; f.config.icons = [...DEFAULT_ICON_CHOICES]; f.options = DEFAULT_ICON_CHOICES.map((k) => ICONS[k].name); break;
     case "colors": f.label = "Pick a colour"; f.config.swatches = { ...structuredClone(SWATCH_DEFAULT), labels: true, size: 36 }; break;
     case "sizes": f.label = "Quantity per size"; f.options = ["S", "M", "L", "XL"]; break;
     case "tickets": f.label = "Tickets"; f.required = true; f.options = ["General admission"]; f.config.tickets = normalizeTickets([{ price: 2500 }], 1); break;

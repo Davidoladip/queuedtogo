@@ -38,7 +38,7 @@ export default async function GuestsPage({ params, searchParams }: { params: Pro
   const guests = await loadGuests(supabase, org.id, form.id);
   const rows = guests.map(({ answers, ...g }) => ({
     ...g,
-    notes: Object.values(answers).filter((a) => ["long", "choice", "multi", "dropdown", "colors"].includes(a.type) && a.value).map((a) => `${a.label}: ${formatAnswer(a)}`).join(" · ").slice(0, 200),
+    notes: Object.values(answers).filter((a) => ["long", "choice", "multi", "dropdown", "colors", "icons"].includes(a.type) && a.value).map((a) => `${a.label}: ${formatAnswer(a)}`).join(" · ").slice(0, 200),
   }));
   const manage = canManage(org.role);
   const checkIn = async (id: string, on: boolean) => { "use server"; return setCheckedIn(orgSlug, id, on); };

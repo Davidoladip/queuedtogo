@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { FormRenderer } from "@/components/form/FormRenderer";
 import { DemoOrderForm } from "./DemoOrderForm";
 import { applyHoliday } from "@/lib/design/holidays-apply";
+import { blankField, normalizeField } from "@/lib/design/engine";
 import { harnessEnabled, samplePaidForm, sampleForm } from "../sample";
 
 /** Development harness: the public renderer with the sample form. 404 unless QTG_DEV_HARNESS=1. */
@@ -16,6 +17,8 @@ export default async function DevFormPage({ searchParams }: { searchParams: Prom
   if (sp.gate === "1") form.design.adv.disableUntilValid = true;
   // ?holiday=christmas: a holiday theme with its animated background.
   if (sp.holiday) applyHoliday(form, sp.holiday);
+  // ?icons=1 (or many): an Icon choice question before the last block.
+  if (sp.icons) form.fields.splice(2, 0, normalizeField({ ...blankField("icons"), id: "vibe", label: "How are you feeling?", required: true, config: { icons: ["love", "star", "kiss", "party"], multiple: sp.icons === "many" } })!);
   return (
     <div className="pf-page">
       {sp.ordering === "off" ? <FormRenderer form={form} assetBase="/dev/assets" mode="live" businessName="Demo Business" feeRate={feeRate} ticketsLeft={ticketsLeft} /> : <DemoOrderForm form={form} feeRate={feeRate} ticketsLeft={ticketsLeft} />}

@@ -1,0 +1,61 @@
+"""Browser tests for the Icon choice question on the public form.
+
+  QTG_DEV_HARNESS=1 npm run build && QTG_DEV_HARNESS=1 npm start
+  python3 tests/e2e/icons.py
+"""
+import os, sys
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("APP_URL", "http://localhost:3000")
+results = []
+
+def check(name, cond, detail=""):
+    results.append(bool(cond))
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {detail}"), flush=True)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={"width": 1100, "height": 900})
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("console", lambda m: m.type == "error" and "ERR_TUNNEL_CONNECTION_FAILED" not in m.text and errors.append(m.text))
+
+    pg.goto(BASE + "/dev/form?icons=1")
+    grp = pg.get_by_role("radiogroup", name="How are you feeling?")
+    check("the icon question is a labelled group of choices", grp.count() == 1)
+    radios = grp.get_by_role("radio")
+    check("each icon is a choice named by its label", radios.count() == 4 and grp.get_by_role("radio", name="Kiss").count() == 1)
+    check("the group says it's required", grp.get_attribute("aria-required") == "true")
+    pg.locator(".qf-ic", has_text="Kiss").click()
+    check("tapping an icon picks it", grp.get_by_role("radio", name="Kiss").is_checked())
+    fill = pg.locator(".qf-ic", has_text="Kiss").locator("svg").evaluate("e => getComputedStyle(e).fill")
+    check("the chosen icon fills in", fill not in ("none", ""), fill)
+    pg.locator(".qf-ic", has_text="Star").click()
+    check("picking another replaces it (one choice)", grp.get_by_role("radio", name="Star").is_checked() and not grp.get_by_role("radio", name="Kiss").is_checked())
+    # keyboard
+    grp.get_by_role("radio", name="Star").focus()
+    pg.keyboard.press("ArrowRight")
+    check("arrow keys move between icons", grp.get_by_role("radio", name="Kiss").is_checked())
+    ring = pg.locator(".qf-ic", has_text="Kiss").locator("span").first.evaluate("e => { const s = getComputedStyle(e); return [s.outlineStyle, s.boxShadow]; }")
+    check("the focused icon shows a focus ring", ring[0] != "none" or ring[1] != "none", ring)
+
+    pg.goto(BASE + "/dev/form?icons=many")
+    grp = pg.get_by_role("group", name="How are you feeling?")
+    check("when several are allowed, they're checkboxes", grp.get_by_role("checkbox").count() == 4)
+    pg.locator(".qf-ic", has_text="Love").click(); pg.locator(".qf-ic", has_text="Party").click()
+    check("guests can pick several", grp.get_by_role("checkbox", name="Love").is_checked() and grp.get_by_role("checkbox", name="Party").is_checked())
+
+    m = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True); mp = m.new_page()
+    mp.goto(BASE + "/dev/form?icons=1")
+    check("icons fit on a phone", mp.evaluate("document.documentElement.scrollWidth") <= 390)
+    mp.locator(".qf-icons").screenshot(path="/tmp/icons-phone.png")
+    m.close()
+    pg.goto(BASE + "/dev/form?icons=1"); pg.locator(".qf-ic", has_text="Love").click()
+    pg.locator(".qf-icons").screenshot(path="/tmp/icons-desktop.png")
+
+    check("no browser errors", not errors, errors[:5])
+    b.close()
+
+passed = sum(results)
+print(f"\n{passed}/{len(results)} passed")
+sys.exit(0 if passed == len(results) else 1)

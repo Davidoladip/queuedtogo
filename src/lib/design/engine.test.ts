@@ -241,3 +241,19 @@ describe("colour-swatch question", () => {
     expect(fresh.config.swatches?.labels).toBe(true);
   });
 });
+
+describe("icon choice question", () => {
+  it("lines up icons and labels, fills gaps, and keeps answers distinct", () => {
+    const f = normalizeField({ id: "i1", type: "icons", label: "Vibe", options: ["Love it", "", "Love it"], config: { icons: ["love", "star", "nope"], multiple: "yes", iconSize: "huge" } })!;
+    expect(f.config.icons).toEqual(["love", "star", "kiss"]);
+    expect(f.options).toEqual(["Love it", "Star", "Love it 3"]);
+    expect(f.config.multiple).toBe(false);
+    expect(f.config.iconSize).toBe("medium");
+    const empty = normalizeField({ id: "i2", type: "icons", label: "x", config: {} })!;
+    expect(empty.config.icons).toEqual(["love", "star", "kiss"]);
+    expect(empty.options).toEqual(["Love", "Star", "Kiss"]);
+    const fresh = blankField("icons");
+    expect(fresh.options).toEqual(["Love", "Star", "Kiss"]);
+    expect(normalizeField({ id: "i3", type: "choice", label: "x", options: ["a"], config: { icons: ["love"], multiple: true } })!.config.icons).toBeUndefined();
+  });
+});
