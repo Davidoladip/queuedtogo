@@ -306,4 +306,6 @@ span.qf-sw-i{cursor:default}
 .st-glossy .qf-ic input:checked+span svg{opacity:1;transform:translateY(-3px) scale(1.08);filter:drop-shadow(0 3px 2px rgba(0,0,0,.3)) drop-shadow(0 8px 10px rgba(0,0,0,.22))}
 /* 3D styles are in colour: the form's accent while not chosen; the chosen tile's own colours once picked. */
 :is(.st-puff,.st-glossy) .qf-ic input:not(:checked)+span svg{color:var(--a)}
+/* An icon's own colour (set in the builder) wins in every style, chosen or not. */
+.qf-icons .qf-ic.has-icc input+span svg.qf-stitch{color:var(--icc)}
 @media (prefers-reduced-motion:reduce){.qf-ic svg,.qf-st-fill,.qf-st-shade,.qf-st-light{transition:none}.qf-ic:hover svg,.qf-ic input:checked+span svg{transform:none!important}}

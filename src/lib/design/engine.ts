@@ -137,6 +137,8 @@ export type FieldConfig = {
   iconSize?: "small" | "medium" | "large";
   /** How icons are drawn: raised 3D embroidery (default), flat embroidery, or glossy 3D. */
   iconStyle?: "puff" | "embroidered" | "glossy";
+  /** Each icon's own colour (same order as `icons`); empty uses the form's colours. */
+  iconColors?: string[];
 };
 export type FormField = {
   id: string;
@@ -704,7 +706,10 @@ export function normalizeField(raw: unknown): FormField | null {
     config.multiple = config.multiple === true;
     config.iconSize = config.iconSize === "small" || config.iconSize === "large" ? config.iconSize : "medium";
     config.iconStyle = config.iconStyle === "embroidered" || config.iconStyle === "glossy" ? config.iconStyle : "puff";
-  } else { delete config.icons; delete config.multiple; delete config.iconSize; delete config.iconStyle; }
+    const cols = Array.isArray(config.iconColors) ? config.iconColors : [];
+    config.iconColors = config.icons.map((_, i) => cc(cols[i]) ?? "");
+    if (config.iconColors.every((c) => !c)) delete config.iconColors;
+  } else { delete config.icons; delete config.multiple; delete config.iconSize; delete config.iconStyle; delete config.iconColors; }
   if (isInput(type)) {
     const art = normalizeArt(config.art, artDefaultFor("field")), sw = normalizeSwatches(config.swatches);
     if (art) config.art = art; else delete config.art;

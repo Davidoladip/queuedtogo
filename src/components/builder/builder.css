@@ -157,3 +157,8 @@ details.b-card[open] > summary { margin-bottom: 10px; }
 .ic-grid button:focus-visible { outline: 2px solid var(--accent); }
 .ic-grid button[aria-pressed="true"] { background: var(--accent-soft, #DDEBE2); color: var(--accent); }
 .ic-grid button[aria-pressed="true"] svg { fill: currentColor; }
+.ic-row { grid-template-areas: "pick label tools" "color color color"; }
+.ic-row > .ic-pick { grid-area: pick; } .ic-row > .ic-label { grid-area: label; } .ic-row > .ic-tools { grid-area: tools; }
+.ic-color { grid-area: color; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; padding: 0 0 8px 48px; border-bottom: 1px dashed var(--line); }
+.ic-color .b-color { flex: 1 1 200px; min-width: 0; }
+.ic-color .b-color label { font-size: 12.5px; }

@@ -675,9 +675,10 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
         <div className={`qf-opts qf-icons st-${f.config.iconStyle ?? "puff"}`} role={many ? "group" : "radiogroup"} aria-labelledby={`ql-${f.id}`} aria-describedby={describedBy}
           aria-required={(!many && f.required) || undefined} style={{ ["--ic" as string]: `${px}px` }}>
           {opts.map(({ o, i }) => {
-            const sid = `${f.id}__o${i}`, key = f.config.icons?.[i] ?? "love";
+            const sid = `${f.id}__o${i}`, key = f.config.icons?.[i] ?? "love", own = f.config.iconColors?.[i] || "";
             return (
-              <label key={i} className={`qf-opt qf-ic${fs(sid, "option")}`} data-sid={sid} data-kind="option">
+              <label key={i} className={`qf-opt qf-ic${own ? " has-icc" : ""}${fs(sid, "option")}`} data-sid={sid} data-kind="option"
+                style={own ? { ["--icc" as string]: own } : undefined}>
                 <input type={many ? "checkbox" : "radio"} name={f.id} value={o} tabIndex={ti} />
                 <span><StitchedIcon id={`${f.id}-${i}`} d={ICONS[key as IconKey]?.d ?? ICONS.love.d} /><span className="qf-ic-t">{o}</span></span>
               </label>

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { ICONS, ICON_KEYS, MAX_ICON_CHOICES, type IconKey } from "@/lib/design/icons";
 import type { FormField } from "@/lib/design/engine";
-import { Seg, Toggle } from "./controls";
+import { ColorInput, Seg, Toggle } from "./controls";
 
 const Glyph = ({ k }: { k: IconKey }) => <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={ICONS[k].d} /></svg>;
 
@@ -26,8 +26,15 @@ function IconPicker({ value, label, onPick }: { value: IconKey; label: string; o
 /** The choices for an Icon choice question: icon and label for each, order, one or several, and size. */
 export function IconChoicesEditor({ f, patch }: { f: FormField; patch: (id: string, fn: (x: FormField) => void, key?: string) => void }) {
   const icons = (f.config.icons ?? []) as IconKey[];
-  const set = (fn: (icons: IconKey[], opts: string[]) => void, key?: string) =>
-    patch(f.id, (x) => { const ic = [...((x.config.icons ?? []) as IconKey[])], op = [...x.options]; fn(ic, op); x.config.icons = ic; x.options = op; }, key);
+  // Icons, labels and colours move together (colours: "" = the form's colours).
+  const set = (fn: (icons: IconKey[], opts: string[], cols: string[]) => void, key?: string) =>
+    patch(f.id, (x) => {
+      const ic = [...((x.config.icons ?? []) as IconKey[])], op = [...x.options];
+      const co = ic.map((_, i) => x.config.iconColors?.[i] ?? "");
+      fn(ic, op, co);
+      x.config.icons = ic; x.options = op; x.config.iconColors = co;
+    }, key);
+  const colors = f.config.iconColors ?? [];
   return (
     <div className="ic-ed">
       <span className="b-label">Icons to choose from</span>
@@ -44,19 +51,25 @@ export function IconChoicesEditor({ f, patch }: { f: FormField; patch: (id: stri
             </label>
             <span className="ic-tools">
               <button type="button" className="b-icon" aria-label={`Move ${f.options[i] || "icon"} up`} disabled={i === 0}
-                onClick={() => set((ic, op) => { [ic[i - 1], ic[i]] = [ic[i], ic[i - 1]]; [op[i - 1], op[i]] = [op[i], op[i - 1]]; })}>↑</button>
+                onClick={() => set((ic, op, co) => { [ic[i - 1], ic[i]] = [ic[i], ic[i - 1]]; [op[i - 1], op[i]] = [op[i], op[i - 1]]; [co[i - 1], co[i]] = [co[i], co[i - 1]]; })}>↑</button>
               <button type="button" className="b-icon" aria-label={`Move ${f.options[i] || "icon"} down`} disabled={i === icons.length - 1}
-                onClick={() => set((ic, op) => { [ic[i + 1], ic[i]] = [ic[i], ic[i + 1]]; [op[i + 1], op[i]] = [op[i], op[i + 1]]; })}>↓</button>
+                onClick={() => set((ic, op, co) => { [ic[i + 1], ic[i]] = [ic[i], ic[i + 1]]; [op[i + 1], op[i]] = [op[i], op[i + 1]]; [co[i + 1], co[i]] = [co[i], co[i + 1]]; })}>↓</button>
               <button type="button" className="b-icon danger" aria-label={`Remove ${f.options[i] || "icon"}`} disabled={icons.length <= 1}
-                onClick={() => set((ic, op) => { ic.splice(i, 1); op.splice(i, 1); })}>✕</button>
+                onClick={() => set((ic, op, co) => { ic.splice(i, 1); op.splice(i, 1); co.splice(i, 1); })}>✕</button>
             </span>
+            <div className="ic-color">
+              <ColorInput label={`Colour for ${f.options[i] || ICONS[k].name}`} allowEmpty value={colors[i] ?? ""}
+                onChange={(v) => set((_, __, co) => { co[i] = v; }, `icc${i}`)} />
+              {colors[i] && <button type="button" className="linkbtn" onClick={() => set((_, __, co) => { co[i] = ""; })}>Use the form&apos;s colour</button>}
+            </div>
           </li>
         ))}
       </ul>
       {icons.length < MAX_ICON_CHOICES && (
         <button type="button" className="btn small" style={{ alignSelf: "flex-start" }}
-          onClick={() => set((ic, op) => { const next = ICON_KEYS.find((k) => !ic.includes(k)) ?? "star"; ic.push(next); op.push(ICONS[next].name); })}>+ Add icon</button>
+          onClick={() => set((ic, op, co) => { const next = ICON_KEYS.find((k) => !ic.includes(k)) ?? "star"; ic.push(next); op.push(ICONS[next].name); co.push(""); })}>+ Add icon</button>
       )}
+      <span className="b-note muted">Leave a colour empty to use your form&apos;s colours. In the 3D styles that&apos;s your button colour.</span>
       <Toggle label="Guests can pick more than one" checked={f.config.multiple === true} onChange={(v) => patch(f.id, (x) => { x.config.multiple = v; })}
         hint={f.config.multiple ? "Guests tap as many icons as they like." : "Guests tap one icon."} />
       <Seg label="Icon style" value={f.config.iconStyle ?? "puff"} options={[["puff", "3D embroidery"], ["embroidered", "Embroidered"], ["glossy", "Glossy 3D"]]}

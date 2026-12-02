@@ -69,6 +69,16 @@ with sync_playwright() as p:
     pg.locator(".qf-ic", has_text="Love").click(); pg.locator(".qf-ic", has_text="Party").click()
     check("guests can pick several", grp.get_by_role("checkbox", name="Love").is_checked() and grp.get_by_role("checkbox", name="Party").is_checked())
 
+    # each icon's own colour
+    pg.goto(BASE + "/dev/form?icons=1&iconcolors=1")
+    col = lambda t: pg.locator(".qf-ic", has_text=t).locator("svg").evaluate("e => getComputedStyle(e).color")
+    accent = pg.locator(".qf-ic", has_text="Star").locator("svg").evaluate("e => getComputedStyle(e).color")
+    check("an icon can have its own colour", col("Love") == "rgb(224, 36, 79)" and col("Kiss") == "rgb(201, 162, 39)", (col("Love"), col("Kiss")))
+    check("icons without one use the form's colour", accent not in ("rgb(224, 36, 79)", "rgb(201, 162, 39)"), accent)
+    pg.locator(".qf-ic", has_text="Love").click(); pg.wait_for_timeout(300)
+    check("the icon keeps its colour when chosen", col("Love") == "rgb(224, 36, 79)", col("Love"))
+    pg.locator(".qf-icons").screenshot(path="/tmp/icons-colours.png")
+
     m = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True); mp = m.new_page()
     mp.goto(BASE + "/dev/form?icons=1")
     check("icons fit on a phone", mp.evaluate("document.documentElement.scrollWidth") <= 390)

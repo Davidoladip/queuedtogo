@@ -255,5 +255,9 @@ describe("icon choice question", () => {
     const fresh = blankField("icons");
     expect(fresh.options).toEqual(["Love", "Star", "Kiss"]);
     expect(normalizeField({ id: "i3", type: "choice", label: "x", options: ["a"], config: { icons: ["love"], multiple: true } })!.config.icons).toBeUndefined();
+    // Each icon's own colour: checked, lined up with the icons; none set means the form's colours.
+    const col = normalizeField({ id: "i4", type: "icons", label: "x", options: ["A", "B", "C"], config: { icons: ["love", "star", "kiss"], iconColors: ["#e0244f", "red; x", "#C9A227", "#000000"] } })!;
+    expect(col.config.iconColors).toEqual(["#E0244F", "", "#C9A227"]);
+    expect(normalizeField({ id: "i5", type: "icons", label: "x", config: { icons: ["love"], iconColors: ["", "nope"] } })!.config.iconColors).toBeUndefined();
   });
 });
