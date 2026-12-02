@@ -185,7 +185,8 @@ span.qf-sw-i{cursor:default}
   .qf-opened.qf-opened-unveil{animation:none}
 }
 
-/* Envelope: a sealed envelope; tap the seal, the flap lifts, the invitation slides out, the envelope falls away */
+/* Envelope: a sealed envelope. Tap the seal: it breaks at the centre, the flap swings up from the centre, the invitation
+   rises up out of the envelope (which stays still), then the envelope slides away and the card settles into place. */
 .qf-env-scene{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:clamp(36px,11vh,110px) 0 16px;--env:color-mix(in srgb,var(--c) 90%,var(--t));--liner:var(--a)}
 .qf-env{position:relative;width:min(92%,560px);margin:0 auto;aspect-ratio:3/2;perspective:1600px;container-type:inline-size}
 .qf-env-back{position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--env) 90%,#000),var(--env));box-shadow:0 26px 60px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.2);overflow:hidden}
@@ -197,7 +198,7 @@ span.qf-sw-i{cursor:default}
 .qf-env svg path{fill:none;stroke:color-mix(in srgb,var(--liner) 75%,transparent);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .qf-env-addr{position:absolute;left:8%;right:8%;bottom:11%;text-align:center;font-size:clamp(18px,7cqi,36px);line-height:1.2;color:var(--env-ink,color-mix(in srgb,var(--liner) 75%,#000))}
 .qf-env-flap{position:absolute;left:0;right:0;top:0;height:56%;z-index:4;transform-origin:top center;transform-style:preserve-3d}
-.qf-env-flap-out,.qf-env-flap-in{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden}
+.qf-env-flap-out,.qf-env-flap-in{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .qf-env-flap-out{background:linear-gradient(180deg,color-mix(in srgb,var(--env) 96%,#000),color-mix(in srgb,var(--env) 86%,#000))}
 .qf-env-flap-in{transform:rotateX(180deg);background:var(--liner-pat,repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 1px,transparent 1px 7px)),linear-gradient(135deg,color-mix(in srgb,var(--liner) 70%,#000),color-mix(in srgb,var(--liner) 50%,#fff) 45%,color-mix(in srgb,var(--liner) 75%,#000));background-size:var(--liner-pat-s,auto),auto}
 .qf-env-seal{position:absolute;left:50%;top:var(--seal-y,56%);z-index:5;width:clamp(58px,17%,98px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:none;cursor:pointer;transition:transform .2s}
@@ -227,18 +228,23 @@ span.qf-sw-i{cursor:default}
 .qf-env-prompt{text-align:center;margin:20px 0 0;color:var(--pt);opacity:.85;letter-spacing:.2em;text-transform:uppercase;font-size:12px;font-family:var(--bf)}
 .qf-env-scene.opening .qf-env-seal{animation:qf-seal-break .4s ease-in forwards}
 @keyframes qf-seal-break{to{transform:translate(-50%,-50%) scale(.5) rotate(-12deg);opacity:0}}
-.qf-env-scene.opening .qf-env-flap{animation:qf-flap .7s .2s cubic-bezier(.5,0,.3,1) forwards}
+.qf-env-scene.opening .qf-env-flap{animation:qf-flap .8s .25s cubic-bezier(.45,0,.25,1) forwards}
 @keyframes qf-flap{0%{transform:rotateX(0);z-index:4}49%{z-index:4}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
-.qf-env-scene.opening .qf-env{animation:qf-env-drop 1.1s .95s cubic-bezier(.5,0,.6,1) forwards}
+.qf-env-scene.opening .qf-env{animation:qf-env-drop .7s 2.05s cubic-bezier(.5,0,.6,1) forwards}
 @keyframes qf-env-drop{to{transform:translateY(var(--qb,400px))}}
-.qf-env-scene.opening .qf-env-mover{animation:qf-env-pull 1.1s .95s cubic-bezier(.45,.05,.35,1) forwards}
-@keyframes qf-env-pull{to{transform:translateY(calc(-1 * (var(--qa,100px) + var(--qb,400px))))}}
-.qf-env-scene.opening .qf-env-card{animation:qf-env-grow .45s 2.05s ease-out forwards}
+.qf-env-scene.opening .qf-env-mover{animation:qf-env-pull 1.75s 1s linear forwards}
+/* Up out of the envelope first (1s), then on to its place while the envelope slides away (.75s). */
+@keyframes qf-env-pull{
+  0%{transform:translateY(0);animation-timing-function:cubic-bezier(.35,0,.25,1)}
+  57%{transform:translateY(calc(-1 * var(--qc,180px)));animation-timing-function:cubic-bezier(.45,0,.35,1)}
+  100%{transform:translateY(calc(-1 * (var(--qa,100px) + var(--qb,400px))))}}
+.qf-env-scene.opening .qf-env-card{animation:qf-env-grow .4s 2.75s ease-out forwards}
 @keyframes qf-env-grow{to{transform:scale(var(--qg,1.1))}}
-.qf-env-scene.opening :is(.qf-env-back,.qf-env-front,.qf-env-flap-out,.qf-env-flap-in,.qf-env-prompt){animation:qf-env-fade .55s 1.45s ease-in forwards}
+.qf-env-scene.opening :is(.qf-env-back,.qf-env-front,.qf-env-flap-out,.qf-env-flap-in){animation:qf-env-fade .5s 2.1s ease-in forwards}
+.qf-env-scene.opening .qf-env-prompt{animation:qf-env-fade .3s ease-in forwards}
 @keyframes qf-env-fade{to{opacity:0}}
 .qf-env-arrived{animation:qf-arrive .35s ease-out}
-@keyframes qf-arrive{from{opacity:.4}to{opacity:1}}
+@keyframes qf-arrive{from{opacity:.9}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.qf-env-scene.sealed .qf-env-wax,.qf-env-arrived{animation:none}}
 .pf-bot{display:flex;justify-content:center;padding:0 16px}
 .pf-bot .bot-check{width:100%;max-width:400px}

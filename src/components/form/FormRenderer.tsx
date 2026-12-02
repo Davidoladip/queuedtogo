@@ -138,7 +138,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
   const [play, setPlay] = useState<null | "env" | "cover">(null);
   const envShown = cover.on && env.on && (E ? play === "env" || (!play && !!showEnvelope) : envStage !== "open" && !closedMessage);
   const coverShown = !envShown && cover.on && (E ? play === "cover" || (!play && !!showCover) : !opened && !closedMessage);
-  const ENV_MS = 2500;
+  const ENV_MS = 3200;
   function openEnvelope(then?: () => void) {
     if (reduceMotion()) { setEnvStage("open"); then?.(); return; }
     setEnvStage("opening");
@@ -844,7 +844,8 @@ function Envelope({ label, stage, env, seal, sealText, frontFont, editing, onOpe
     const sc = scene.current, group = sc.querySelector<HTMLElement>(".qf-env"), card = sc.querySelector<HTMLElement>(".qf-env-card"), slot = sc.querySelector<HTMLElement>(".qf-env-slot");
     if (!group || !card || !slot) return;
     const top = slot.getBoundingClientRect().top - sc.getBoundingClientRect().top;
-    setVars({ "--qa": `${Math.round(top)}px`, "--qb": `${Math.round(group.offsetHeight + 40)}px`, "--qg": String(Math.max(1, sc.offsetWidth / card.offsetWidth).toFixed(3)) });
+    // --qc: how far the card first rises out of the envelope (most of it showing above the envelope's top).
+    setVars({ "--qa": `${Math.round(top)}px`, "--qb": `${Math.round(group.offsetHeight + 40)}px`, "--qc": `${Math.round(Math.min(card.offsetHeight * 0.55, group.offsetHeight * 0.85))}px`, "--qg": String(Math.max(1, sc.offsetWidth / card.offsetWidth).toFixed(3)) });
   }, [stage]);
   const style = { ...(env.color ? { "--env": env.color } : {}), ...(env.liner ? { "--liner": env.liner } : {}), ...envLook(env), ...vars } as React.CSSProperties;
   const cls = `qf-env-scene ${stage} env-flap-${env.flap} env-seal-${env.sealShape} env-size-${env.size}${env.glow ? " env-glow" : ""}`;
