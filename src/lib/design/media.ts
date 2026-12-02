@@ -101,15 +101,24 @@ export type SwatchSettings = {
   bw: number; bc: string;
   round: boolean; br: number;
   ring: string; ringW: number;
+  /** Drop shadow under each swatch: none, soft, or raised 3D (shadow plus a light/dark edge). */
+  shadow: SwatchShadow;
   labels: boolean;
   /** Customers pick one colour; the choice is part of their answers. */
   selectable: boolean;
   required: boolean;
   mar: { t: number; b: number };
 };
+export type SwatchShadow = "none" | "soft" | "raised";
+export const SWATCH_SHADOWS: [SwatchShadow, string][] = [["none", "None"], ["soft", "Soft"], ["raised", "Raised 3D"]];
+const SHADOW_CSS: Record<SwatchShadow, string> = {
+  none: "",
+  soft: "0 2px 5px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.14)",
+  raised: "inset 0 2px 3px rgba(255,255,255,.5),inset 0 -3px 5px rgba(0,0,0,.24),0 5px 10px -2px rgba(0,0,0,.32),0 2px 3px rgba(0,0,0,.2)",
+};
 export const SWATCH_DEFAULT: SwatchSettings = {
   items: [{ color: "#111111", label: "Black" }, { color: "#FFFFFF", label: "White" }, { color: "#C62828", label: "Red" }],
-  size: 28, gap: 8, align: "left", bw: 1, bc: "#00000033", round: true, br: 6, ring: "#3346D3", ringW: 3,
+  size: 28, gap: 8, align: "left", bw: 1, bc: "#00000033", round: true, br: 6, ring: "#3346D3", ringW: 3, shadow: "soft",
   labels: false, selectable: true, required: false, mar: { t: 8, b: 0 },
 };
 export const MAX_SWATCHES = 24;
@@ -129,6 +138,7 @@ export function normalizeSwatches(raw: unknown): SwatchSettings | null {
     bw: num(s.bw, 0, 8, d.bw), bc: cc(s.bc) || d.bc,
     round: s.round !== false, br: num(s.br, 0, 48, d.br),
     ring: cc(s.ring) || d.ring, ringW: num(s.ringW, 1, 8, d.ringW),
+    shadow: en(s.shadow, ["none", "soft", "raised"] as const, d.shadow),
     labels: s.labels === true, selectable: s.selectable !== false, required: s.required === true,
     mar: { t: num(obj(s.mar).t, -20, 80, d.mar.t), b: num(obj(s.mar).b, -20, 80, d.mar.b) },
   };
@@ -140,8 +150,9 @@ export function swatchCss(W: string, sid: string, s: SwatchSettings): string {
   const X = `${W} [data-sid="${sid}"]`;
   const r = s.round ? "50%" : `${s.br}px`;
   let o = `${X}{display:flex;flex-wrap:wrap;gap:${s.gap}px;justify-content:${JUSTIFY[s.align]};margin:${s.mar.t}px 0 ${s.mar.b}px}`;
-  o += `${X} .qf-sw-dot{width:${s.size}px;height:${s.size}px;border-radius:${r};border:${s.bw}px solid ${s.bw ? s.bc : "transparent"}}`;
-  o += `${X} input:checked+.qf-sw-dot,${X} .qf-sw-i.fs-selected .qf-sw-dot{box-shadow:0 0 0 2px var(--c),0 0 0 ${2 + s.ringW}px ${s.ring}}`;
+  const sh = SHADOW_CSS[s.shadow];
+  o += `${X} .qf-sw-dot{width:${s.size}px;height:${s.size}px;border-radius:${r};border:${s.bw}px solid ${s.bw ? s.bc : "transparent"}${sh ? `;box-shadow:${sh}` : ""}}`;
+  o += `${X} input:checked+.qf-sw-dot,${X} .qf-sw-i.fs-selected .qf-sw-dot{box-shadow:${sh ? sh + "," : ""}0 0 0 2px var(--c),0 0 0 ${2 + s.ringW}px ${s.ring}}`;
   o += `${X} input:focus-visible+.qf-sw-dot{outline:2px solid ${s.ring};outline-offset:${2 + s.ringW}px}`;
   return o;
 }

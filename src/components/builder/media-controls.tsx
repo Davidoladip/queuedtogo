@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { srcOf } from "@/lib/design/engine";
 import { processImage } from "@/lib/design/image";
-import { MAX_SWATCHES, SWATCH_DEFAULT, type ArtSettings, type SwatchSettings } from "@/lib/design/media";
+import { MAX_SWATCHES, SWATCH_DEFAULT, SWATCH_SHADOWS, type ArtSettings, type SwatchSettings } from "@/lib/design/media";
 import { ColorInput, NumberInput, Seg, Toggle } from "./controls";
 import type { Upload } from "./Builder";
 
@@ -103,6 +103,7 @@ export function SwatchEditor({ value, onChange, onRemoveAll, standalone }: { val
         <NumberInput label="Swatch size" value={value.size} min={12} max={96} suffix="px" onChange={(v) => onChange({ ...value, size: v })} />
         <NumberInput label="Space between" value={value.gap} min={0} max={48} suffix="px" onChange={(v) => onChange({ ...value, gap: v })} />
       </div>
+      <Seg label="Shadow" value={value.shadow} options={SWATCH_SHADOWS} onChange={(v) => onChange({ ...value, shadow: v })} />
       <p className="muted b-note">Border, shape, selected outline and spacing are in the Design tab when you click the swatches in the preview.</p>
     </div>
   );
