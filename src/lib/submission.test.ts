@@ -79,6 +79,17 @@ describe("checking a submission", () => {
     expect(!r.ok && r.errors.name).toBe("Keep this under 500 characters.");
     expect(!r.ok && r.errors.sizes).toBe("Enter whole numbers for each size.");
   });
+  it("keeps to each answer's character limits", () => {
+    const f = form();
+    f.fields[0] = normalizeField({ ...f.fields[0], config: { maxChars: 10, minChars: 3 } })!;
+    const with_ = (name: string) => checkSubmission(f, fd([...good().filter(([k]) => k !== "name"), ["name", name]]));
+    expect(with_("Lena Ortiz").ok).toBe(true);
+    expect(with_("Lena Ortiz!").ok === false && (with_("Lena Ortiz!") as { errors: Record<string, string> }).errors.name).toBe("Keep this to 10 characters or fewer.");
+    expect((with_("Al") as { errors: Record<string, string> }).errors.name).toBe("Use at least 3 characters.");
+    // An optional answer left empty is fine even with a minimum.
+    f.fields[0].required = false;
+    expect(with_("").ok).toBe(true);
+  });
   it("ignores fields that aren't on the form and turns away the bot trap", () => {
     const r = checkSubmission(form(), fd([...good(), ["is_admin", "true"], ["price", "0"]]));
     expect(r.ok && Object.keys(r.answers)).not.toContain("is_admin");

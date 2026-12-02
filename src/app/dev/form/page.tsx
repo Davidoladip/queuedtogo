@@ -18,6 +18,8 @@ export default async function DevFormPage({ searchParams }: { searchParams: Prom
   // ?holiday=christmas: a holiday theme with its animated background.
   if (sp.holiday) applyHoliday(form, sp.holiday);
   // ?icons=1 (or many): an Icon choice question before the last block.
+  if (sp.chars) form.fields.splice(1, 0, normalizeField({ ...blankField(sp.chars === "long" ? "long" : "short"), id: "nick", label: "Name tag text", required: true,
+    config: { maxChars: 12, minChars: sp.chars === "min" ? 3 : undefined, showCount: sp.count !== "off" } })!);
   if (sp.icons) form.fields.splice(2, 0, normalizeField({ ...blankField("icons"), id: "vibe", label: "How are you feeling?", required: true, config: { icons: ["love", "star", "kiss", "party"], multiple: sp.icons === "many", iconStyle: sp.iconstyle, iconColors: sp.iconcolors ? ["#E0244F", "", "#C9A227", "#7A3FD6"] : undefined } })!);
   return (
     <div className="pf-page">

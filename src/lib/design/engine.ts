@@ -139,6 +139,11 @@ export type FieldConfig = {
   iconStyle?: "puff" | "embroidered" | "glossy";
   /** Each icon's own colour (same order as `icons`); empty uses the form's colours. */
   iconColors?: string[];
+  /** Short and long answers: the most and fewest characters allowed (unset = the built-in limit / no minimum). */
+  maxChars?: number;
+  minChars?: number;
+  /** Short and long answers with a limit: show the "12/50" counter (default on). */
+  showCount?: boolean;
 };
 export type FormField = {
   id: string;
@@ -678,6 +683,15 @@ export function normalizeDesign(raw: unknown): Design {
   };
 }
 
+/** The most characters a short or long answer can ever have. */
+export const CHAR_CAP = { short: 500, long: 5000 } as const;
+/** A short or long answer's character limits, as guests get them. */
+export function charLimits(f: Pick<FormField, "type" | "config">): { min: number; max: number; set: boolean } {
+  const cap = f.type === "long" ? CHAR_CAP.long : CHAR_CAP.short;
+  const max = f.config.maxChars ? Math.min(f.config.maxChars, cap) : cap, min = Math.min(f.config.minChars ?? 0, max);
+  return { min, max, set: !!(f.config.maxChars || f.config.minChars) };
+}
+
 export function normalizeField(raw: unknown): FormField | null {
   const f = obj(raw);
   if (!FIELD_TYPES.includes(f.type)) return null;
@@ -710,6 +724,13 @@ export function normalizeField(raw: unknown): FormField | null {
     config.iconColors = config.icons.map((_, i) => cc(cols[i]) ?? "");
     if (config.iconColors.every((c) => !c)) delete config.iconColors;
   } else { delete config.icons; delete config.multiple; delete config.iconSize; delete config.iconStyle; delete config.iconColors; }
+  if (type === "short" || type === "long") {
+    const cap = CHAR_CAP[type], int = (v: unknown, lo: number) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= lo ? Math.min(n, cap) : undefined; };
+    const max = int(config.maxChars, 1), min = int(config.minChars, 1);
+    if (max) config.maxChars = max; else delete config.maxChars;
+    if (min) config.minChars = max ? Math.min(min, max) : min; else delete config.minChars;
+    if (config.showCount === false && (max || min)) config.showCount = false; else delete config.showCount;
+  } else { delete config.maxChars; delete config.minChars; delete config.showCount; }
   if (isInput(type)) {
     const art = normalizeArt(config.art, artDefaultFor("field")), sw = normalizeSwatches(config.swatches);
     if (art) config.art = art; else delete config.art;

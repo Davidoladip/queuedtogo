@@ -309,3 +309,9 @@ span.qf-sw-i{cursor:default}
 /* An icon's own colour (set in the builder) wins in every style, chosen or not. */
 .qf-icons .qf-ic.has-icc input+span svg.qf-stitch{color:var(--icc)}
 @media (prefers-reduced-motion:reduce){.qf-ic svg,.qf-st-fill,.qf-st-shade,.qf-st-light{transition:none}.qf-ic:hover svg,.qf-ic input:checked+span svg{transform:none!important}}
+
+/* Character limit on short and long answers: the rule on the left, the live count on the right. */
+.qf-count{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:12.5px;line-height:1.3;color:inherit}
+.qf-count-rule{opacity:.78}
+.qf-count-n{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+.qf-count-n.near{font-weight:700;opacity:1}

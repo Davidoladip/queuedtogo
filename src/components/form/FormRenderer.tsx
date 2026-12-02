@@ -23,8 +23,7 @@ import {
   texUrl,
   type EnvelopeSettings,
   type FormField,
-  type FormModel,
-} from "@/lib/design/engine";
+  type FormModel, charLimits } from "@/lib/design/engine";
 import { googleFontsUrls } from "@/lib/design/fonts";
 import { lum } from "@/lib/design/color";
 import { DEFAULT_THANKS, fillMessage, type ArtSettings, type SwatchSettings } from "@/lib/design/media";
@@ -617,6 +616,33 @@ function Swatches({ sid, s, name, label, editing, fs, labelledBy, describedBy, r
   );
 }
 
+/** A short or long answer with its character limits: the box stops at the most, and a counter shows how many are used. */
+function LimitedText({ f, common, prefill }: { f: FormField; common: Record<string, unknown> & { id: string; "aria-describedby": string }; prefill?: string }) {
+  const { min, max, set } = charLimits(f);
+  const [n, setN] = useState(prefill?.length ?? 0);
+  const show = set && f.config.showCount !== false;
+  const hintId = `qc-${f.id}`;
+  const rule = !set ? "" : min && f.config.maxChars ? `Between ${min} and ${max} characters.` : min ? `At least ${min} characters.` : `Up to ${max} characters.`;
+  const props = {
+    ...common, className: "qf-in", placeholder: f.placeholder || undefined, maxLength: max, minLength: min || undefined,
+    "aria-describedby": set ? `${hintId} ${common["aria-describedby"]}` : common["aria-describedby"],
+    onInput: (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) => setN(e.currentTarget.value.length),
+    ...(prefill ? { defaultValue: prefill } : {}),
+  };
+  const near = f.config.maxChars ? n >= Math.ceil(max * 0.9) : false;
+  return (
+    <>
+      {f.type === "long" ? <textarea {...props} /> : <input type="text" {...props} />}
+      {set && (
+        <div className="qf-count">
+          <span id={hintId} className={show ? "qf-count-rule" : "sr-only"}>{rule}</span>
+          {show && <span className={`qf-count-n${near ? " near" : ""}`} aria-hidden="true">{f.config.maxChars ? `${n}/${max}` : n}</span>}
+        </div>
+      )}
+    </>
+  );
+}
+
 function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money, prefill }: { f: FormField; editing: boolean; error?: string; fs: (sid: string, kind: string) => string; art: ArtCtx; left?: Record<string, number> | null; /** Formats a unit price as shown to buyers (fee included when they pay it). */ price?: (unit: number) => string; /** A personal invitation's answer, filled in. */ prefill?: string }) {
   // Keep each option's original index, so per-option artwork, swatches and styles stay attached.
   const opts = raw.options.map((o, i) => ({ o: o.trim(), i })).filter((x) => x.o);
@@ -662,13 +688,17 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
         </figure>
       );
     }
-    case "short": case "email": case "phone": case "date": case "number": {
+    case "short": case "long": {
+      // Long answers, and short answers with a character limit (locked short answers stay a plain box below).
+      if (f.type === "long" || (!locked && charLimits(f).set)) return wrap("input", <>{lab}{help}<LimitedText f={f} common={common} prefill={prefill} /></>);
+    }
+    // falls through
+    case "email": case "phone": case "date": case "number": {
       const type = { short: "text", email: "email", phone: "tel", date: "date", number: "number" }[f.type];
       return wrap("input", <>{lab}{help}<input className="qf-in" type={type} placeholder={f.placeholder || undefined}
         inputMode={f.type === "phone" ? "tel" : undefined} autoComplete={f.type === "phone" ? "tel" : f.type === "email" ? "email" : undefined}
         {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : prefill ? { defaultValue: prefill } : {})} {...common} /></>);
     }
-    case "long": return wrap("input", <>{lab}{help}<textarea className="qf-in" placeholder={f.placeholder || undefined} {...common} /></>);
     case "icons": {
       const many = f.config.multiple === true, px = ICON_SIZES.find(([k]) => k === (f.config.iconSize ?? "medium"))?.[1] ?? 48;
       return wrap("choice", <>{glab}{help}

@@ -99,6 +99,26 @@ with sync_playwright() as p:
     pg.locator(".b-row.open").get_by_role("button", name="Delete block").click()
     check("deleting removes it", pg.locator(".b-rows > li").count() == n0 and pg.locator(".b-frame .qf-h").count() == 0)
 
+    # Character limits on short answers
+    pg.select_option("#b-add-type", "short")
+    pg.get_by_role("button", name="Add", exact=True).click()
+    ed = pg.locator(".b-row.open")
+    check("short answers have a character limit setting", ed.get_by_label("Most characters").count() == 1 and ed.get_by_label("Fewest characters").count() == 1)
+    check("no counter switch until there's a limit", ed.get_by_label("Show a character counter").count() == 0)
+    ed.get_by_label("Most characters").fill("25")
+    pv = pg.locator(".b-frame input.qf-in").last
+    check("setting the most limits the preview box", pv.get_attribute("maxlength") == "25")
+    check("the preview shows the counter", pg.locator(".b-frame .qf-count-n").last.inner_text() == "0/25")
+    ed.get_by_label("Fewest characters").fill("40")
+    check("fewest above most is pointed out", "Lower the fewest" in ed.locator(".cl-warn").inner_text() if ed.locator(".cl-warn").count() else False)
+    ed.get_by_label("Fewest characters").fill("5")
+    check("the preview says both limits", pg.locator(".b-frame .qf-count-rule").last.inner_text() == "Between 5 and 25 characters.")
+    ed.get_by_label("Show a character counter").uncheck()
+    check("the counter can be hidden", pg.locator(".b-frame .qf-count-n").count() == 0)
+    ed.get_by_label("Most characters").fill(""); ed.get_by_label("Fewest characters").fill("")
+    check("clearing both removes the limit", pg.locator(".b-frame input.qf-in").last.get_attribute("maxlength") is None and ed.get_by_label("Show a character counter").count() == 0)
+    ed.get_by_role("button", name="Delete block").click()
+
     # Colour swatches as their own question
     n0 = pg.locator(".b-rows > li").count()
     check("Colour swatches is in the Add a block list", pg.locator("#b-add-type option[value=colors]").count() == 1)

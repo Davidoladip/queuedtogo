@@ -255,6 +255,16 @@ describe("icon choice question", () => {
     const fresh = blankField("icons");
     expect(fresh.options).toEqual(["Love", "Star", "Kiss"]);
     expect(normalizeField({ id: "i3", type: "choice", label: "x", options: ["a"], config: { icons: ["love"], multiple: true } })!.config.icons).toBeUndefined();
+    // Character limits: whole numbers within the built-in cap; fewest never above most; only on short and long answers.
+    const lim = (config: object, type = "short") => normalizeField({ id: "c1", type, label: "x", config })!.config;
+    expect(lim({ maxChars: "40", minChars: 5.7 })).toMatchObject({ maxChars: 40, minChars: 5 });
+    expect(lim({ maxChars: 9999 }).maxChars).toBe(500);
+    expect(lim({ maxChars: 9999 }, "long").maxChars).toBe(5000);
+    expect(lim({ maxChars: 10, minChars: 50 }).minChars).toBe(10);
+    expect(lim({ maxChars: 0, minChars: -3 })).not.toHaveProperty("maxChars");
+    expect(lim({ maxChars: 20, showCount: false }).showCount).toBe(false);
+    expect(lim({ showCount: false })).not.toHaveProperty("showCount");
+    expect(lim({ maxChars: 20 }, "email")).not.toHaveProperty("maxChars");
     // Each icon's own colour: checked, lined up with the icons; none set means the form's colours.
     const col = normalizeField({ id: "i4", type: "icons", label: "x", options: ["A", "B", "C"], config: { icons: ["love", "star", "kiss"], iconColors: ["#e0244f", "red; x", "#C9A227", "#000000"] } })!;
     expect(col.config.iconColors).toEqual(["#E0244F", "", "#C9A227"]);

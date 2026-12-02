@@ -1,7 +1,7 @@
 // Checks a customer's answers against the published form, on the server. The browser runs the same
 // checks for quick feedback, but only this result is trusted. Anything not on the form is ignored.
 
-import { isInput, LOCKABLE, type FormField, type FormModel } from "./design/engine";
+import { charLimits, isInput, LOCKABLE, type FormField, type FormModel } from "./design/engine";
 import type { SwatchSettings } from "./design/media";
 import { RSVP_KEYS, guestsText, type RsvpStatus } from "./rsvp";
 import { MAX_TICKETS_PER_ORDER, fieldIsPaid, fieldLines, maxPerOrder, salesEnded, shownOptions, type Line } from "./pricing";
@@ -70,9 +70,12 @@ export function checkSubmission(form: FormModel, fd: Fields, now = Date.now()): 
     switch (f.type) {
       case "short": case "long": case "email": case "phone": case "number": case "date": {
         const v = text(fd.get(f.id));
+        const lim = f.type === "short" || f.type === "long" ? charLimits(f) : null;
+        if (lim?.set && v.length > lim.max) { errors[f.id] = `Keep this to ${lim.max} ${lim.max === 1 ? "character" : "characters"} or fewer.`; break; }
         if (v.length > (LIMIT[f.type] ?? 500)) { errors[f.id] = `Keep this under ${LIMIT[f.type]} characters.`; break; }
         filled = v !== "";
         if (!filled) break;
+        if (lim && lim.min && v.length < lim.min) { errors[f.id] = `Use at least ${lim.min} ${lim.min === 1 ? "character" : "characters"}.`; break; }
         if (f.type === "email" && !EMAIL.test(v)) { errors[f.id] = "Enter a valid email address."; break; }
         if (f.type === "phone") { const p = toE164(v); if (!p) { errors[f.id] = "Enter a valid mobile number, like (555) 123-4567."; break; } value = p; break; }
         if (f.type === "number" && !(Number.isFinite(Number(v)) && Math.abs(Number(v)) <= 1e9)) { errors[f.id] = "Enter a number."; break; }

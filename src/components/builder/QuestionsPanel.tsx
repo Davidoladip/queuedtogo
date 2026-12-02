@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- artwork sizing is controlled by the form design CSS, not next/image */
 
 import { IconChoicesEditor } from "./IconChoicesEditor";
+import { CharLimitEditor } from "./CharLimitEditor";
 import { useState } from "react";
 import { BLOCKS, IMG_DEFAULT, LOCKABLE, baseFieldId, blankField, hasChoiceOptions, hasOptions, isInput, newId, srcOf, supportsMedia, type FieldType, type FormField, type FormModel } from "@/lib/design/engine";
 import { artDefaultFor, emptyMeta, type OptionMeta } from "@/lib/design/media";
@@ -212,6 +213,7 @@ function FieldEditor({ form, f, patch, update, upload, assetBase, openDesign, ca
           {["short", "long", "email", "phone", "number"].includes(f.type) && (
             <TextInput label="Placeholder" value={f.placeholder} maxLength={200} onChange={(v) => patch(f.id, (x) => { x.placeholder = v; }, "ph")} />
           )}
+          {(f.type === "short" || f.type === "long") && !f.config.locked && <CharLimitEditor f={f} patch={patch} />}
           {f.type === "colors" && (
             <div className="b-swq">
               <span className="b-label">Colours to choose from</span>
