@@ -141,6 +141,8 @@ with sync_playwright() as p:
     check("icons can be removed", grp.locator(".qf-ic").count() == 3)
     ed.get_by_label("Guests can pick more than one").check()
     check("guests can be allowed to pick several (checkboxes)", grp.get_attribute("role") == "group" and grp.locator("input[type=checkbox]").count() == 3)
+    ed.get_by_role("radio", name="Glossy 3D").click()
+    check("icon style can be changed (3D embroidery, embroidered, glossy 3D)", grp.get_attribute("class").find("st-glossy") >= 0)
     ed.get_by_role("radio", name="Large").click()
     check("icon size can be changed", grp.evaluate("e => getComputedStyle(e).getPropertyValue('--ic').trim()") == "64px")
     ed.get_by_role("button", name="Delete block").click()

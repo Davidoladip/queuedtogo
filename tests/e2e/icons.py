@@ -29,6 +29,17 @@ with sync_playwright() as p:
     pg.locator(".qf-ic", has_text="Kiss").click()
     check("tapping an icon picks it", grp.get_by_role("radio", name="Kiss").is_checked())
     pg.wait_for_timeout(400)
+    check("icons are 3D embroidery by default", pg.locator(".qf-icons.st-puff").count() == 1)
+    lifted = pg.locator(".qf-ic", has_text="Kiss").locator("svg").evaluate("e => getComputedStyle(e).transform")
+    flat = pg.locator(".qf-ic", has_text="Love").locator("svg").evaluate("e => getComputedStyle(e).transform")
+    check("3D: the chosen icon lifts off the fabric", lifted != flat and lifted != "none", (lifted, flat))
+    shadow = pg.locator(".qf-ic", has_text="Kiss").locator("svg").evaluate("e => getComputedStyle(e).filter")
+    check("3D: icons cast a shadow", "drop-shadow" in shadow, shadow)
+    check("3D: raised satin stitching with light and shade", pg.locator(".qf-ic", has_text="Love").locator(".qf-st-light").evaluate("e => getComputedStyle(e).opacity") != "0"
+          and pg.locator(".qf-ic", has_text="Love").locator(".qf-st-fill").evaluate("e => getComputedStyle(e).opacity") == "1")
+    pg.goto(BASE + "/dev/form?icons=1&iconstyle=embroidered")
+    grp = pg.get_by_role("radiogroup", name="How are you feeling?")
+    pg.locator(".qf-ic", has_text="Kiss").click(); pg.wait_for_timeout(400)
     sat = pg.locator(".qf-ic", has_text="Kiss").locator(".qf-st-fill").evaluate("e => getComputedStyle(e).opacity")
     other = pg.locator(".qf-ic", has_text="Love").locator(".qf-st-fill").evaluate("e => getComputedStyle(e).opacity")
     check("the chosen icon fills with satin stitching; others stay outlined", sat == "1" and other == "0", (sat, other))
@@ -36,6 +47,13 @@ with sync_playwright() as p:
     check("icons are drawn as a stitched outline", dash not in ("none", ""), dash)
     ids = pg.evaluate("[...document.querySelectorAll('.qf-stitch pattern')].map(p => p.id)")
     check("each icon's stitch pattern has its own id", len(ids) == len(set(ids)) == 4, ids)
+    pg.goto(BASE + "/dev/form?icons=1&iconstyle=glossy")
+    check("glossy 3D: smooth shaded icons without stitches", pg.locator(".qf-icons.st-glossy").count() == 1
+          and pg.locator(".qf-st-line").first.evaluate("e => getComputedStyle(e).display") == "none"
+          and pg.locator(".qf-st-solid").first.evaluate("e => getComputedStyle(e).opacity") == "1")
+    pg.goto(BASE + "/dev/form?icons=1")
+    grp = pg.get_by_role("radiogroup", name="How are you feeling?")
+    pg.locator(".qf-ic", has_text="Star").click()
     pg.locator(".qf-ic", has_text="Star").click()
     check("picking another replaces it (one choice)", grp.get_by_role("radio", name="Star").is_checked() and not grp.get_by_role("radio", name="Kiss").is_checked())
     # keyboard

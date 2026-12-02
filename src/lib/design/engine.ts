@@ -135,6 +135,8 @@ export type FieldConfig = {
   icons?: IconKey[];
   multiple?: boolean;
   iconSize?: "small" | "medium" | "large";
+  /** How icons are drawn: raised 3D embroidery (default), flat embroidery, or glossy 3D. */
+  iconStyle?: "puff" | "embroidered" | "glossy";
 };
 export type FormField = {
   id: string;
@@ -701,7 +703,8 @@ export function normalizeField(raw: unknown): FormField | null {
     options = options.map((o, i) => (options.indexOf(o) < i ? `${o} ${i + 1}` : o));
     config.multiple = config.multiple === true;
     config.iconSize = config.iconSize === "small" || config.iconSize === "large" ? config.iconSize : "medium";
-  } else { delete config.icons; delete config.multiple; delete config.iconSize; }
+    config.iconStyle = config.iconStyle === "embroidered" || config.iconStyle === "glossy" ? config.iconStyle : "puff";
+  } else { delete config.icons; delete config.multiple; delete config.iconSize; delete config.iconStyle; }
   if (isInput(type)) {
     const art = normalizeArt(config.art, artDefaultFor("field")), sw = normalizeSwatches(config.swatches);
     if (art) config.art = art; else delete config.art;

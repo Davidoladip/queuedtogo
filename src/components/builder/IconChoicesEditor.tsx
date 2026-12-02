@@ -59,6 +59,8 @@ export function IconChoicesEditor({ f, patch }: { f: FormField; patch: (id: stri
       )}
       <Toggle label="Guests can pick more than one" checked={f.config.multiple === true} onChange={(v) => patch(f.id, (x) => { x.config.multiple = v; })}
         hint={f.config.multiple ? "Guests tap as many icons as they like." : "Guests tap one icon."} />
+      <Seg label="Icon style" value={f.config.iconStyle ?? "puff"} options={[["puff", "3D embroidery"], ["embroidered", "Embroidered"], ["glossy", "Glossy 3D"]]}
+        onChange={(v) => patch(f.id, (x) => { x.config.iconStyle = v; })} />
       <Seg label="Icon size" value={f.config.iconSize ?? "medium"} options={[["small", "Small"], ["medium", "Medium"], ["large", "Large"]]}
         onChange={(v) => patch(f.id, (x) => { x.config.iconSize = v; })} />
     </div>

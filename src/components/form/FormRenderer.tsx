@@ -672,7 +672,7 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
     case "icons": {
       const many = f.config.multiple === true, px = ICON_SIZES.find(([k]) => k === (f.config.iconSize ?? "medium"))?.[1] ?? 48;
       return wrap("choice", <>{glab}{help}
-        <div className="qf-opts qf-icons" role={many ? "group" : "radiogroup"} aria-labelledby={`ql-${f.id}`} aria-describedby={describedBy}
+        <div className={`qf-opts qf-icons st-${f.config.iconStyle ?? "puff"}`} role={many ? "group" : "radiogroup"} aria-labelledby={`ql-${f.id}`} aria-describedby={describedBy}
           aria-required={(!many && f.required) || undefined} style={{ ["--ic" as string]: `${px}px` }}>
           {opts.map(({ o, i }) => {
             const sid = `${f.id}__o${i}`, key = f.config.icons?.[i] ?? "love";
@@ -807,11 +807,14 @@ const SPARKS: [number, number, number, number][] = [
   [92, 66, 11, 0.4], [14, 90, 9, 2.8], [30, 96, 6, 1.0], [70, 95, 8, 3.4], [88, 88, 7, 1.8], [50, 2, 6, 2.6], [60, 98, 6, 0.2],
 ];
 /**
- * An icon drawn as embroidery: a running-stitch outline with a soft thread shadow, and (when chosen) a satin-stitch
- * fill of fine diagonal threads that catch the light. Colours come from the form (currentColor).
+ * An icon in one of three styles (chosen by the question's icon style, in CSS):
+ * - 3D embroidery: raised satin stitching with light on top and shading underneath, and a stitched border;
+ * - embroidered: a running-stitch outline that fills with satin stitching when chosen;
+ * - glossy 3D: a smooth shaded icon with a shine.
+ * Colours come from the form (currentColor). Gradient and pattern ids are unique per icon.
  */
 function StitchedIcon({ id, d }: { id: string; d: string }) {
-  const pat = `qf-sat-${id}`.replace(/[^A-Za-z0-9_-]/g, "");
+  const k = id.replace(/[^A-Za-z0-9_-]/g, ""), pat = `qf-sat-${k}`, hl = `qf-hl-${k}`, sh = `qf-sh-${k}`;
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="qf-stitch">
       <defs>
@@ -820,8 +823,20 @@ function StitchedIcon({ id, d }: { id: string; d: string }) {
           <rect width=".42" height="1.3" fill="#fff" fillOpacity=".28" />
           <rect x=".9" width=".18" height="1.3" fill="#000" fillOpacity=".18" />
         </pattern>
+        <radialGradient id={hl} cx=".32" cy=".26" r=".78">
+          <stop offset="0" stopColor="#fff" stopOpacity=".7" />
+          <stop offset=".42" stopColor="#fff" stopOpacity=".12" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={sh} x1="0" y1="0" x2=".25" y2="1">
+          <stop offset=".45" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".38" />
+        </linearGradient>
       </defs>
+      <path className="qf-st-solid" d={d} fillRule="evenodd" />
       <path className="qf-st-fill" d={d} fill={`url(#${pat})`} fillRule="evenodd" />
+      <path className="qf-st-shade" d={d} fill={`url(#${sh})`} fillRule="evenodd" />
+      <path className="qf-st-light" d={d} fill={`url(#${hl})`} fillRule="evenodd" />
       <path className="qf-st-shadow" d={d} transform="translate(.35 .45)" />
       <path className="qf-st-line" d={d} />
     </svg>
