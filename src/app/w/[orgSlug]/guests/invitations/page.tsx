@@ -1,3 +1,4 @@
+import { Illo } from "@/components/art/Illo";
 import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -25,9 +26,10 @@ export default async function InvitationsPage({ params, searchParams }: { params
     return (
       <div>
         <Masthead sec="guests" art="rings" title={<>Personal <em>invitations</em></>} lede={<>Send personal invitations to named guests.</>} />
-        <div className="panel" style={{ maxWidth: 640 }}>
-          <h2 style={{ fontSize: 18 }}>No RSVP forms yet</h2>
-          <p className="muted" style={{ marginTop: 6 }}>Personal invitations work with RSVP forms. Open a form, go to <b>Settings → Form type</b> and choose <b>An RSVP</b>.</p>
+        <div className="panel empty" style={{ maxWidth: 720, marginInline: "auto" }}>
+          <Illo kind="guests" />
+          <b>No RSVP forms yet</b>
+          <p className="muted">Personal invitations work with RSVP forms. Open a form, go to <b>Settings → Form type</b> and choose <b>An RSVP</b>.</p>
           <Link className="btn primary" href={`/w/${org.slug}/forms`} style={{ marginTop: 12 }}>Go to forms</Link>
         </div>
       </div>

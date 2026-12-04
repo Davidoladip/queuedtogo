@@ -413,3 +413,14 @@ dl.answers dd { margin: 0; overflow-wrap: anywhere; }
 .menu:not([open]) > .menu-pop { display: none; }
 @media (max-width: 860px) { .mtop .org-pop { left: auto; right: 0; transform-origin: top right; } }
 .side .brand-mark { filter: brightness(0) invert(.95) sepia(.15); }
+/* Settings: a sticky index of sections beside the content */
+.set-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: start; }
+.set-index { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.set-index a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+.set-index a svg { width: 16px; height: 16px; flex: none; }
+.set-index a:hover { background: var(--surface-2); color: var(--fg); }
+.set-index a.danger:hover { color: var(--bad); background: var(--bad-soft); }
+.set-main { min-width: 0; }
+.set-main .panel h2 { font: 400 28px/1.1 var(--f-serif); letter-spacing: 0; margin-bottom: 6px; }
+.set-main [id] { scroll-margin-top: 24px; }
+@media (max-width: 900px) { .set-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; } .set-index { position: static; flex-direction: row; overflow-x: auto; } .set-index a { white-space: nowrap; } }

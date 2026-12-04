@@ -1,5 +1,6 @@
 import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
+import { Building2, MessageSquare, Trash2, UserRound, Users } from "lucide-react";
 import { SubTabs, settingsTabs } from "@/components/shell/SubTabs";
 import { canManage, requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -35,9 +36,18 @@ export default async function SettingsPage({ params, searchParams }: {
     <>
       <Masthead sec="settings" art="blueprint" title={<>Settings</>} lede={<>Your business details, your team and your account.</>} />
       <SubTabs label="Settings sections" tabs={settingsTabs(org.slug)} current={`/w/${org.slug}/settings`} />
+      <div className="set-layout">
+        <nav className="set-index" aria-label="On this page">
+          <a href="#biz"><Building2 aria-hidden="true" />Business</a>
+          <a href="#account"><UserRound aria-hidden="true" />Your account</a>
+          <a href="#team"><Users aria-hidden="true" />Team</a>
+          <a href={`/w/${org.slug}/settings/messages`}><MessageSquare aria-hidden="true" />Messages</a>
+          {org.role === "owner" && <a href="#danger" className="danger"><Trash2 aria-hidden="true" />Delete business</a>}
+        </nav>
+        <div className="set-main">
       {sp.saved === "business" && <div style={{ marginBottom: 16 }}><Notice tone="success">Business settings saved.</Notice></div>}
       <div className="grid2">
-        <section className="panel" aria-labelledby="biz">
+        <section className="panel" id="biz-sec" aria-labelledby="biz">
           <h2 id="biz">Business</h2>
           <p className="muted" style={{ marginBottom: 14, fontSize: 14 }}>{manage ? "Owners and admins can change these." : "Only owners and admins can change these."}</p>
           <BusinessForm org={org} disabled={!manage} />
@@ -121,6 +131,8 @@ export default async function SettingsPage({ params, searchParams }: {
           <DeleteBusiness orgId={org.id} slug={org.slug} />
         </section>
       )}
+        </div>
+      </div>
     </>
   );
 }

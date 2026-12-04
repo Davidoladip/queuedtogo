@@ -1,3 +1,4 @@
+import { Illo } from "@/components/art/Illo";
 import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,9 +28,10 @@ export default async function GuestsPage({ params, searchParams }: { params: Pro
     return (
       <div>
         <Masthead sec="guests" art="rings" title={<>Your <em>guests</em></>} lede={<>RSVP replies appear here.</>} />
-        <div className="panel" style={{ maxWidth: 640 }}>
-          <h2 style={{ fontSize: 18 }}>No RSVP forms yet</h2>
-          <p className="muted" style={{ marginTop: 6 }}>Open a form, go to <b>Settings → Form type</b> and choose <b>An RSVP</b>. Guests can say yes, no or maybe, bring plus-ones, and change their reply later. Their replies show up on this page with door check-in.</p>
+        <div className="panel empty" style={{ maxWidth: 720, marginInline: "auto" }}>
+          <Illo kind="guests" />
+          <b>No RSVP forms yet</b>
+          <p className="muted">Open a form, go to <b>Settings → Form type</b> and choose <b>An RSVP</b>. Guests can say yes, no or maybe, bring plus-ones, and change their reply later. Their replies show up on this page with door check-in.</p>
           <Link className="btn primary" href={`/w/${org.slug}/forms`} style={{ marginTop: 12 }}>Go to forms</Link>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { ScanSearch, Search } from "lucide-react";
+import { Illo } from "@/components/art/Illo";
+import { Search } from "lucide-react";
 import "./event.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -69,7 +70,7 @@ export function PickupScreen({ jobs, stages, completeStageId, move, jobHref, ini
       </div>
       {!q.trim() && (
         <div className="empty qe-idle">
-          <ScanSearch className="empty-art" aria-hidden="true" />
+          <Illo kind="search" />
           <b>{jobs.length} {jobs.length === 1 ? "order" : "orders"} on hand</b>
           <p>Type an order number, a name or the last 4 digits of a phone number.</p>
         </div>

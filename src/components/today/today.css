@@ -124,3 +124,4 @@
 .td .mast-art { bottom: auto; height: 132px; top: 0; width: min(58%, 640px); }
 .td-flow-bg { opacity: .22; left: 45%; -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent), linear-gradient(180deg, #000, transparent 75%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent) intersect, linear-gradient(180deg, #000, transparent 75%); }
 .td-ev.rsvp .td-cal i { color: #E4DEFA; }
+.td-ev.rsvp .td-cal { background: #4A3D9E; }

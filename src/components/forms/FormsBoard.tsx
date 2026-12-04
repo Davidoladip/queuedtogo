@@ -1,3 +1,4 @@
+import { Illo } from "@/components/art/Illo";
 import Link from "next/link";
 import { ExternalLink, Search } from "lucide-react";
 import { Rings } from "@/components/art/Art";
@@ -65,7 +66,7 @@ export function FormsBoard({ orgSlug, cards: all, starters, base = `/w/${orgSlug
     )}
     {shown.length === 0 && (
       <div className="panel empty">
-        <Search className="empty-art" aria-hidden="true" strokeWidth={1.25} />
+        <Illo kind="search" />
         <b>No forms match</b>
         <p>{needle ? <>Nothing called &ldquo;{q.trim()}&rdquo;{status !== "all" ? ` among ${STATUS[status]?.label.toLowerCase()} forms` : ""}.</> : "No forms with this status."}</p>
         <Link className="btn" href={path}>Show all forms</Link>

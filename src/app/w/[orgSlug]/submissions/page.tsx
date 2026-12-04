@@ -1,9 +1,9 @@
+import { Illo } from "@/components/art/Illo";
 import { Masthead } from "@/components/ui/Masthead";
 import { DayBars, countByDay, daysAgoIso } from "@/components/ui/DayBars";
 import type { Metadata } from "next";
 import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
-import { Inbox } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -79,7 +79,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
         </div>
       ) : (
         <div className="panel empty">
-          <Inbox className="empty-art" aria-hidden="true" strokeWidth={1.25} />
+          <Illo kind="inbox" />
           <b>No submissions yet</b>
           <p>Orders and replies appear here the moment someone sends one of your live forms.</p>
           <Link href={`/w/${org.slug}/forms`} className="btn">Go to your forms</Link>

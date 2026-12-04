@@ -109,3 +109,30 @@ main:has(.mast[data-sec="event"]), main:has(.mast[data-sec="payments"]), main:ha
 @media (prefers-reduced-motion: reduce) { .donut-seg { animation: none; } }
 .donut-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.2; }
 .donut-mid b { font: 400 40px/1 var(--f-serif); color: var(--fg); font-variant-numeric: lining-nums; }
+/* Empty-state illustrations */
+.illo { display: block; width: 168px; height: 112px; margin: 0 auto 4px; color: var(--sec); overflow: visible; }
+.illo .il-shadow { fill: color-mix(in srgb, var(--fg) 8%, transparent); }
+.illo .il-card { fill: var(--surface); stroke: color-mix(in srgb, currentColor 55%, var(--line-strong)); stroke-width: 1.5; }
+.illo .il-back { fill: var(--sec-soft); }
+.illo .il-ink { fill: color-mix(in srgb, currentColor 70%, var(--fg)); }
+.illo .il-line { fill: var(--surface-3); }
+.illo .il-accent { fill: currentColor; }
+.illo .il-stroke { stroke: color-mix(in srgb, currentColor 60%, var(--line-strong)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.illo .il-dash { stroke-dasharray: 3 5; fill: none; }
+.illo .il-ticket { fill: var(--ticket); }
+.illo .il-ticket-soft { fill: var(--ticket-soft); stroke: var(--ticket-line); stroke-width: 1.5; }
+.illo .il-bg { fill: var(--bg); }
+.illo .il-ring { fill: none; stroke: color-mix(in srgb, currentColor 45%, transparent); stroke-width: 1.5; }
+.illo .il-glass { fill: color-mix(in srgb, var(--surface) 60%, transparent); stroke: var(--fg); stroke-width: 4; }
+.illo .il-handle { stroke: var(--fg); stroke-width: 7; stroke-linecap: round; }
+.illo .il-chain { fill: none; stroke: currentColor; stroke-width: 3; }
+.illo .il-chain-2 { stroke: var(--ticket); }
+.illo .il-drop { animation: il-drop 2.6s var(--ease) infinite; }
+@keyframes il-drop { 0%, 15% { transform: translateY(-6px); opacity: 0; } 40% { opacity: 1; } 70%, 100% { transform: translateY(8px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .illo .il-drop { animation: none; } }
+.empty .illo + b { margin-top: 2px; }
+/* Gentle entrance for each page's content on navigation */
+main.page > * { animation: page-in .35s var(--ease) backwards; }
+main.page > *:nth-child(2) { animation-delay: .04s; } main.page > *:nth-child(3) { animation-delay: .08s; } main.page > *:nth-child(n+4) { animation-delay: .12s; }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { main.page > * { animation: none; } }
