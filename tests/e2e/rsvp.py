@@ -198,7 +198,7 @@ with sync_playwright() as p:
     row.get_by_label("Most people per reply (including the guest)").fill("1")
     check("with 1 person per reply, the guest count box goes", wait_until(lambda: pg.locator(".b-frame .qf-party").count() == 0))
     row.get_by_label("Most people per reply (including the guest)").fill("6")
-    check("the add-block menu won't offer a second RSVP question", pg.locator("#b-add-type option", has_text="RSVP").count() == 0)
+    check("the add-block menu won't offer a second RSVP question", pg.locator(".b-tile", has_text="RSVP").count() == 0)
     # Each answer is its own styleable option
     row.locator(".b-opt").first.get_by_role("button", name="Artwork, colours and style for Count me in!").click()
     row.locator(".b-opt.open").get_by_role("button", name="Style this option in Design →").click()

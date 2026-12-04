@@ -87,3 +87,13 @@
   .tpl-phone { height: auto; max-height: none; border-width: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .tpl-tile .fly { transition: none; } }
+
+/* Forms toolbar: search and status filter */
+.ff-tools { margin-bottom: 20px; }
+.seglinks { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: var(--r); border: 1px solid var(--line); }
+.seglinks a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; }
+.seglinks a:hover { color: var(--fg); }
+.seglinks a[aria-current="page"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.seg-n { font: 500 11.5px/1 var(--f-mono); color: var(--muted); }
+.fcard-open { margin-left: auto; }
+.fcard-acts { align-items: center; }

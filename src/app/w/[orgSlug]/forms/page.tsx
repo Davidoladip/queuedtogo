@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -11,7 +12,7 @@ import { FormsBoard } from "@/components/forms/FormsBoard";
 import { Notice } from "@/components/ui/Notice";
 import "@/components/forms/forms.css";
 
-export const metadata: Metadata = { title: "Event forms" };
+export const metadata: Metadata = { title: "Forms" };
 
 
 export default async function FormsPage({ params, searchParams }: {
@@ -52,10 +53,10 @@ export default async function FormsPage({ params, searchParams }: {
       {fonts.map((href) => <link key={href} rel="stylesheet" href={href} />)}
       <div className="view-head">
         <div>
-          <h1>Event forms</h1>
-          <p>Each event gets its own themed form. Every order becomes a job on the production board.</p>
+          <h1>Forms</h1>
+          <p>Each event gets its own designed form. Orders land on your production board; replies on your guest list.</p>
         </div>
-        {cards.length > 0 && <Link className="btn primary" href={`/w/${org.slug}/forms/new`}>New event form</Link>}
+        {cards.length > 0 && <Link className="btn primary" href={`/w/${org.slug}/forms/new`}><Plus aria-hidden="true" />New form</Link>}
       </div>
       {noPlan && (
         <div className="fg-notice">
@@ -70,7 +71,7 @@ export default async function FormsPage({ params, searchParams }: {
       <FormsBoard orgSlug={org.slug} cards={cards.map(({ f, rsvp, spec }) => ({
         id: f.id, title: f.title, slug: f.slug, status: f.status, submitLabel: f.submit_label, rsvp, spec,
         when: [day(f.event_date), f.venue].filter(Boolean).join(", "), count: subCount.get(f.id) ?? 0, open: openCount.get(f.id) ?? 0,
-      }))} starters={starters.map(({ t, m, spec }) => ({ key: t.key, name: t.name, title: m.title, meta: m.venue, button: m.submitLabel, spec }))} />
+      }))} q={sp.q ?? ""} status={["live", "draft", "closed"].includes(sp.status ?? "") ? sp.status : "all"} starters={starters.map(({ t, m, spec }) => ({ key: t.key, name: t.name, title: m.title, meta: m.venue, button: m.submitLabel, spec }))} />
     </>
   );
 }

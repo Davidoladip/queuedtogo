@@ -4,6 +4,7 @@
 import { IconChoicesEditor } from "./IconChoicesEditor";
 import { CharLimitEditor } from "./CharLimitEditor";
 import { useState } from "react";
+import { BLOCK_GROUPS, BlockIcon } from "./BlockIcon";
 import { BLOCKS, IMG_DEFAULT, LOCKABLE, baseFieldId, blankField, hasChoiceOptions, hasOptions, isInput, newId, srcOf, supportsMedia, type FieldType, type FormField, type FormModel } from "@/lib/design/engine";
 import { artDefaultFor, emptyMeta, type OptionMeta } from "@/lib/design/media";
 import { PARTY_LIMIT, RSVP_DEFAULT_OPTIONS, RSVP_DEFAULT_PARTY_LABEL } from "@/lib/rsvp";
@@ -24,7 +25,6 @@ type Props = {
   payments: PaymentsStatus;
 };
 
-const ADDABLE = (Object.keys(BLOCKS) as FieldType[]).filter((t) => t !== "submit");
 
 /** The field a preview element belongs to ("abc__label" → "abc", "__submit" → the submit block). */
 export function fieldIdOf(form: FormModel, sid: string | null): string | null {
@@ -36,7 +36,6 @@ export function fieldIdOf(form: FormModel, sid: string | null): string | null {
 
 export function QuestionsPanel({ form, update, selected, setSelected, upload, assetBase, openDesign, payments }: Props) {
   const openId = fieldIdOf(form, selected);
-  const [addType, setAddType] = useState<FieldType>("short");
 
   const patch = (id: string, fn: (f: FormField) => void, key?: string) =>
     update((d) => { const f = d.fields.find((x) => x.id === id); if (f) fn(f); }, key ? { coalesce: `${id}:${key}` } : undefined);
@@ -48,7 +47,7 @@ export function QuestionsPanel({ form, update, selected, setSelected, upload, as
       [d.fields[i], d.fields[j]] = [d.fields[j], d.fields[i]];
     });
   }
-  function add() {
+  function add(addType: FieldType) {
     const f = blankField(addType);
     update((d) => {
       const sub = d.fields.findIndex((x) => x.type === "submit");
@@ -88,7 +87,7 @@ export function QuestionsPanel({ form, update, selected, setSelected, upload, as
             <li key={f.id} className={`b-row${open ? " open" : ""}`}>
               <div className="b-row-head">
                 <button type="button" className="b-row-main" aria-expanded={open} onClick={() => setSelected(open ? null : f.type === "submit" ? "__submit" : f.id)}>
-                  <span className="b-k" aria-hidden="true">{BLOCKS[f.type].k}</span>
+                  <span className="b-k" aria-hidden="true"><BlockIcon t={f.type} /></span>
                   <span className="b-row-label">{rowLabel(form, f)}{f.required && <span className="b-req"> *</span>}</span>
                   <span className="b-row-type">{BLOCKS[f.type].name}</span>
                 </button>
@@ -116,13 +115,22 @@ export function QuestionsPanel({ form, update, selected, setSelected, upload, as
       </ol>
 
       <div className="b-add">
-        <label htmlFor="b-add-type" className="b-label">Add a block{openId ? " below the open one" : ""}</label>
-        <div className="b-add-row">
-          <select id="b-add-type" value={addType} onChange={(e) => setAddType(e.target.value as FieldType)}>
-            {ADDABLE.filter((t) => (t !== "rsvp" || !form.fields.some((x) => x.type === "rsvp")) && (t !== "tickets" || payments.allowed)).map((t) => <option key={t} value={t}>{BLOCKS[t].k}  {BLOCKS[t].name}</option>)}
-          </select>
-          <button type="button" className="btn primary" onClick={add}>Add</button>
-        </div>
+        <h3 className="b-label b-add-h">Add a block{openId ? " below the open one" : ""}</h3>
+        {BLOCK_GROUPS.map((g) => {
+          const types = g.types.filter((t) => t !== "submit" && (t !== "rsvp" || !form.fields.some((x) => x.type === "rsvp")) && (t !== "tickets" || payments.allowed));
+          return types.length ? (
+            <div key={g.label} className="b-add-group" role="group" aria-label={g.label}>
+              <span className="b-add-gl">{g.label}</span>
+              <div className="b-tiles">
+                {types.map((t) => (
+                  <button key={t} type="button" className="b-tile" onClick={() => add(t)} aria-label={`Add ${BLOCKS[t].name}`} title={BLOCKS[t].name}>
+                    <BlockIcon t={t} /><span>{BLOCKS[t].name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null;
+        })}
         {payments.allowed && !payments.ready && form.fields.some(fieldIsPaid) && (
           <p className="muted b-note">Forms with prices or tickets can be published once your payment account is approved on the Get paid page.</p>
         )}

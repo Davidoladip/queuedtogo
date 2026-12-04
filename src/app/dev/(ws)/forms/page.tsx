@@ -9,7 +9,7 @@ import { FormsBoard, type BoardCard } from "@/components/forms/FormsBoard";
 import { harnessEnabled } from "@/app/dev/sample";
 
 /** Development harness: the Event forms board with sample forms (templates plus the real demo forms). 404 unless QTG_DEV_HARNESS=1. */
-export default async function DevFormsPage({ searchParams }: { searchParams: Promise<{ empty?: string }> }) {
+export default async function DevFormsPage({ searchParams }: { searchParams: Promise<{ empty?: string; q?: string; status?: string }> }) {
   await connection();
   if (!harnessEnabled()) notFound();
   const sp = await searchParams;
@@ -29,8 +29,8 @@ export default async function DevFormsPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       {fonts.map((href) => <link key={href} rel="stylesheet" href={href} />)}
-      <div className="view-head"><div><h1>Event forms</h1><p>Development harness.</p></div></div>
-      <FormsBoard orgSlug="threadtogo" base="/dev" cards={cards} starters={starters} />
+      <div className="view-head"><div><h1>Forms</h1><p>Each event gets its own designed form. Orders land on your production board; replies on your guest list.</p></div>{cards.length > 0 && <a className="btn primary" href="/dev/forms/new">New form</a>}</div>
+      <FormsBoard orgSlug="threadtogo" base="/dev" cards={cards} starters={starters} q={sp.q ?? ""} status={["live", "draft", "closed"].includes(sp.status ?? "") ? sp.status : "all"} here="/dev/forms" />
     </div>
   );
 }

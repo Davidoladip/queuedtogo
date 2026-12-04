@@ -92,16 +92,14 @@ with sync_playwright() as p:
 
     # Add a block
     n0 = pg.locator(".b-rows > li").count()
-    pg.select_option("#b-add-type", "heading")
-    pg.get_by_role("button", name="Add", exact=True).click()
+    pg.get_by_role("button", name="Add Heading", exact=True).click()
     check("adding a block adds a row", pg.locator(".b-rows > li").count() == n0 + 1)
     check("the new heading shows in the preview", pg.locator(".b-frame .qf-h", has_text="Section heading").count() == 1)
     pg.locator(".b-row.open").get_by_role("button", name="Delete block").click()
     check("deleting removes it", pg.locator(".b-rows > li").count() == n0 and pg.locator(".b-frame .qf-h").count() == 0)
 
     # Character limits on short answers
-    pg.select_option("#b-add-type", "short")
-    pg.get_by_role("button", name="Add", exact=True).click()
+    pg.get_by_role("button", name="Add Short answer", exact=True).click()
     ed = pg.locator(".b-row.open")
     check("short answers have a character limit setting", ed.get_by_label("Most characters").count() == 1 and ed.get_by_label("Fewest characters").count() == 1)
     check("no counter switch until there's a limit", ed.get_by_label("Show a character counter").count() == 0)
@@ -121,9 +119,8 @@ with sync_playwright() as p:
 
     # Colour swatches as their own question
     n0 = pg.locator(".b-rows > li").count()
-    check("Colour swatches is in the Add a block list", pg.locator("#b-add-type option[value=colors]").count() == 1)
-    pg.select_option("#b-add-type", "colors")
-    pg.get_by_role("button", name="Add", exact=True).click()
+    check("Colour swatches is in the Add a block list", pg.get_by_role("button", name="Add Colour swatches", exact=True).count() == 1)
+    pg.get_by_role("button", name="Add Colour swatches", exact=True).click()
     check("adding a colour question adds a row", pg.locator(".b-rows > li").count() == n0 + 1 and "Colour swatches" in pg.locator(".b-row.open").inner_text())
     grp = pg.locator(".b-frame [role=radiogroup]", has=pg.locator("input[name]")).filter(has_text="Black").last
     check("the preview shows the colours to pick from, labelled by the question", grp.count() == 1 and grp.get_attribute("aria-labelledby", timeout=2000).startswith("ql-"))
@@ -151,9 +148,8 @@ with sync_playwright() as p:
 
     # Icon choice question (love, star, kiss...)
     n0 = pg.locator(".b-rows > li").count()
-    check("Icon choice is in the Add a block list", pg.locator("#b-add-type option[value=icons]").count() == 1)
-    pg.select_option("#b-add-type", "icons")
-    pg.get_by_role("button", name="Add", exact=True).click()
+    check("Icon choice is in the Add a block list", pg.get_by_role("button", name="Add Icon choice", exact=True).count() == 1)
+    pg.get_by_role("button", name="Add Icon choice", exact=True).click()
     ed = pg.locator(".b-row.open")
     grp = pg.locator(".b-frame .qf-icons").last
     check("a new icon question starts with Love, Star and Kiss", grp.locator(".qf-ic-t").all_inner_texts() == ["Love", "Star", "Kiss"], grp.locator(".qf-ic-t").all_inner_texts())

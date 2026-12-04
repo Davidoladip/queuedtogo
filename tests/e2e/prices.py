@@ -77,13 +77,13 @@ with sync_playwright() as p:
 
     # ------------------------------------------------------------ the builder
     pg.goto(f"{BASE}/dev/builder"); pg.wait_for_selector(".b-rows")
-    opts = pg.locator("#b-add-type option").all_inner_texts()
+    opts = pg.locator(".b-tile").all_inner_texts()
     check("without payments switched on, there's no Tickets block", not any("Tickets" in o for o in opts), opts)
     pg.locator(".b-row-main", has_text="What would you like?").click()
     check("and no price boxes on options", pg.locator(".b-price").count() == 0)
 
     pg.goto(f"{BASE}/dev/builder?pay=allowed"); pg.wait_for_selector(".b-rows")
-    check("once allowed, the Tickets block can be added", any("Tickets" in o for o in pg.locator("#b-add-type option").all_inner_texts()))
+    check("once allowed, the Tickets block can be added", any("Tickets" in o for o in pg.locator(".b-tile").all_inner_texts()))
     pg.locator(".b-row-main", has_text="What would you like?").click()
     check("options get price boxes", pg.locator(".b-price").count() == 3)
     pg.get_by_label("Price of Hoodie").fill("45")
@@ -99,7 +99,7 @@ with sync_playwright() as p:
     check("a price stays with its option when moved", pg.get_by_label("Price of Hoodie").input_value() == "45" and pg.get_by_label("Price of T-shirt").input_value() == "")
     check("the builder explains publishing waits for approval", pg.get_by_text("once your payment account is approved").count() >= 1)
 
-    pg.select_option("#b-add-type", "tickets"); pg.get_by_role("button", name="Add", exact=True).click()
+    pg.get_by_role("button", name="Add Tickets", exact=True).click()
     pg.wait_for_selector(".qf-tickets")
     check("a new Tickets block starts with one $25 type", "General admission" in pg.locator(".qf-tt").first.inner_text() and "$25" in pg.locator(".qf-tt").first.inner_text())
     pg.get_by_role("button", name="+ Add ticket type").click()

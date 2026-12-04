@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExternalLink, Search } from "lucide-react";
 import type { FlyerSpec } from "@/lib/design/flyer";
 import { Flyer } from "./Flyer";
 import "./forms.css";
@@ -12,7 +13,12 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** The business's event forms as a board of flyers, each in its own design; or, with none yet, an invitation. */
-export function FormsBoard({ orgSlug, cards, starters, base = `/w/${orgSlug}` }: { orgSlug: string; cards: BoardCard[]; starters: StarterCard[]; base?: string }) {
+export function FormsBoard({ orgSlug, cards: all, starters, base = `/w/${orgSlug}`, q = "", status = "all", here }: {
+  orgSlug: string; cards: BoardCard[]; starters: StarterCard[]; base?: string;
+  /** Search text and status filter from the address (?q=&status=), and this page's path for the filter links. */
+  q?: string; status?: string; here?: string;
+}) {
+  const cards = all;
   if (!cards.length) {
     return (
       <section className="fempty" aria-labelledby="fempty-h">
@@ -34,9 +40,38 @@ export function FormsBoard({ orgSlug, cards, starters, base = `/w/${orgSlug}` }:
       </section>
     );
   }
+  const path = here ?? `${base}/forms`;
+  const counts = { all: all.length, live: 0, draft: 0, closed: 0 } as Record<string, number>;
+  for (const c of all) counts[c.status] = (counts[c.status] ?? 0) + 1;
+  const needle = q.trim().toLowerCase();
+  const shown = all.filter((c) => (status === "all" || c.status === status) && (!needle || `${c.title} ${c.when}`.toLowerCase().includes(needle)));
+  const link = (st: string) => `${path}?${new URLSearchParams({ ...(needle ? { q } : {}), ...(st !== "all" ? { status: st } : {}) }).toString()}`.replace(/\?$/, "");
   return (
+    <>
+    {all.length > 3 && (
+      <div className="toolbar ff-tools">
+        <form className="search" action={path} role="search">
+          <Search aria-hidden="true" />
+          <input type="search" name="q" defaultValue={q} placeholder="Search forms" aria-label="Search forms" />
+          {status !== "all" && <input type="hidden" name="status" value={status} />}
+        </form>
+        <nav className="seglinks" aria-label="Show forms">
+          {(["all", "live", "draft", "closed"] as const).filter((k) => k === "all" || counts[k]).map((k) => (
+            <Link key={k} href={link(k)} aria-current={status === k ? "page" : undefined}>{k === "all" ? "All" : STATUS[k].label}<span className="seg-n">{counts[k]}</span></Link>
+          ))}
+        </nav>
+      </div>
+    )}
+    {shown.length === 0 && (
+      <div className="panel empty">
+        <Search className="empty-art" aria-hidden="true" strokeWidth={1.25} />
+        <b>No forms match</b>
+        <p>{needle ? <>Nothing called &ldquo;{q.trim()}&rdquo;{status !== "all" ? ` among ${STATUS[status]?.label.toLowerCase()} forms` : ""}.</> : "No forms with this status."}</p>
+        <Link className="btn" href={path}>Show all forms</Link>
+      </div>
+    )}
     <ul className="fgrid" aria-label="Your event forms">
-      {cards.map((c) => {
+      {shown.map((c) => {
         const st = STATUS[c.status] ?? STATUS.draft;
         const edit = `${base}/forms/${c.id}`;
         return (
@@ -54,21 +89,22 @@ export function FormsBoard({ orgSlug, cards, starters, base = `/w/${orgSlug}` }:
                 {!c.rsvp && c.open > 0 && <>, {c.open} in production</>}
               </p>
               <div className="fcard-acts">
-                <Link className="btn small primary" href={edit}>Edit</Link>
-                {c.count > 0 && <Link className="btn small" href={c.rsvp ? `${base}/guests?form=${c.id}` : `${base}/submissions?form=${c.id}`}>{c.rsvp ? "Guests" : "Orders"}</Link>}
-                {c.status === "live" && <a className="btn small ghost" href={`/f/${orgSlug}/${c.slug}`} target="_blank" rel="noopener noreferrer">Open form<span className="sr-only"> (opens in a new tab)</span></a>}
+                <Link className="btn small" href={edit} aria-label={`Edit ${c.title}`}>Edit</Link>
+                {c.count > 0 && <Link className="btn small ghost" href={c.rsvp ? `${base}/guests?form=${c.id}` : `${base}/submissions?form=${c.id}`}>{c.rsvp ? "Guests" : "Orders"}</Link>}
+                {c.status === "live" && <a className="btn small ghost icon fcard-open" href={`/f/${orgSlug}/${c.slug}`} target="_blank" rel="noopener noreferrer" title="Open form" aria-label={`Open ${c.title} (opens in a new tab)`}><ExternalLink aria-hidden="true" /></a>}
               </div>
             </div>
           </li>
         );
       })}
-      <li className="fcard fcard-new">
+      {status === "all" && !needle && <li className="fcard fcard-new">
         <Link href={`${base}/forms/new`} className="fnew">
           <span className="fnew-plus" aria-hidden="true" />
-          <b>New event form</b>
+          <b>New form</b>
           <span>Start from a template for markets, food trucks, concerts, weddings and more.</span>
         </Link>
-      </li>
+      </li>}
     </ul>
+    </>
   );
 }
