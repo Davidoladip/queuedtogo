@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -37,8 +38,8 @@ export default async function SubmissionPage({ params }: { params: Promise<{ org
     <>
       <div className="view-head">
         <div>
-          <Link href={`/w/${org.slug}/submissions`} className="btn ghost small">← All submissions</Link>
-          <h1 style={{ marginTop: 8 }}>{job ? <>Order <span className="mono">QTG-{job.number}</span></> : "Submission"}</h1>
+          <BackLink href={`/w/${org.slug}/submissions`}>All submissions</BackLink>
+          <h1>{job ? <>Order <span className="mono">QTG-{job.number}</span></> : "Submission"}</h1>
           <p>{s.forms?.title} · {new Date(s.created_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short", timeZone: org.timezone })}</p>
         </div>
         {job && (

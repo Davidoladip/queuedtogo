@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { completeStage, isUuid } from "@/lib/board";
@@ -20,8 +20,8 @@ export default async function PickupPage({ params, searchParams }: { params: Pro
     <>
       <div className="view-head no-print">
         <div>
-          <Link href={`/w/${org.slug}/event`} className="btn ghost small">← Event day</Link>
-          <h1 style={{ marginTop: 8 }}>Pickup</h1>
+          <BackLink href={`/w/${org.slug}/event`}>Event day</BackLink>
+          <h1>Pickup</h1>
           <p>Type the customer&apos;s order number, name or the last 4 digits of their phone.</p>
         </div>
       </div>

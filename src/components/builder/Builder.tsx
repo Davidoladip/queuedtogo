@@ -2,6 +2,7 @@
 
 import "./builder.css";
 import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { FormRenderer } from "@/components/form/FormRenderer";
 import { TestDrive } from "./TestDrive";
@@ -224,7 +225,7 @@ export function Builder(props: BuilderProps) {
   return (
     <div className="b-shell">
       <div className="b-top">
-        <Link className="btn ghost small" href={`/w/${orgSlug}/forms`}>← All forms</Link>
+        <BackLink href={`/w/${orgSlug}/forms`}>All forms</BackLink>
         <h1 className="b-title">{form.title || "Untitled form"}</h1>
         <span className={`pill ${status === "live" ? "good" : status === "closed" ? "bad" : "plain"}`}>{status === "live" ? "Live" : status === "closed" ? "Closed" : "Draft"}</span>
         {version > 0 && unpublished && <span className="pill warn">Unpublished changes</span>}

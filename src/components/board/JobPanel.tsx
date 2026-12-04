@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { CopyField } from "@/components/ui/CopyField";
 import { STATUS_LABEL, type LogEntry } from "@/lib/notify";
+import { BackLink } from "@/components/ui/BackLink";
 import {
   CHANNEL_LABEL, PRIORITIES, actorName, completeStage, describeEvent, dueState, formatDay, orderedStages, reopenStage,
   type ActionResult, type BoardEvent, type BoardJob, type BoardMember, type BoardStage, type JobPatch,
@@ -80,8 +81,8 @@ export function JobPanel(p: Props) {
     <div className="qb">
       <div className="view-head">
         <div>
-          <Link href={p.boardHref} className="btn ghost small">← Production board</Link>
-          <h1 style={{ marginTop: 8 }}>Order <span className="mono">QTG-{j.number}</span></h1>
+          <BackLink href={p.boardHref}>Production board</BackLink>
+          <h1>Order <span className="mono">QTG-{j.number}</span></h1>
           <p>{p.customer?.name ?? j.title}{j.formTitle ? ` · ${j.formTitle}` : ""}</p>
         </div>
         <div className="row-btns">
@@ -212,7 +213,7 @@ export function JobPanel(p: Props) {
                 })}
               </ul>
             ) : <p className="muted" style={{ fontSize: 13.5 }}>None yet. Texts go out when the job reaches a stage that notifies the customer.</p>}
-            {p.notificationsHref && <p style={{ marginTop: 8, fontSize: 13.5 }}><Link href={p.notificationsHref}>Notification settings →</Link></p>}
+            {p.notificationsHref && <p style={{ marginTop: 8, fontSize: 13.5 }}><Link href={p.notificationsHref}>Message settings</Link></p>}
           </section>
           <section className="panel" aria-labelledby="trk">
             <h2 id="trk">Tracking link</h2>

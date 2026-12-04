@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -24,8 +24,8 @@ export default async function GuestPrintPage({ params, searchParams }: { params:
     <>
       <div className="view-head no-print">
         <div>
-          <Link href={`/w/${org.slug}/guests?form=${form.id}`} className="btn ghost small">← Guests</Link>
-          <h1 style={{ marginTop: 8 }}>Guest list</h1>
+          <BackLink href={`/w/${org.slug}/guests?form=${form.id}`}>Guests</BackLink>
+          <h1>Guest list</h1>
           <p>Guests who said yes or maybe (not the waitlist), with a box to tick at the door.</p>
         </div>
         <PrintButton />

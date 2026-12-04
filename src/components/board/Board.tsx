@@ -2,6 +2,7 @@
 
 import "./board.css";
 import Link from "next/link";
+import { ArrowRight, CalendarClock, Check, Flag, Mail, MessageSquare, Search, Settings2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -105,31 +106,31 @@ export function Board(p: Props) {
 
   return (
     <div className="qb">
-      <div className="stats" aria-label="Summary">
-        <div className="stat"><b>{open.length}</b><span>Open jobs</span></div>
-        <div className="stat"><b>{dueToday}</b><span>Due today</span></div>
-        <div className={`stat${overdue ? " alert" : ""}`}><b>{overdue}</b><span>Overdue</span></div>
-        <div className="stat"><b>{unassigned}</b><span>Unassigned</span></div>
+      <div className="metrics qb-metrics" aria-label="Summary" role="group">
+        <div className="metric"><b>{open.length}</b><span>Open jobs</span></div>
+        <div className={`metric${dueToday ? " attn" : ""}`}><b>{dueToday}</b><span>Due today</span></div>
+        <div className={`metric${overdue ? " alert" : ""}`}><b>{overdue}</b><span>Overdue</span></div>
+        <div className="metric"><b>{unassigned}</b><span>Unassigned</span></div>
       </div>
 
-      <div className="boardtools">
-        <label>Form
-          <select value={form} onChange={(e) => setForm(e.target.value)} aria-label="Show jobs from">
+      <div className="toolbar boardtools">
+        <div className="search">
+          <Search aria-hidden="true" />
+          <input type="search" placeholder="Search by order number or name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search jobs" />
+        </div>
+        <label className="sr-only" htmlFor="qb-form">Form</label>
+          <select id="qb-form" value={form} onChange={(e) => setForm(e.target.value)} aria-label="Show jobs from">
             <option value="all">All forms</option>
             {p.forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
           </select>
-        </label>
-        <label>Person
-          <select value={who} onChange={(e) => setWho(e.target.value)} aria-label="Show jobs for">
+        <label className="sr-only" htmlFor="qb-who">Person</label>
+          <select id="qb-who" value={who} onChange={(e) => setWho(e.target.value)} aria-label="Show jobs for">
             <option value="all">Everyone</option>
             <option value="me">My jobs</option>
             <option value="none">Unassigned</option>
             {p.members.filter((m) => m.id !== p.me).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
-        </label>
-        <input type="search" placeholder="Search order number or name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search jobs" />
-        <span className="spacer" />
-        {p.stagesHref && <Link href={p.stagesHref} className="btn small">Edit stages</Link>}
+        {p.stagesHref && <Link href={p.stagesHref} className="btn ghost qb-stages"><Settings2 aria-hidden="true" />Edit stages</Link>}
       </div>
 
       <div className="board-scroll">
@@ -146,7 +147,7 @@ export function Board(p: Props) {
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
                 onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData("text/x-qtg-job") || dragging; setDragging(null); if (id) void doMove(id, s.id); }}
               >
-                <div className="col-head"><span className="dot" style={{ "--c": s.color } as React.CSSProperties} />{s.name}<span className="count">{list.length}</span></div>
+                <div className="col-head" style={{ "--c": s.color } as React.CSSProperties}><span className="dot" /><span className="col-name">{s.name}</span><span className="count">{list.length}</span></div>
                 {s.isFinal && <div className="col-note">Finished in the last {DONE_DAYS} days</div>}
                 {list.length ? list.map((j) => (
                   <Ticket
@@ -164,7 +165,7 @@ export function Board(p: Props) {
                     onDragEnd={() => { setDragging(null); setOver(null); }}
                     onMove={(to) => void doMove(j.id, to)}
                   />
-                )) : <div className="empty-col">{dragging ? "Drop a job here" : "No jobs"}</div>}
+                )) : <div className="empty-col">{dragging ? "Drop here" : "Nothing here"}</div>}
               </section>
             );
           })}
@@ -194,31 +195,35 @@ function Ticket({ job: j, next, stage, today, assignee, picture, href, pending, 
     >
       <Link className="t-open" href={href} draggable={false} aria-label={`Open order QTG-${j.number}`} />
       <div className="t-top">
-        <span className="t-num mono">QTG-{j.number}</span>
-        {st === "overdue" && <span className="pill bad">Overdue</span>}
-        {st === "today" && <span className="pill warn">Due today</span>}
-        {st === "done" && <span className="pill good">Done</span>}
-        {pri && <span className={`pill ${pri === "urgent" ? "bad" : "warn"}`}>{priorityLabel(j.priority)}</span>}
-        {j.channel && <span className="chan" title={j.consent ? "Agreed to updates" : "Didn't agree to updates"}>{CHANNEL_LABEL[j.channel] ?? j.channel}{j.consent ? "" : " · off"}</span>}
+        <span className="stub t-num">QTG-{j.number}</span>
+        {pri && <span className={`t-pri ${pri}`} title={`${priorityLabel(j.priority)} priority`}><Flag aria-hidden="true" />{priorityLabel(j.priority)}</span>}
+        {j.channel && (
+          <span className={`chan${j.consent ? "" : " off"}`} title={j.consent ? `Gets ${CHANNEL_LABEL[j.channel] ?? j.channel} updates` : "Didn't agree to updates"}>
+            {j.channel === "email" ? <Mail aria-hidden="true" /> : <MessageSquare aria-hidden="true" />}
+            <span className="sr-only">{CHANNEL_LABEL[j.channel] ?? j.channel}{j.consent ? " updates" : " updates off"}</span>
+          </span>
+        )}
       </div>
       <div className="t-body">
         <div className="t-cust">{j.customerName ?? j.title}</div>
         {j.summary && <div className="t-item">{j.summary}</div>}
-        {j.formTitle && <span className="formtag"><span className="dot" /><span>{j.formTitle}</span></span>}
-        <div className="t-meta">
-          {assignee ? (picture
-            // eslint-disable-next-line @next/next/no-img-element -- tiny pre-sized image from our own storage
-            ? <span className="avatar sm has-img" title={assignee}><img src={picture} alt="" width={48} height={48} decoding="async" draggable={false} /></span>
-            : <span className="avatar sm" title={assignee}>{initials(assignee)}</span>) : <span className="avatar sm none" title="Unassigned">?</span>}
-          <span className="nm">{assignee ?? "Unassigned"}</span>
-          {j.dueDate && <span className="due">Due {formatDay(j.dueDate)}</span>}
-        </div>
+        {j.formTitle && <span className="formtag">{j.formTitle}</span>}
       </div>
-      {next && (
-        <button type="button" className="btn t-next" disabled={pending} onClick={() => onMove(next.id)}>
-          Move to {next.name} →
-        </button>
-      )}
+      <div className="t-foot">
+        {st === "done" ? <span className="due done"><Check aria-hidden="true" />Done</span>
+          : j.dueDate ? <span className={`due ${st ?? ""}`}><CalendarClock aria-hidden="true" />{st === "overdue" ? "Overdue · " : st === "today" ? "Today · " : ""}{formatDay(j.dueDate)}</span>
+          : <span className="due none">No due date</span>}
+        {assignee ? (picture
+          // eslint-disable-next-line @next/next/no-img-element -- tiny pre-sized image from our own storage
+          ? <span className="avatar sm has-img" title={assignee}><img src={picture} alt="" width={48} height={48} decoding="async" draggable={false} /><span className="sr-only">Assigned to {assignee}</span></span>
+          : <span className="avatar sm" title={assignee}><span aria-hidden="true">{initials(assignee)}</span><span className="sr-only">Assigned to {assignee}</span></span>)
+          : <span className="avatar sm none" title="Unassigned"><span aria-hidden="true">?</span><span className="sr-only">Unassigned</span></span>}
+        {next && (
+          <button type="button" className="t-next" disabled={pending} onClick={() => onMove(next.id)} aria-label={`Move to ${next.name}`} title={`Move to ${next.name}`}>
+            <ArrowRight aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </article>
   );
 }

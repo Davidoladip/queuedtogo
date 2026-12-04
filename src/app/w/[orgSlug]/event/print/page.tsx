@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/board";
@@ -30,8 +30,8 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
     <>
       <div className="view-head no-print">
         <div>
-          <Link href={`/w/${org.slug}/event`} className="btn ghost small">← Event day</Link>
-          <h1 style={{ marginTop: 8 }}>{kind === "tickets" ? "Order tickets" : "Labels"} · {jobs.length}</h1>
+          <BackLink href={`/w/${org.slug}/event`}>Event day</BackLink>
+          <h1>{kind === "tickets" ? "Order tickets" : "Labels"} · {jobs.length}</h1>
           <p>{kind === "tickets" ? "Prints one ticket per 4×6 in page. On a regular printer, choose 4×6 paper or scale to fit." : "For Avery 5160 / 8160 sheets (US Letter). In the print dialog, set scale to 100% and margins to default."}</p>
         </div>
         <PrintButton />

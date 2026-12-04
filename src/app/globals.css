@@ -373,3 +373,9 @@ dl.answers dd { margin: 0; overflow-wrap: anywhere; }
 /* Collapsed sidebar: the name is hidden visually but stays the button's accessible name. */
 .side-min .side .user-who, .side-min .side .org-name { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .side-min .side .brand-mark { height: 16px; }
+/* Back link above a page title */
+.backlink { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 6px -4px; padding: 2px 6px 2px 2px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color var(--t-fast), background var(--t-fast); }
+.backlink svg { width: 16px; height: 16px; transition: transform var(--t-fast) var(--ease); }
+.backlink:hover { color: var(--fg); background: var(--surface-2); }
+.backlink:hover svg { transform: translateX(-2px); }
+.view-head .backlink + h1 { margin-top: 0 !important; }

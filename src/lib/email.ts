@@ -188,8 +188,8 @@ export function testEmail(v: { business: string; notificationsUrl: string }) {
   const p = `This is a test. Order confirmations, email updates and new-order alerts for ${v.business} will come from this address.`;
   return {
     subject,
-    text: `${p}\n\nNotification settings: ${v.notificationsUrl}`,
-    html: layout({ preheader: "Your email setup works.", heading: "Your email setup works", paragraphs: [p], button: { url: v.notificationsUrl, label: "Notification settings" }, footer: [`Sent by QueuedToGo for ${esc(v.business)}.`] }),
+    text: `${p}\n\nMessage settings: ${v.notificationsUrl}`,
+    html: layout({ preheader: "Your email setup works.", heading: "Your email setup works", paragraphs: [p], button: { url: v.notificationsUrl, label: "Message settings" }, footer: [`Sent by QueuedToGo for ${esc(v.business)}.`] }),
   };
 }
 

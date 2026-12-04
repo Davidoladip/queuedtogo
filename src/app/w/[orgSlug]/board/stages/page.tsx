@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { canManage, requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadStages, stageJobCounts } from "@/lib/board-data";
@@ -18,8 +18,8 @@ export default async function StagesPage({ params }: { params: Promise<{ orgSlug
     <>
       <div className="view-head">
         <div>
-          <Link href={`/w/${org.slug}/board`} className="btn ghost small">← Production board</Link>
-          <h1 style={{ marginTop: 8 }}>Production stages</h1>
+          <BackLink href={`/w/${org.slug}/board`}>Production board</BackLink>
+          <h1>Production stages</h1>
           <p>The columns on your board, in order. Customers see these names on their tracking page.</p>
         </div>
       </div>

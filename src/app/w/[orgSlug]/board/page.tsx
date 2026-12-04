@@ -19,7 +19,7 @@ export default async function BoardPage({ params }: { params: Promise<{ orgSlug:
       <div className="view-head">
         <div>
           <h1>Production board</h1>
-          <p>Every order lands in {data.stages[0]?.name ?? "the first stage"}. Drag a job to another stage, or use its move button. Open a job to assign it, set a due date or add notes.</p>
+          <p>New orders land in {data.stages[0]?.name ?? "the first stage"}. Drag a job to move it, or use its arrow. Open a job to assign it, set a due date or add notes.</p>
         </div>
       </div>
       <Board

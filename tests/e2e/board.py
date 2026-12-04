@@ -49,19 +49,19 @@ with sync_playwright() as p:
     pg.goto(BASE + "/dev/board")
     pg.wait_for_selector(".ticket")
     check("the board shows every stage as a column", pg.locator("section.col").count() == 6)
-    stats = [pg.locator(".stat b").nth(i).inner_text() for i in range(4)]
+    stats = [pg.locator(".metric b").nth(i).inner_text() for i in range(4)]
     check("the summary counts open, due today, overdue and unassigned jobs", stats == ["3", "1", "1", "2"], stats)
     order = [t.get_attribute("data-job") for t in col(pg, "New order").locator(".ticket").all()]
     check("urgent jobs are listed first", order == ["1002", "1001"], order)
     c2 = card(pg, 1002).inner_text()
     check("cards show overdue, priority and the update channel", "Overdue" in c2 and "Urgent" in c2 and "SMS" in c2)
     check("cards show the assignee", "Finn Member" in card(pg, 1003).inner_text() and "Unassigned" in card(pg, 1001).inner_text())
-    check("finished jobs are marked done", "Done" in card(pg, 1004).inner_text() and "SMS · off" in card(pg, 1004).inner_text())
+    check("finished jobs are marked done", "Done" in card(pg, 1004).inner_text() and "SMS updates off" in card(pg, 1004).inner_text())
     check("finished jobs have no move button", card(pg, 1004).locator(".t-next").count() == 0)
     pg.screenshot(path=f"{SHOTS}/board-start.png", full_page=True)
 
     # ------------------------------------------------------------------ moving
-    card(pg, 1001).get_by_role("button", name="Move to Artwork approval →").click()
+    card(pg, 1001).get_by_role("button", name="Move to Artwork approval").click()
     check("the move button moves the card straight away", wait_until(lambda: col_of(pg, 1001) == "Artwork approval", 3))
     check("a message confirms the move", wait_until(lambda: "QTG-1001 moved to Artwork approval" in pg.locator(".toast").inner_text(), 3))
     pg.reload(); pg.wait_for_selector(".ticket")
@@ -75,7 +75,7 @@ with sync_playwright() as p:
 
     # two people moving the same job
     check("(a teammate moves QTG-1002 on another device)", teammate(1002, "Quality check"))
-    card(pg, 1002).get_by_role("button", name="Move to Artwork approval →").click()
+    card(pg, 1002).get_by_role("button", name="Move to Artwork approval").click()
     check("a move based on an out-of-date board is refused", wait_until(lambda: "Someone else just moved this job to Quality check" in pg.locator(".toast.bad").inner_text(), 4))
     check("the board then shows where the job really is", wait_until(lambda: col_of(pg, 1002) == "Quality check", 6))
 
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     check("the board refreshes itself with teammates' changes", wait_until(lambda: col_of(pg, 1003) == "Ready for collection", 12))
 
     # keyboard
-    btn = card(pg, 1003).get_by_role("button", name="Move to Completed →")
+    btn = card(pg, 1003).get_by_role("button", name="Move to Completed")
     btn.focus(); pg.keyboard.press("Enter")
     check("cards can be moved with the keyboard", wait_until(lambda: col_of(pg, 1003) == "Completed", 4))
     check("moving to a final stage marks the job done", wait_until(lambda: "Done" in card(pg, 1003).inner_text(), 3))
@@ -133,7 +133,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name=re.compile("Reopen")).click()
     check("a finished job can be reopened", wait_until(lambda: pg.get_by_label("Stage").input_value() != "" and "Moved from Completed to Ready for collection" in pg.inner_text(".events"), 4))
     pg.screenshot(path=f"{SHOTS}/board-job.png", full_page=True)
-    pg.get_by_role("link", name="← Production board").click()
+    pg.get_by_role("link", name="Production board").and_(pg.locator(".backlink")).click()
     pg.wait_for_selector(".ticket")
     check("the board shows the job's new details", col_of(pg, 1001) == "Ready for collection" and "Finn Member" in card(pg, 1001).inner_text() and "Urgent" in card(pg, 1001).inner_text())
 
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     m.on("pageerror", lambda e: errors.append(str(e)))
     m.goto(BASE + "/dev/board"); m.wait_for_selector(".ticket")
     check("the page doesn't scroll sideways on a phone", m.evaluate("document.documentElement.scrollWidth") <= 390)
-    m.locator('.ticket[data-job="1001"]').get_by_role("button", name="Move to Artwork approval →").tap()
+    m.locator('.ticket[data-job="1001"]').get_by_role("button", name="Move to Artwork approval").tap()
     check("jobs can be moved by tapping on a phone", wait_until(lambda: m.locator('.ticket[data-job="1001"]').locator("xpath=ancestor::section[contains(@class,'col')]").get_attribute("aria-label") == "Artwork approval", 4))
     m.goto(BASE + "/dev/board/" + "00000000-0000-4000-8c00-000000000001"); m.wait_for_selector("text=Work on this job")
     check("the job page fits a phone", m.evaluate("document.documentElement.scrollWidth") <= 390)
