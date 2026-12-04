@@ -9,14 +9,18 @@
 .qb .board-scroll:hover, .qb .board-scroll:focus-within { -webkit-mask: none; mask: none; }
 .qb .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(272px, 1fr); gap: 14px; padding-inline: 4px; padding-right: 28px; min-width: min-content; }
 @media (max-width: 640px) { .qb .board { grid-auto-columns: minmax(84vw, 1fr); } }
-.qb .col { background: color-mix(in srgb, var(--surface-2) 70%, transparent); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-height: 260px; scroll-snap-align: start; transition: background var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.qb .col { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, var(--surface-2)) 0, color-mix(in srgb, var(--c) 4%, var(--surface-2)) 160px); border: 1px solid color-mix(in srgb, var(--c) 18%, var(--line)); border-radius: var(--r-lg); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-height: 320px; scroll-snap-align: start; position: relative; overflow: hidden; transition: background var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.qb .col::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--c); }
 .qb .col.over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
-.qb .col-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 4px; font-weight: 600; font-size: 13.5px; position: relative; }
-.qb .col-head .dot { width: 8px; height: 8px; border-radius: 3px; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 20%, transparent); }
+.qb .col-head { display: flex; align-items: baseline; gap: 10px; padding: 10px 6px 6px; position: relative; }
+.qb .col-ix { font: 400 30px/1 var(--f-serif); color: var(--c); font-variant-numeric: lining-nums; }
+.qb .col-name { font: 600 14px/1.25 var(--f-display); }
 .qb .col-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qb .col-head .count { margin-left: auto; font: 500 12px/1 var(--f-mono); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px 8px; }
 .qb .col-note { font-size: 12px; color: var(--muted); padding: 0 6px; }
-.qb .empty-col { font-size: 13px; color: var(--muted); text-align: center; padding: 22px 8px; border: 1px dashed var(--line-strong); border-radius: var(--r); }
+.qb .empty-col { font-size: 13px; color: var(--muted); text-align: center; padding: 22px 8px 18px; border: 1px dashed color-mix(in srgb, var(--c) 35%, var(--line-strong)); border-radius: var(--r); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qb .empty-col svg { width: 84px; height: 45px; fill: none; stroke: color-mix(in srgb, var(--c) 55%, var(--line-strong)); stroke-width: 2; stroke-dasharray: 4 4; }
+.qb .empty-col svg circle { fill: color-mix(in srgb, var(--c) 40%, transparent); stroke: none; }
 .qb .col.over .empty-col { border-color: var(--accent); color: var(--accent); }
 
 /* Cards: who and when first; number as a ticket stub; one small move arrow. */
@@ -38,7 +42,7 @@
 .qb .chan.off { opacity: .45; }
 .qb .chan svg { width: 13px; height: 13px; }
 .qb .t-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.qb .t-cust { font-weight: 600; font-size: 15px; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.qb .t-cust { font: 400 21px/1.15 var(--f-serif); overflow-wrap: anywhere; }
 .qb .t-item { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .qb .formtag { font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
 .qb .t-foot { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line); min-width: 0; }
@@ -49,6 +53,11 @@
 .qb .due.done { color: var(--good); }
 .qb .due.none { color: var(--faint); font-weight: 400; }
 .qb .t-foot .avatar { margin-left: auto; }
+/* Deadline bar along the card's bottom edge: fills as the due date nears */
+.qb .t-dl { position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--surface-3); overflow: hidden; }
+.qb .t-dl::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--sec, var(--blue)); border-radius: inherit; transition: width .5s var(--ease); }
+.qb .t-dl.today::after { background: var(--ticket); }
+.qb .t-dl.overdue::after { background: var(--bad); }
 .qb .t-open { position: absolute; inset: 0; border-radius: var(--r); z-index: 0; }
 .qb .t-open:focus-visible { outline-offset: -2px; }
 .qb .t-next { position: relative; z-index: 1; width: 26px; height: 26px; display: grid; place-items: center; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; flex: none; transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast); }

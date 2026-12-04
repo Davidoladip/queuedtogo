@@ -79,3 +79,4 @@ main:has(.mast[data-sec="event"]), main:has(.mast[data-sec="payments"]), main:ha
 
 /* ---------- Illustrated empty states ---------- */
 .illo { width: 168px; height: 112px; margin: 0 auto 6px; color: var(--sec); }
+.mast .art-blueprint .bp-lines { opacity: .32; } .mast .art-blueprint .bp-arc { opacity: .6; }

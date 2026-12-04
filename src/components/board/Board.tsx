@@ -135,19 +135,20 @@ export function Board(p: Props) {
 
       <div className="board-scroll">
         <div className="board">
-          {stages.map((s) => {
+          {stages.map((s, si) => {
             const list = sortJobs(shown.filter((j) => j.stageId === s.id));
             return (
               <section
                 key={s.id}
                 className={`col${over === s.id ? " over" : ""}`}
+                style={{ "--c": s.color } as React.CSSProperties}
                 aria-label={s.name}
                 data-stage={s.id}
                 onDragOver={(e) => { if (!dragging) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (over !== s.id) setOver(s.id); }}
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
                 onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData("text/x-qtg-job") || dragging; setDragging(null); if (id) void doMove(id, s.id); }}
               >
-                <div className="col-head" style={{ "--c": s.color } as React.CSSProperties}><span className="dot" /><span className="col-name">{s.name}</span><span className="count">{list.length}</span></div>
+                <div className="col-head" style={{ "--c": s.color } as React.CSSProperties}><span className="col-ix" aria-hidden="true">{String(si + 1).padStart(2, "0")}</span><span className="col-name">{s.name}</span><span className="count">{list.length}</span></div>
                 {s.isFinal && <div className="col-note">Finished in the last {DONE_DAYS} days</div>}
                 {list.length ? list.map((j) => (
                   <Ticket
@@ -165,7 +166,10 @@ export function Board(p: Props) {
                     onDragEnd={() => { setDragging(null); setOver(null); }}
                     onMove={(to) => void doMove(j.id, to)}
                   />
-                )) : <div className="empty-col">{dragging ? "Drop here" : "Nothing here"}</div>}
+                )) : <div className="empty-col">
+                    <svg viewBox="0 0 120 64" aria-hidden="true" focusable="false"><rect x="6" y="10" width="108" height="44" rx="8" /><path d="M30 10 V54" /><circle cx="18" cy="32" r="4" /><path d="M44 26 H96 M44 38 H78" /></svg>
+                    <span>{dragging ? "Drop here" : "Nothing here"}</span>
+                  </div>}
               </section>
             );
           })}
@@ -175,6 +179,12 @@ export function Board(p: Props) {
       {toast && <div className={`toast${toast.bad ? " bad" : ""}`} role={toast.bad ? "alert" : "status"}>{toast.text}</div>}
     </div>
   );
+}
+
+/** How close a deadline is, as a bar: full when due today or late, emptier the further away (two-week horizon). */
+function dlPct(due: string, today: string): number {
+  const days = Math.round((Date.parse(due + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 86400000);
+  return days <= 0 ? 100 : Math.max(8, Math.round(100 - (Math.min(days, 14) / 14) * 92));
 }
 
 function Ticket({ job: j, next, stage, today, assignee, picture, href, pending, dragging, onDragStart, onDragEnd, onMove }: {
@@ -224,6 +234,7 @@ function Ticket({ job: j, next, stage, today, assignee, picture, href, pending, 
           </button>
         )}
       </div>
+      {j.dueDate && st !== "done" && <span className={`t-dl ${st ?? ""}`} aria-hidden="true" style={{ ["--p" as string]: `${dlPct(j.dueDate, today)}%` }} />}
     </article>
   );
 }

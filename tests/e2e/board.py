@@ -157,7 +157,8 @@ with sync_playwright() as p:
     check("an empty stage can be deleted after confirming", wait_until(lambda: pg.locator('.stage-row[data-stage-row="Artwork approval"]').count() == 0, 4))
     pg.screenshot(path=f"{SHOTS}/board-stages.png", full_page=True)
     pg.goto(BASE + "/dev/board"); pg.wait_for_selector(".ticket")
-    heads = [h.inner_text().split("\n")[0].strip() for h in pg.locator(".col-head").all()]
+    heads = [h.inner_text().strip() for h in pg.locator(".col-head .col-name").all()]
+    check("each lane is numbered in order", [h.inner_text() for h in pg.locator(".col-head .col-ix").all()] == ["01", "02", "03", "04", "05", "06"])
     check("the board uses the new stages and order", heads == ["New order", "In production", "QC", "Embroidering", "Ready for collection", "Completed"], heads)
 
     pg.goto(BASE + "/dev/board/stages?role=member"); pg.wait_for_selector(".stage-row")

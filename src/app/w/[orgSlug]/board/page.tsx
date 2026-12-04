@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import { canManage, requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -16,12 +17,8 @@ export default async function BoardPage({ params }: { params: Promise<{ orgSlug:
 
   return (
     <>
-      <div className="view-head">
-        <div>
-          <h1>Production board</h1>
-          <p>New orders land in {data.stages[0]?.name ?? "the first stage"}. Drag a job to move it, or use its arrow. Open a job to assign it, set a due date or add notes.</p>
-        </div>
-      </div>
+      <Masthead sec="board" art="blueprint" title={<>Production <em>board</em></>}
+        lede={<>New orders land in {data.stages[0]?.name ?? "the first stage"}. Drag a job to move it, or use its arrow. Open a job to assign it, set a due date or add notes.</>} />
       <Board
         stages={data.stages}
         jobs={data.jobs}
