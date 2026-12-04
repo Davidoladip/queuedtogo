@@ -1,7 +1,7 @@
 .bl { display: grid; gap: 16px; }
 .bl h2 { margin: 0 0 6px; }
 .bl-h { font-size: 20px; margin: 8px 0 12px; }
-.bl-kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; }
+.bl-kicker { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 0 4px; }
 .bl-current { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .bl-current h2 { font-family: var(--f-display); font-size: 28px; }
 .bl-price-sm { font-size: 16px; font-weight: 500; color: var(--muted); }
@@ -49,4 +49,6 @@
 .bl-due { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }
 
 .bl-renew { color: var(--text, inherit); background: var(--soft, #F4F4F5); border-radius: 10px; padding: 10px 12px; }
-.bl-pass-inc { margin: 4px 0 14px; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.bl-pass-inc { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.bl-pass-inc li { display: flex; gap: 8px; align-items: flex-start; }
+.bl-pass-inc li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 2px; background: var(--good); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }

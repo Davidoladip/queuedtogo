@@ -24,7 +24,7 @@
 .dsec-b{padding:4px 14px 16px;display:flex;flex-direction:column;gap:14px}
 .dsec-b:empty{display:none}
 .sub{border-top:1px dashed var(--line);padding-top:8px}
-.sub>summary{list-style:none;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0}
+.sub>summary{list-style:none;font-size:12.5px;color:var(--muted);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0}
 .sub>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
 .sub[open]>summary::before{transform:rotate(45deg)}
 .sub-b{display:flex;flex-direction:column;gap:12px;padding:8px 0 4px}
@@ -109,7 +109,7 @@
 .cp #cp-txt.bad{border-color:var(--bad)}
 .cp-msg{font-size:12px;color:var(--bad)}
 .cp-msg:empty{display:none}
-.cp h6{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.cp h6{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:600}
 .cp .dot-c{width:22px;height:22px}
 .cp .dot-add{width:22px;height:22px;font-size:13px}
 .cp-foot{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}

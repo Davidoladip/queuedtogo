@@ -1,5 +1,6 @@
 "use client";
 
+import { Landmark, Percent, Store } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Notice } from "@/components/ui/Notice";
 import { PROVIDER_NAMES, requirementLabel, type PaymentAccountView } from "@/lib/payments";
@@ -65,10 +66,10 @@ export function PaymentsPanel(p: Props) {
 
       <section className="panel pay-how" aria-labelledby="pay-how">
         <h2 id="pay-how">How getting paid works</h2>
-        <ul>
-          <li><b>You&apos;re the seller.</b> Buyers pay you directly through your own Stripe or Square account, and your business name is on their receipt and card statement.</li>
-          <li><b>Your account, your money.</b> Payouts go straight to your bank from Stripe or Square. Refunds and card disputes are handled in your own account.</li>
-          <li><b>QueuedToGo&apos;s fee: {p.comped ? "none (included with your plan)" : `${p.feeLabel} of each paid ticket or order`}.</b> Taken automatically at the moment of sale. Stripe&apos;s or Square&apos;s own card fee also applies, as with any card sale.</li>
+        <ul className="pay-points">
+          <li><span className="pay-ic" aria-hidden="true"><Store /></span><div><b>You&apos;re the seller.</b> <span>Buyers pay you directly through your own Stripe or Square account, and your business name is on their receipt and card statement.</span></div></li>
+          <li><span className="pay-ic" aria-hidden="true"><Landmark /></span><div><b>Your account, your money.</b> <span>Payouts go straight to your bank from Stripe or Square. Refunds and card disputes are handled in your own account.</span></div></li>
+          <li><span className="pay-ic" aria-hidden="true"><Percent /></span><div><b>QueuedToGo&apos;s fee: {p.comped ? "none (included with your plan)" : `${p.feeLabel} of each paid ticket or order`}.</b> <span>Taken automatically at the moment of sale. Stripe&apos;s or Square&apos;s own card fee also applies, as with any card sale.</span></div></li>
         </ul>
       </section>
 

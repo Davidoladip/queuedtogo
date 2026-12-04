@@ -17,7 +17,7 @@ export default async function DevNotificationsPage({ searchParams }: { searchPar
   const s = notifyStore();
   return (
     <div>
-      <div className="view-head"><div><h1>Notifications</h1><p>Development harness.</p></div></div>
+      <div className="view-head"><div><h1>Settings</h1><p>Texts and emails to customers as orders move through your stages, and your own new-order alerts.</p></div></div>
       <NotificationsPanel business="Demo Business" textingOn={s.textingOn} canEdit={sp.role !== "member"} twilio={twilioSetupStatus()}
         stages={structuredClone(s.stages)} log={s.log.map((m) => ({ ...m, to: m.to ? (m.channel === "email" ? maskEmail(m.to) : maskPhone(m.to)) : null }))} siteUrl="http://localhost:3000" jobHref="/dev/board/" timeZone="America/New_York"
         setTexting={devSetTexting} saveStage={devSaveStage} sendTest={devSendTest}

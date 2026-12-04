@@ -51,9 +51,14 @@ export function EmailSettings(p: Props) {
         <section className="panel" aria-labelledby="eml">
           <h2 id="eml">Email</h2>
           <div className={`qn-conn ${p.status.ready ? "on" : "off"}`} role="status">
-            <b>{p.status.ready ? "● Email is connected" : "○ Email isn't connected yet"}</b>
+            <b><span className="qn-dot" aria-hidden="true" />{p.status.ready ? "Email is connected" : "Email isn't connected yet"}</b>
             {!p.status.ready && (
-              <span>Missing in Vercel: {[!p.status.twilio && "TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN", !p.status.from && "EMAIL_FROM"].filter(Boolean).join(", ")}. Email goes through your Twilio account (Twilio Email). Until then no emails are sent, and the log says why.</span>
+              <>
+                <span>No emails are sent until it is. The message log says why each one wasn&apos;t sent.</span>
+                <details className="qn-tech"><summary>Technical details</summary>
+                  Missing settings: {[!p.status.twilio && "TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN", !p.status.from && "EMAIL_FROM"].filter(Boolean).join(", ")} (Twilio Email, in the app&apos;s environment settings).
+                </details>
+              </>
             )}
           </div>
           <label className="qn-switch">

@@ -57,12 +57,14 @@ export function NotificationsPanel(p: Props) {
         <section className="panel" aria-labelledby="txt">
           <h2 id="txt">Text updates</h2>
           <div className={`qn-conn ${p.twilio.ready ? "on" : "off"}`} role="status">
-            <b>{p.twilio.ready ? "● Connected to Twilio" : "○ Not connected to Twilio yet"}</b>
+            <b><span className="qn-dot" aria-hidden="true" />{p.twilio.ready ? "Texting is set up" : "Texting isn't set up yet"}</b>
             {!p.twilio.ready && (
-              <span>
-                Missing in Vercel: {[!p.twilio.accountSid && "TWILIO_ACCOUNT_SID", !p.twilio.authToken && "TWILIO_AUTH_TOKEN", !p.twilio.sender && "TWILIO_MESSAGING_SERVICE_SID"].filter(Boolean).join(", ")}.
-                Until then nothing is texted, and the log below says why.
-              </span>
+              <>
+                <span>Nothing is texted until it is. The message log below says why each update wasn&apos;t sent.</span>
+                <details className="qn-tech"><summary>Technical details</summary>
+                  Missing settings: {[!p.twilio.accountSid && "TWILIO_ACCOUNT_SID", !p.twilio.authToken && "TWILIO_AUTH_TOKEN", !p.twilio.sender && "TWILIO_MESSAGING_SERVICE_SID"].filter(Boolean).join(", ")} (Twilio, in the app&apos;s environment settings).
+                </details>
+              </>
             )}
           </div>
           <label className="qn-switch">
@@ -122,7 +124,7 @@ export function NotificationsPanel(p: Props) {
                   <div className="qn-log-top">
                     <span className={`pill ${st.tone}`}>{st.text}</span>
                     <span className="qn-chan">{m.channel === "email" ? "Email" : "Text"}</span>
-                    {m.kind === "test" ? <b>Test</b> : m.kind.startsWith("rsvp_") ? <b>{{ rsvp_confirmation: "RSVP confirmation", rsvp_reminder: "RSVP reminder", rsvp_promoted: "Off the waitlist" }[m.kind] ?? "RSVP"}</b> : m.kind === "team_alert" ? <b>Team alert{m.orderNumber ? ` · QTG-${m.orderNumber}` : ""}</b> : m.jobId ? <Link href={p.jobHref + m.jobId} className="mono">QTG-{m.orderNumber}</Link> : <span className="mono">—</span>}
+                    {m.kind === "test" ? <b>Test</b> : m.kind.startsWith("rsvp_") ? <b>{{ rsvp_confirmation: "RSVP confirmation", rsvp_reminder: "RSVP reminder", rsvp_promoted: "Off the waitlist" }[m.kind] ?? "RSVP"}</b> : m.kind === "team_alert" ? <b>Team alert{m.orderNumber ? ` · QTG-${m.orderNumber}` : ""}</b> : m.jobId ? <Link href={p.jobHref + m.jobId} className="stub">QTG-{m.orderNumber}</Link> : <span className="mono">—</span>}
                     <span>{m.customer ?? ""}</span>
                     <span className="muted">{m.stage ? `· ${m.stage}` : ""}</span>
                     <span className="muted mono" style={{ marginLeft: "auto" }}>{m.to ?? "—"}</span>

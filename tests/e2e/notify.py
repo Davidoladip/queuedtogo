@@ -48,8 +48,9 @@ with sync_playwright() as p:
     if not TWILIO:
         pg.goto(BASE + "/dev/notifications"); pg.wait_for_selector(".qn-rule")
         conn = pg.inner_text(".qn-conn")
-        check("the page says plainly that Twilio isn't connected", "Not connected to Twilio yet" in conn)
-        check("it lists the missing settings by name only", "TWILIO_ACCOUNT_SID" in conn and "TWILIO_AUTH_TOKEN" in conn and "TWILIO_MESSAGING_SERVICE_SID" in conn)
+        check("the page says plainly that Twilio isn't connected", "Texting isn't set up yet" in conn and "TWILIO_ACCOUNT_SID" not in pg.inner_text(".qn-conn") and "TWILIO_ACCOUNT_SID" in (pg.locator(".qn-tech").first.text_content() or ""))
+        tech = pg.locator(".qn-tech").first.text_content() or ""
+        check("its technical details list the missing settings by name only", "TWILIO_ACCOUNT_SID" in tech and "TWILIO_AUTH_TOKEN" in tech and "TWILIO_MESSAGING_SERVICE_SID" in tech)
         pg.get_by_label("Your mobile number").fill("(555) 123-4567")
         check("test texts can't be sent until Twilio is connected", pg.get_by_role("button", name="Send test").is_disabled())
 
@@ -113,7 +114,7 @@ with sync_playwright() as p:
         pg.request.post(BASE + "/dev/notifications/control")
         pg.goto(BASE + "/dev/notifications"); pg.wait_for_selector("#eml")
         econn = pg.locator(".qn-conn").nth(1).inner_text()
-        check("the page says plainly that email isn't connected", "Email isn't connected yet" in econn and "TWILIO_ACCOUNT_SID" in econn and "EMAIL_FROM" in econn)
+        check("the page says plainly that email isn't connected", "Email isn't connected yet" in econn and "EMAIL_FROM" in (pg.locator(".qn-conn").nth(1).locator(".qn-tech").text_content() or "") and "EMAIL_FROM" not in econn)
         check("test emails can't be sent until email is connected", pg.get_by_role("button", name="Send a test email to me").is_disabled())
         esw = pg.get_by_role("checkbox", name="Send emails for this business")
         check("email starts switched off", not esw.is_checked())
@@ -155,7 +156,7 @@ with sync_playwright() as p:
         check("delivery webhooks are refused when Twilio isn't set up", r.status == 403)
     else:
         pg.goto(BASE + "/dev/notifications"); pg.wait_for_selector(".qn-rule")
-        check("with Twilio settings present the page shows it's connected", "Connected to Twilio" in pg.inner_text(".qn-conn"))
+        check("with Twilio settings present the page shows it's connected", "Texting is set up" in pg.inner_text(".qn-conn"))
         check("no Twilio setting is shown on the page", AC not in pg.content() and TOKEN not in pg.content())
         pg.get_by_label("Your mobile number").fill("(555) 123-4567")
         check("test texts can then be sent", not pg.get_by_role("button", name="Send test").is_disabled())
