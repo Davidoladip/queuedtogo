@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import { canManage, requireWorkspace } from "@/lib/auth";
 import { loadBilling } from "@/lib/billing-data";
@@ -20,12 +21,7 @@ export default async function BillingPage({ params, searchParams }: {
   const view = await loadBilling(org.id);
   return (
     <>
-      <div className="view-head">
-        <div>
-          <h1>Billing</h1>
-          <p>Your plan, what you&apos;ve used this month, and event passes.</p>
-        </div>
-      </div>
+      <Masthead sec="billing" art="rings" title={<>Plan &amp; <em>billing</em></>} lede={<>Your plan, what you&apos;ve used this month, and event passes.</>} />
       <BillingPanel orgSlug={org.slug} orgName={org.name} view={view} manage={canManage(org.role)} connected={billingConnected()} checkout={checkout} passForm={sp.form ?? null} />
     </>
   );

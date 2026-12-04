@@ -55,3 +55,20 @@ a.qe-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); bord
   .qe .qe-label { border: 0; }
   .qe .panel { border: 0; padding: 0; }
 }
+
+/* ---------- Event day: operations centre ---------- */
+.qe-lookup { display: flex; align-items: center; gap: 10px; position: relative; max-width: 760px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: var(--r-lg); padding: 8px 8px 8px 16px; backdrop-filter: blur(6px); }
+.qe-lookup > svg { width: 24px; height: 24px; color: var(--ticket); flex: none; }
+.qe-lookup input { flex: 1; min-width: 0; background: transparent !important; border: 0 !important; color: var(--on-dark); font-size: 19px; min-height: 48px; box-shadow: none !important; padding: 0 !important; }
+.qe-lookup input::placeholder { color: var(--on-dark-mut); }
+.qe-lookup:focus-within { border-color: var(--ticket); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ticket) 25%, transparent); }
+.qe-lookup .btn { min-height: 46px; padding: 0 18px; }
+@media (max-width: 560px) { .qe-lookup { flex-wrap: wrap; } .qe-lookup .btn { width: 100%; } }
+.qe .qe-cards { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.qe .qe-card { position: relative; overflow: hidden; padding: 22px; }
+.qe .qe-card::after { content: ""; position: absolute; right: -30px; bottom: -30px; width: 110px; height: 110px; border-radius: 50%; border: 18px solid color-mix(in srgb, var(--gold) 14%, transparent); transition: transform var(--t) var(--ease); }
+.qe a.qe-card:hover::after { transform: scale(1.15); }
+.qe .qe-ic { background: var(--gold-soft); color: var(--gold-ink); width: 42px; height: 42px; }
+.qe .qe-card b { font: 400 25px/1.1 var(--f-serif) !important; margin-top: 4px; }
+.qe .qe-card:first-child { background: linear-gradient(135deg, var(--gold-soft), var(--surface)); border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
+.qe .qe-filter { margin-bottom: 16px; }

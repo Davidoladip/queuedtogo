@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardList, Download, ScanSearch, Tags, Ticket } from "lucide-react";
@@ -28,12 +29,15 @@ export default async function EventDayPage({ params, searchParams }: { params: P
 
   return (
     <div className="qe">
-      <div className="view-head">
-        <div>
-          <h1>Event day</h1>
-          <p>Tools for the stand: find and hand over orders, print tickets and labels, see what to make, and export your orders.</p>
-        </div>
-      </div>
+      <Masthead sec="event" art="blueprint" title={<>Event <em>day</em></>} tone="dark" lede={<>Tools for the stand: find and hand over orders, print tickets and labels, see what to make, and export your orders.</>}>
+        <form className="qe-lookup" action={`${base}/pickup`} method="get" role="search">
+          <label htmlFor="qe-q" className="sr-only">Find an order</label>
+          <ScanSearch aria-hidden="true" />
+          <input id="qe-q" name="q" type="search" placeholder="Order number, name or last 4 digits of the phone" autoComplete="off" />
+          {form && <input type="hidden" name="form" value={form} />}
+          <button className="btn primary" type="submit">Find order</button>
+        </form>
+      </Masthead>
       <form className="qe-filter" method="get">
         <label>Form
           <select name="form" defaultValue={form}>

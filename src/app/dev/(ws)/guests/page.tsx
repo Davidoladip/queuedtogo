@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { harnessEnabled } from "@/app/dev/sample";
@@ -11,5 +12,5 @@ export default async function DevGuestsPage({ searchParams }: { searchParams: Pr
   if (!harnessEnabled()) notFound();
   const sp = await searchParams;
   const rows = sampleGuests().map(({ answers, ...g }) => ({ ...g, notes: Object.values(answers).map((a) => `${a.label}: ${formatAnswer(a)}`).join(" · ") }));
-  return <div><DemoGuests guests={rows} door={sp.door === "1"} /></div>;
+  return <div><Masthead sec="guests" art="rings" title={<>Your <em>guests</em></>} lede="Amara & Daniel's Wedding · Sat, Dec 16" /><DemoGuests guests={rows} door={sp.door === "1"} /></div>;
 }

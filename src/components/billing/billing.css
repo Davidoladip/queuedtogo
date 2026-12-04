@@ -52,3 +52,26 @@
 .bl-pass-inc { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .bl-pass-inc li { display: flex; gap: 8px; align-items: flex-start; }
 .bl-pass-inc li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 2px; background: var(--good); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+/* ---------- Studio Ledger: plans as distinct objects ---------- */
+.bl-current h2 { font: 400 40px/1.05 var(--f-serif) !important; }
+.bl-h { font: 400 30px/1.1 var(--f-serif) !important; }
+.bl-plan, .bl-passcard { border-radius: var(--r-xl); padding: 24px; transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.bl-plan:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.bl-plan h3, .bl-passcard h3 { font: 400 28px/1.1 var(--f-serif) !important; }
+.bl-price b { font: 400 52px/1 var(--f-serif) !important; font-variant-numeric: lining-nums; }
+/* The popular plan: a dark command card */
+.bl-plan.pop { background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 60%), linear-gradient(160deg, var(--forest-2), var(--forest)); color: var(--on-dark); border-color: transparent; box-shadow: var(--shadow-2); }
+.bl-plan.pop .bl-price span, .bl-plan.pop .muted, .bl-plan.pop p { color: var(--on-dark-mut); }
+.bl-plan.pop li::before { color: var(--ticket); }
+.bl-plan.pop .btn:not(.primary) { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); color: var(--on-dark); }
+.bl-plan.pop .btn.primary { background: var(--ticket); color: var(--ticket-fg); }
+.bl-flag { background: var(--ticket); color: var(--ticket-fg); border-radius: var(--r-sm); top: 16px; right: 16px; }
+.bl-plan.current { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* Usage meters */
+.bl-bar { height: 10px; background: var(--surface-3); }
+.bl-bar > span { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--gold))); animation: bl-fill .8s var(--ease) both; transform-origin: left; }
+@keyframes bl-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .bl-bar > span { animation: none; } }
+.bl-meter-top b { font: 400 22px/1 var(--f-serif); }
+.bl-plan.pop .bl-price b, .bl-plan.pop h3 { color: var(--on-dark); }

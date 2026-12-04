@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Search, Trash2 } from "lucide-react";
+import { Donut } from "@/components/ui/Donut";
 import "./guests.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -76,6 +77,21 @@ export function GuestList(p: Props) {
   const coming = t.headcount;
   return (
     <div className={`qg${door ? " door" : ""}`}>
+      <div className="qg-top">
+      <div className="qg-overview">
+        <Donut label="Replies" total={<><b>{coming}</b>coming</>} parts={[
+          { label: "Coming", value: t.yes, color: "var(--good)" },
+          { label: "Maybe", value: t.maybe, color: "var(--lavender)" },
+          { label: "Can't come", value: t.no, color: "var(--line-strong)" },
+          { label: "Waitlist", value: t.waitlist, color: "var(--ticket)" },
+        ]} />
+        <ul className="qg-legend" aria-hidden="true">
+          <li><i style={{ background: "var(--good)" }} />Coming<b>{t.yes}</b></li>
+          <li><i style={{ background: "var(--lavender)" }} />Maybe<b>{t.maybe}</b></li>
+          <li><i style={{ background: "var(--line-strong)" }} />Can&apos;t come<b>{t.no}</b></li>
+          {t.waitlist > 0 && <li><i style={{ background: "var(--ticket)" }} />Waitlist<b>{t.waitlist}</b></li>}
+        </ul>
+      </div>
       <div className="metrics qg-stats" role="list" aria-label="Totals">
         <div className="metric qg-stat" role="listitem"><b>{coming}{p.capacity ? <small> / {p.capacity}</small> : null}</b><span>coming ({t.yes} {t.yes === 1 ? "reply" : "replies"})</span>
           {p.capacity ? <div className="progress qg-cap" aria-hidden="true"><i style={{ ["--p" as string]: `${Math.min(100, (coming / p.capacity) * 100).toFixed(1)}%` }} /></div> : null}</div>
@@ -84,6 +100,7 @@ export function GuestList(p: Props) {
         {(t.waitlist > 0 || p.capacity) && <div className="metric qg-stat" role="listitem"><b>{t.waitlistPeople}</b><span>on the waitlist ({t.waitlist})</span></div>}
         <div className="metric qg-stat arrived" role="listitem"><b>{t.arrived}<small> / {coming}</small></b><span>checked in</span>
           <div className="progress qg-cap" aria-hidden="true"><i style={{ ["--p" as string]: `${coming ? Math.min(100, (t.arrived / coming) * 100).toFixed(1) : 0}%`, ["--c" as string]: "var(--good)" }} /></div></div>
+      </div>
       </div>
 
       <div className="toolbar qg-tools">

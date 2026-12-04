@@ -1,3 +1,5 @@
+import { Masthead } from "@/components/ui/Masthead";
+import { MoneyFlow } from "@/components/art/Art";
 import type { Metadata } from "next";
 import { requireWorkspace } from "@/lib/auth";
 import { feePercentLabel } from "@/lib/payments";
@@ -41,12 +43,9 @@ export default async function PaymentsPage({ params, searchParams }: {
     : NOTICES[key] ?? null;
   return (
     <>
-      <div className="view-head">
-        <div>
-          <h1>Get paid</h1>
-          <p>Connect your own Stripe or Square account to sell tickets and take pre-paid orders.</p>
-        </div>
-      </div>
+      <Masthead sec="payments" art={null} title={<>Get <em>paid</em></>} lede={<>Connect your own Stripe or Square account to sell tickets and take pre-paid orders.</>}>
+        <div className="pay-flow"><MoneyFlow /><div className="pay-flow-l"><span>Buyer pays</span><span>Your Stripe or Square account</span><span>Your bank</span></div></div>
+      </Masthead>
       <PaymentsPanel orgSlug={org.slug} account={data.account} allowed={data.allowed} feeLabel={feePercentLabel(data.plan)} comped={data.comped}
         role={org.role} stripeAvailable={!!stripeClient()} squareAvailable={squareConnected() && tokenKeySet()} notice={notice} />
     </>

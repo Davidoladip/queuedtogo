@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { canManage, requireWorkspace } from "@/lib/auth";
@@ -25,7 +26,7 @@ export default async function GuestsPage({ params, searchParams }: { params: Pro
   if (!form) {
     return (
       <div>
-        <div className="view-head"><div><h1>Guests</h1><p>RSVP replies appear here.</p></div></div>
+        <Masthead sec="guests" art="rings" title={<>Your <em>guests</em></>} lede={<>RSVP replies appear here.</>} />
         <div className="panel" style={{ maxWidth: 640 }}>
           <h2 style={{ fontSize: 18 }}>No RSVP forms yet</h2>
           <p className="muted" style={{ marginTop: 6 }}>Open a form, go to <b>Settings → Form type</b> and choose <b>An RSVP</b>. Guests can say yes, no or maybe, bring plus-ones, and change their reply later. Their replies show up on this page with door check-in.</p>
@@ -46,20 +47,14 @@ export default async function GuestsPage({ params, searchParams }: { params: Pro
 
   return (
     <div>
-      <div className="view-head">
-        <div>
-          <h1>Guests</h1>
-          <p>{form.title} · {fmt(form.eventDate)}{form.status !== "live" ? ` · ${form.status === "closed" ? "closed" : "not published"}` : ""}</p>
-        </div>
-        {forms.length > 1 && (
+      <Masthead sec="guests" art="rings" title={<>Your <em>guests</em></>} lede={<>{form.title} · {fmt(form.eventDate)}{form.status !== "live" ? ` · ${form.status === "closed" ? "closed" : "not published"}` : ""}</>} actions={<>{forms.length > 1 && (
           <form method="get" className="row" style={{ gap: 8, alignItems: "flex-end" }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }} className="muted">Event
               <select name="form" defaultValue={form.id}>{forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}</select>
             </label>
             <button className="btn">Show</button>
           </form>
-        )}
-      </div>
+        )}</>} />
       <GuestTabs orgSlug={org.slug} formId={form.id} active="replies" />
       <GuestList key={form.id} guests={rows} capacity={form.capacity} canManage={manage} timeZone={org.timezone} checkIn={checkIn} remove={remove}
         exportHref={manage ? `${base}/export?form=${form.id}` : null} printHref={`${base}/print?form=${form.id}`} door={sp.door === "1"} />

@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import { SubTabs, settingsTabs } from "@/components/shell/SubTabs";
 import { after } from "next/server";
@@ -31,12 +32,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <div className="view-head">
-        <div>
-          <h1>Settings</h1>
-          <p>Texts and emails to customers as orders move through your stages, and your own new-order alerts.</p>
-        </div>
-      </div>
+      <Masthead sec="settings" art="blueprint" title={<>Settings</>} lede={<>Texts and emails to customers as orders move through your stages, and your own new-order alerts.</>} />
       <SubTabs label="Settings sections" tabs={settingsTabs(org.slug)} current={`/w/${org.slug}/settings/messages`} />
       <NotificationsPanel
         business={org.name}

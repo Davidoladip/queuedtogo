@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { canManage, requireWorkspace } from "@/lib/auth";
@@ -23,7 +24,7 @@ export default async function InvitationsPage({ params, searchParams }: { params
   if (!form) {
     return (
       <div>
-        <div className="view-head"><div><h1>Invitations</h1><p>Send personal invitations to named guests.</p></div></div>
+        <Masthead sec="guests" art="rings" title={<>Personal <em>invitations</em></>} lede={<>Send personal invitations to named guests.</>} />
         <div className="panel" style={{ maxWidth: 640 }}>
           <h2 style={{ fontSize: 18 }}>No RSVP forms yet</h2>
           <p className="muted" style={{ marginTop: 6 }}>Personal invitations work with RSVP forms. Open a form, go to <b>Settings → Form type</b> and choose <b>An RSVP</b>.</p>
@@ -49,20 +50,14 @@ export default async function InvitationsPage({ params, searchParams }: { params
 
   return (
     <div>
-      <div className="view-head">
-        <div>
-          <h1>Invitations</h1>
-          <p>{form.title}{form.status !== "live" ? ` · ${form.status === "closed" ? "closed" : "not published yet"}` : ""}</p>
-        </div>
-        {forms.length > 1 && (
+      <Masthead sec="guests" art="rings" title={<>Personal <em>invitations</em></>} lede={<>{form.title}{form.status !== "live" ? ` · ${form.status === "closed" ? "closed" : "not published yet"}` : ""}</>} actions={<>{forms.length > 1 && (
           <form method="get" className="row" style={{ gap: 8, alignItems: "flex-end" }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }} className="muted">Event
               <select name="form" defaultValue={form.id}>{forms.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>
             </label>
             <button className="btn">Show</button>
           </form>
-        )}
-      </div>
+        )}</>} />
       <GuestTabs orgSlug={org.slug} formId={form.id} active="invitations" />
       <InvitationsPanel
         key={form.id}

@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import { SubTabs, settingsTabs } from "@/components/shell/SubTabs";
 import { canManage, requireWorkspace } from "@/lib/auth";
@@ -32,12 +33,7 @@ export default async function SettingsPage({ params, searchParams }: {
 
   return (
     <>
-      <div className="view-head">
-        <div>
-          <h1>Settings</h1>
-          <p>Your business details, your team and your account.</p>
-        </div>
-      </div>
+      <Masthead sec="settings" art="blueprint" title={<>Settings</>} lede={<>Your business details, your team and your account.</>} />
       <SubTabs label="Settings sections" tabs={settingsTabs(org.slug)} current={`/w/${org.slug}/settings`} />
       {sp.saved === "business" && <div style={{ marginBottom: 16 }}><Notice tone="success">Business settings saved.</Notice></div>}
       <div className="grid2">

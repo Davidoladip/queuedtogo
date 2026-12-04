@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { harnessEnabled } from "@/app/dev/sample";
@@ -14,6 +15,7 @@ export default async function DevBillingPage({ searchParams }: { searchParams: P
   const sp = await searchParams;
   return (
     <div>
+      <Masthead sec="billing" art="rings" title={<>Plan &amp; <em>billing</em></>} lede="Your plan, what you've used this month, and event passes." />
       <DemoBilling state={sp.state ?? "free"} member={sp.member === "1"} off={sp.off === "1"} norsvp={sp.norsvp === "1"} passForm={sp.form}
         checkout={(["plan", "pass", "pending", "cancelled"] as const).find((c) => c === sp.checkout) ?? null} />
     </div>

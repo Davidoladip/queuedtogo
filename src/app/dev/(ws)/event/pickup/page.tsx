@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { PickupScreen } from "@/components/event/PickupScreen";
@@ -15,6 +16,7 @@ export default async function DevPickup() {
   const stages = structuredClone(store().stages);
   return (
     <div>
+      <div className="no-print"><Masthead sec="event" art="rings" tone="dark" title={<>Pick<em>up</em></>} lede="Type the customer's order number, name or the last 4 digits of their phone." /></div>
       <PickupScreen jobs={dayJobs().map((j) => ({ id: j.id, number: j.number, customerName: j.customerName, phone: j.phone ? j.phone.slice(-4) : null, stageId: j.stageId, items: itemsLine(j, 140) }))}
         stages={stages} completeStageId={completeStage(stages)?.id ?? null} move={devMoveJob} jobHref="/dev/board/" />
     </div>

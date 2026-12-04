@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/ui/BackLink";
 import { requireWorkspace } from "@/lib/auth";
@@ -20,13 +21,7 @@ export default async function SummaryPage({ params, searchParams }: { params: Pr
   const formTitle = formId ? jobs.find((j) => j.formId === formId)?.formTitle : null;
   return (
     <>
-      <div className="view-head no-print">
-        <div>
-          <BackLink href={`/w/${org.slug}/event`}>Event day</BackLink>
-          <h1>Daily summary</h1>
-        </div>
-        <PrintButton />
-      </div>
+      <div className="no-print"><Masthead sec="event" art="blueprint" title={<>Daily <em>summary</em></>} back={<BackLink href={`/w/${org.slug}/event`}>Event day</BackLink>} actions={<><PrintButton /></>} /></div>
       <SummaryView jobs={jobs} stages={stages} today={today} title={`${org.name}${formTitle ? ` · ${formTitle}` : ""} · ${formatDay(today, { weekday: "long", month: "long", day: "numeric" })}`} />
     </>
   );

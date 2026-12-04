@@ -10,13 +10,13 @@ import type { ActionResult, BoardStage } from "@/lib/board";
 /** A job as the pickup screen needs it. Only the last 4 digits of the phone reach the browser. */
 export type PickupJob = { id: string; number: number; customerName: string | null; phone: string | null; stageId: string; items: string };
 
-export function PickupScreen({ jobs, stages, completeStageId, move, jobHref }: {
-  jobs: PickupJob[]; stages: BoardStage[]; completeStageId: string | null; jobHref: string;
+export function PickupScreen({ jobs, stages, completeStageId, move, jobHref, initialQ = "" }: {
+  jobs: PickupJob[]; stages: BoardStage[]; completeStageId: string | null; jobHref: string; /** A search to start with (from the Event day lookup). */ initialQ?: string;
   move: (jobId: string, from: string, to: string) => Promise<ActionResult>;
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQ.slice(0, 60));
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
