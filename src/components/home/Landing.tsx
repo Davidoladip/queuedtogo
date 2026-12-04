@@ -1,3 +1,4 @@
+import { QueueRibbons } from "@/components/art/Art";
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
@@ -38,9 +39,10 @@ export function Landing() {
       <main id="main">
         {/* Hero: the headline, and everything QueuedToGo does drifting past as illustrated cards */}
         <section className="hm-hero" aria-labelledby="hm-title">
+          <div className="hm-hero-art" aria-hidden="true"><QueueRibbons /></div>
           <div className="hm-in hm-hero-in">
             <div className="hm-hero-copy">
-              <h1 id="hm-title">Personalized Digital Invitation And Live Guest Experience Platform</h1>
+              <h1 id="hm-title">Personalized Digital Invitation And <em>Live Guest Experience</em> Platform</h1>
               <p className="hm-lede">
                 Create a custom experience tailored to your event. Build a live activation form to collect guest orders, set up a
                 ticketed event to manage ticket sales, or design a personalized digital invitation with RSVP tracking. Each
@@ -232,6 +234,7 @@ export function Landing() {
         </section>
 
         <section className="hm-end" aria-labelledby="hm-end">
+          <div className="hm-end-art" aria-hidden="true"><QueueRibbons /></div>
           <div className="hm-in hm-end-in">
             <div>
               <h2 id="hm-end">Set up your next event tonight.</h2>

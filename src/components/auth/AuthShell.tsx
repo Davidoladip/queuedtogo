@@ -1,3 +1,4 @@
+import { QueueRibbons } from "@/components/art/Art";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
@@ -43,6 +44,7 @@ function Ticket({ n, what, stage }: { n: string; what: string; stage: "new" | "m
 function AuthPanel({ kind }: { kind: PanelKind }) {
   return (
     <aside className="au-panel" aria-label="About QueuedToGo">
+      <div className="au-art" aria-hidden="true"><QueueRibbons /></div>
       {kind === "signin" && (
         <>
           <div className="au-tks" aria-hidden="true">
