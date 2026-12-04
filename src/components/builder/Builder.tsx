@@ -1,5 +1,6 @@
 "use client";
 
+import { Monitor, Redo2, Smartphone, Undo2 } from "lucide-react";
 import "./builder.css";
 import Link from "next/link";
 import { BackLink } from "@/components/ui/BackLink";
@@ -232,8 +233,8 @@ export function Builder(props: BuilderProps) {
         <span className={`b-save ${save}`} role="status" aria-live="polite">{saveText}</span>
         <span className="b-sp" />
         <div className="b-seg sm">
-          <button type="button" onClick={undo} disabled={!hist.undo} title="Undo (Ctrl+Z)">↶ Undo</button>
-          <button type="button" onClick={redo} disabled={!hist.redo} title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
+          <button type="button" onClick={undo} disabled={!hist.undo} title="Undo (Ctrl+Z)"><Undo2 aria-hidden="true" />Undo</button>
+          <button type="button" onClick={redo} disabled={!hist.redo} title="Redo (Ctrl+Shift+Z)"><Redo2 aria-hidden="true" />Redo</button>
         </div>
         <button type="button" className="btn small" onClick={() => setTesting(true)}>Test it</button>
         {status === "live" && <a className="btn small" href={publicUrl} target="_blank" rel="noopener noreferrer">Open live form ↗</a>}
@@ -302,7 +303,7 @@ export function Builder(props: BuilderProps) {
             )}
             <div className="b-seg sm">
               {(["desktop", "phone"] as const).map((d) => (
-                <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)}>{d === "desktop" ? "Desktop" : "Phone"}</button>
+                <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)}>{d === "desktop" ? <Monitor aria-hidden="true" /> : <Smartphone aria-hidden="true" />}{d === "desktop" ? "Desktop" : "Phone"}</button>
               ))}
             </div>
           </div>

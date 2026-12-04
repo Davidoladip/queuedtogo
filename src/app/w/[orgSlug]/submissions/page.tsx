@@ -1,3 +1,5 @@
+import { Masthead } from "@/components/ui/Masthead";
+import { DayBars, countByDay, daysAgoIso } from "@/components/ui/DayBars";
 import type { Metadata } from "next";
 import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
@@ -22,31 +24,37 @@ export default async function SubmissionsPage({ params, searchParams }: {
     .order("created_at", { ascending: false })
     .limit(100);
   if (sp.form && /^[0-9a-f-]{36}$/.test(sp.form)) q = q.eq("form_id", sp.form);
-  const [{ data: subs, error }, { data: forms }] = await Promise.all([
+  const since = daysAgoIso(15);
+  let recentQ = supabase.from("form_submissions").select("created_at").eq("org_id", org.id).gte("created_at", since).limit(5000);
+  if (sp.form && /^[0-9a-f-]{36}$/.test(sp.form)) recentQ = recentQ.eq("form_id", sp.form);
+  const [{ data: subs, error }, { data: forms }, { data: recent }] = await Promise.all([
     q,
     supabase.from("forms").select("id, title").eq("org_id", org.id).order("title"),
+    recentQ,
   ]);
+  const days = countByDay((recent ?? []).map((r) => r.created_at), org.timezone, 14);
+  const fortnight = days.reduce((n, d) => n + d.count, 0);
   if (error) throw new Error(error.message);
   const when = (d: string) => new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: org.timezone });
 
   return (
     <>
-      <div className="view-head">
-        <div>
-          <h1>Submissions</h1>
-          <p>Every order from your event forms, newest first. Each one is also a job on the production board.</p>
+      <Masthead sec="submissions" art="ribbons" title={<>Every <em>order</em> and reply</>}
+        lede="Newest first. Open one to see every answer, its tracking link and its job.">
+        <div className="sub-sum">
+          <span className="fig"><b>{days[days.length - 1]!.count}</b>today</span>
+          <span className="fig"><b>{fortnight}</b>in 14 days</span>
+          <DayBars days={days} label="Submissions per day, last 14 days" />
         </div>
-        {forms && forms.length > 1 && (
-          <form className="sub-filter">
+      </Masthead>
+      <div className="toolbar sub-tools"><form className="sub-filter">
             <label htmlFor="sub-form" className="sr-only">Form</label>
             <select id="sub-form" name="form" defaultValue={sp.form ?? ""}>
               <option value="">All forms</option>
-              {forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+              {(forms ?? []).map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
             </select>
             <button className="btn small" type="submit">Show</button>
-          </form>
-        )}
-      </div>
+          </form></div>
       <SubTabs label="Submission views" tabs={submissionTabs(org.slug)} current={`/w/${org.slug}/submissions`} />
       {subs.length ? (
         <div className="tablewrap">

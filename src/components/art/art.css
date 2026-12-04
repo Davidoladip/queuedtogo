@@ -80,3 +80,19 @@ main:has(.mast[data-sec="event"]), main:has(.mast[data-sec="payments"]), main:ha
 /* ---------- Illustrated empty states ---------- */
 .illo { width: 168px; height: 112px; margin: 0 auto 6px; color: var(--sec); }
 .mast .art-blueprint .bp-lines { opacity: .32; } .mast .art-blueprint .bp-arc { opacity: .6; }
+/* ---------- Day bars ---------- */
+.daybars { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.daybars-plot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; align-items: end; height: 84px; }
+.db { height: 100%; display: flex; align-items: flex-end; }
+.db i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--sec) 55%, var(--surface-3)); animation: db-grow .6s var(--ease) both; transform-origin: bottom; }
+.db.today i { background: var(--ticket); }
+@keyframes db-grow { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .db i { animation: none; } }
+.daybars-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+.mast .sub-sum { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 32px; align-items: end; }
+.mast .sub-sum .fig { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+.mast .sub-sum .fig b { font: 400 52px/1 var(--f-serif); color: var(--fg); font-variant-numeric: lining-nums; }
+@media (max-width: 720px) { .mast .sub-sum { grid-template-columns: auto auto; } .mast .sub-sum .daybars { grid-column: 1 / -1; } }
+.mast:has(.mast-body) .mast-art { bottom: auto; height: 150px; }
+.sub-tools .sub-filter { display: flex; gap: 8px; align-items: center; }
+.sub-tools select { width: auto; min-width: 200px; }

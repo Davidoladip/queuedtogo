@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink, Search } from "lucide-react";
+import { Rings } from "@/components/art/Art";
 import type { FlyerSpec } from "@/lib/design/flyer";
 import { Flyer } from "./Flyer";
 import "./forms.css";
@@ -71,23 +72,32 @@ export function FormsBoard({ orgSlug, cards: all, starters, base = `/w/${orgSlug
       </div>
     )}
     <ul className="fgrid" aria-label="Your event forms">
-      {shown.map((c) => {
+      {shown.map((c, i) => {
+        const feat = i === 0 && status === "all" && !needle && shown.length >= 3;
         const st = STATUS[c.status] ?? STATUS.draft;
         const edit = `${base}/forms/${c.id}`;
         return (
-          <li key={c.id} className="fcard">
+          <li key={c.id} className={`fcard${feat ? " feat" : ""}`}>
+            {feat && <div className="feat-art" aria-hidden="true"><Rings /></div>}
             <Link href={edit} className="fcard-art" tabIndex={-1} aria-hidden="true">
               <Flyer spec={c.spec} title={c.title} meta={c.when || undefined} button={c.submitLabel}>
-                <span className={`pill ${st.cls} fly-badge`}>{st.label}</span>
+                <span className={`pill ${st.cls} fly-badge st-${c.status}`}>{c.status === "live" && <i className="live-dot" />}{st.label}</span>
               </Flyer>
             </Link>
             <div className="fcard-body">
               <h2 className="fcard-title"><Link href={edit}>{c.title}</Link></h2>
               <p className="fcard-when">{c.when || (c.status === "draft" ? "No date yet" : "")}<span className="sr-only">. Status: {st.label}</span></p>
-              <p className="fcard-nums">
-                {c.rsvp ? plural(c.count, "reply", "replies") : plural(c.count, "order")}
-                {!c.rsvp && c.open > 0 && <>, {c.open} in production</>}
-              </p>
+              {feat ? (
+                <div className="feat-nums">
+                  <span><b>{c.count}</b>{c.rsvp ? (c.count === 1 ? "reply" : "replies") : (c.count === 1 ? "order" : "orders")}</span>
+                  {!c.rsvp && <span><b>{c.open}</b>in production</span>}
+                </div>
+              ) : (
+                <p className="fcard-nums">
+                  {c.rsvp ? plural(c.count, "reply", "replies") : plural(c.count, "order")}
+                  {!c.rsvp && c.open > 0 && <>, {c.open} in production</>}
+                </p>
+              )}
               <div className="fcard-acts">
                 <Link className="btn small" href={edit} aria-label={`Edit ${c.title}`}>Edit</Link>
                 {c.count > 0 && <Link className="btn small ghost" href={c.rsvp ? `${base}/guests?form=${c.id}` : `${base}/submissions?form=${c.id}`}>{c.rsvp ? "Guests" : "Orders"}</Link>}
@@ -105,6 +115,21 @@ export function FormsBoard({ orgSlug, cards: all, starters, base = `/w/${orgSlug
         </Link>
       </li>}
     </ul>
+    {status === "all" && !needle && starters.length > 0 && (
+      <section className="tstrip" aria-labelledby="tstrip-h">
+        <div className="tstrip-head"><h2 id="tstrip-h">Start from a template</h2><Link href={`${base}/forms/new`} className="td-more">All templates</Link></div>
+        <ul className="tstrip-row">
+          {starters.slice(0, 6).map((t) => (
+            <li key={t.key}>
+              <Link href={`${base}/forms/new?template=${t.key}`} className="tstrip-i">
+                <span className="tstrip-fly" aria-hidden="true"><Flyer spec={t.spec} title={t.title} meta={t.meta || undefined} button={t.button} /></span>
+                <span className="tstrip-name">{t.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     </>
   );
 }

@@ -19,7 +19,9 @@ with sync_playwright() as p:
     cards = pg.locator(".fgrid > .fcard:not(.fcard-new)")
     check("every form shows as a flyer card", cards.count() == 12 and pg.locator(".fgrid .fly").count() == 12, cards.count())
     first = cards.first
-    check("a card shows its title, status and order count", first.locator(".fcard-title").inner_text() == "Holiday Makers Market" and first.locator(".fly-badge").inner_text() == "Live" and "orders" in first.locator(".fcard-nums").inner_text())
+    check("a card shows its title, status and order count", first.locator(".fcard-title").inner_text() == "Holiday Makers Market" and first.locator(".fly-badge").inner_text() == "Live" and "orders" in first.locator(".feat-nums").inner_text())
+    check("the newest form is featured large, the rest as gallery cards", "feat" in (first.get_attribute("class") or "") and cards.locator(".feat").count() == 0 and pg.locator(".fcard.feat").count() == 1 and "orders" in cards.nth(1).locator(".fcard-nums").inner_text())
+    check("templates are offered under the gallery", pg.locator(".tstrip .tstrip-i").count() == 6)
     wed = cards.filter(has_text="Amara & Daniel")
     check("RSVP forms count replies and link to guests", "replies" in wed.locator(".fcard-nums").inner_text() and wed.get_by_role("link", name="Guests").count() == 1)
     check("each flyer is drawn in its own colours", len({pg.evaluate("e => getComputedStyle(e).getPropertyValue('--fp')", el.element_handle()) for el in pg.locator(".fgrid .fly").all()}) >= 8)
@@ -52,8 +54,8 @@ with sync_playwright() as p:
     pg.close()
     m = b.new_page(viewport={"width": 390, "height": 800}, is_mobile=True, has_touch=True)
     m.goto(BASE + "/dev/forms")
-    boxes = [c.bounding_box() for c in m.locator(".fgrid > .fcard").all()[:2]]
-    check("phones show two flyers per row", abs(boxes[0]["y"] - boxes[1]["y"]) < 2 and boxes[0]["width"] < 190, boxes)
+    boxes = [c.bounding_box() for c in m.locator(".fgrid > .fcard:not(.feat)").all()[:2]]
+    check("phones show two flyers per row (after the full-width featured one)", abs(boxes[0]["y"] - boxes[1]["y"]) < 2 and boxes[0]["width"] < 190, boxes)
     m.close()
 
     # ---------------------------------------------------------------- the gallery
@@ -101,7 +103,7 @@ with sync_playwright() as p:
     after = pg.evaluate("() => getComputedStyle(document.querySelector('.b-frame .qf-wrap')).backgroundColor")
     check("applying a look changes the form's colours", after != before and after == "rgb(215, 38, 30)", (before, after))
     check("the questions are left alone", pg.locator(".b-rows > li").count() == qcount)
-    pg.get_by_role("button", name="↶ Undo").click(); pg.wait_for_timeout(200)
+    pg.get_by_role("button", name="Undo", exact=True).click(); pg.wait_for_timeout(200)
     check("Undo brings the old look back", pg.evaluate("() => getComputedStyle(document.querySelector('.b-frame .qf-wrap')).backgroundColor") == before)
     pg.close()
     b.close()

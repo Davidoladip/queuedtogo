@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "/dev/builder")
     check("builder shows the preview", pg.locator(".b-frame .qf-wrap").count() == 1)
     check("builder starts with all changes saved", "All changes saved" in pg.inner_text(".b-save"))
-    check("undo is disabled before any change", pg.get_by_role("button", name="↶ Undo").is_disabled())
+    check("undo is disabled before any change", pg.get_by_role("button", name="Undo", exact=True).is_disabled())
 
     # Edit a question from the preview
     pg.locator('.b-frame [data-sid$="__label"]', has_text="Your name").click()
@@ -85,9 +85,9 @@ with sync_playwright() as p:
     check("the preview updates as you type", pg.locator(".b-frame .qf-label", has_text="Full name").count() == 1)
     pg.wait_for_timeout(1400)
     check("changes autosave", "All changes saved" in pg.inner_text(".b-save"), pg.inner_text(".b-save"))
-    pg.get_by_role("button", name="↶ Undo").click()
+    pg.get_by_role("button", name="Undo", exact=True).click()
     check("undo restores the old label", pg.locator(".b-frame .qf-label", has_text="Your name").count() == 1)
-    pg.get_by_role("button", name="↷ Redo").click()
+    pg.get_by_role("button", name="Redo", exact=True).click()
     check("redo reapplies it", pg.locator(".b-frame .qf-label", has_text="Full name").count() == 1)
 
     # Add a block
@@ -334,7 +334,7 @@ with sync_playwright() as p:
     check("reset all asks for a second click", adv.get_by_role("button", name="Click again to remove all custom styles").count() == 1)
     adv.get_by_role("button", name="Click again to remove all custom styles").click()
     check("reset all removes per-element styles", css_color(pg, '.b-frame [data-sid="__title"]') != "rgb(194, 24, 91)")
-    pg.get_by_role("button", name="↶ Undo").click()
+    pg.get_by_role("button", name="Undo", exact=True).click()
     check("reset all can be undone", css_color(pg, '.b-frame [data-sid="__title"]') == "rgb(194, 24, 91)")
     adv.get_by_label("Disable Next and Submit until required questions are answered").check()
 

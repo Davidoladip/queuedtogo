@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { assetBaseFor } from "@/lib/design/engine";
@@ -21,7 +22,7 @@ export default async function DevFormsPage({ searchParams }: { searchParams: Pro
     rsvp: f.settings.mode === "rsvp", spec: flyerSpec(f.design, f.settings, assetBase),
     when: [i % 3 ? "Sat, Dec 6, 2026" : "", f.venue].filter(Boolean).join(", "), count: (i * 7) % 23, open: (i * 3) % 5,
   }));
-  const starters = ["market-stall", "concert-night", "wedding"].map((k) => TEMPLATES.find((t) => t.key === k)!).map((t) => {
+  const starters = (cards.length ? TEMPLATES.slice(0, 6).map((t) => t.key) : ["market-stall", "concert-night", "wedding"]).map((k) => TEMPLATES.find((t) => t.key === k)!).map((t) => {
     const m = t.build();
     return { key: t.key, name: t.name, title: m.title, meta: m.venue, button: m.submitLabel, spec: flyerSpec(m.design, m.settings, assetBase) };
   });
@@ -29,7 +30,7 @@ export default async function DevFormsPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       {fonts.map((href) => <link key={href} rel="stylesheet" href={href} />)}
-      <div className="view-head"><div><h1>Forms</h1><p>Each event gets its own designed form. Orders land on your production board; replies on your guest list.</p></div>{cards.length > 0 && <a className="btn primary" href="/dev/forms/new">New form</a>}</div>
+      <Masthead sec="forms" art="rings" title={<>Your <em>forms</em></>} lede="Each event gets its own designed form. Orders land on your production board; replies on your guest list." actions={cards.length > 0 ? <a className="btn primary" href="/dev/forms/new">New form</a> : null} />
       <FormsBoard orgSlug="threadtogo" base="/dev" cards={cards} starters={starters} q={sp.q ?? ""} status={["live", "draft", "closed"].includes(sp.status ?? "") ? sp.status : "all"} here="/dev/forms" />
     </div>
   );

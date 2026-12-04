@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/ui/Masthead";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -41,7 +42,7 @@ export default async function FormsPage({ params, searchParams }: {
     return { f, rsvp: settings.mode === "rsvp", spec: flyerSpec(normalizeDesign(f.design), settings, assetBase) };
   });
   // When there are no forms yet, three contrasting templates invite a first one.
-  const starters = cards.length ? [] : ["market-stall", "concert-night", "wedding"].map((k) => TEMPLATES.find((t) => t.key === k)!).map((t) => {
+  const starters = (cards.length ? TEMPLATES.slice(0, 6).map((t) => t.key) : ["market-stall", "concert-night", "wedding"]).map((k) => TEMPLATES.find((t) => t.key === k)!).map((t) => {
     const m = t.build();
     return { t, m, spec: flyerSpec(m.design, m.settings, assetBase) };
   });
@@ -51,13 +52,7 @@ export default async function FormsPage({ params, searchParams }: {
   return (
     <>
       {fonts.map((href) => <link key={href} rel="stylesheet" href={href} />)}
-      <div className="view-head">
-        <div>
-          <h1>Forms</h1>
-          <p>Each event gets its own designed form. Orders land on your production board; replies on your guest list.</p>
-        </div>
-        {cards.length > 0 && <Link className="btn primary" href={`/w/${org.slug}/forms/new`}><Plus aria-hidden="true" />New form</Link>}
-      </div>
+      <Masthead sec="forms" art="rings" title={<>Your <em>forms</em></>} lede="Each event gets its own designed form. Orders land on your production board; replies on your guest list." actions={<>{cards.length > 0 && <Link className="btn primary" href={`/w/${org.slug}/forms/new`}><Plus aria-hidden="true" />New form</Link>}</>} />
       {noPlan && (
         <div className="fg-notice">
           <Notice>

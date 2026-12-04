@@ -175,12 +175,12 @@ with sync_playwright() as p:
     el.locator("input[type=file]").first.set_input_files(LOGO2)
     pg.wait_for_function("() => { const i = document.querySelector('.b-frame .qf-head img'); return i && i.complete && Math.abs(i.naturalWidth - i.naturalHeight) < 2; }", timeout=10000)
     check("heading artwork can be replaced", True)
-    pg.get_by_role("button", name="↶ Undo").click()
+    pg.get_by_role("button", name="Undo", exact=True).click()
     pg.wait_for_function("() => { const i = document.querySelector('.b-frame .qf-head img'); return i && i.complete && i.naturalWidth === 2 * i.naturalHeight; }", timeout=10000)
     check("replacing artwork can be undone", True)
     el.get_by_role("button", name="Remove", exact=True).click()
     check("heading artwork can be removed", pg.locator(".b-frame .qf-head img").count() == 0)
-    pg.get_by_role("button", name="↶ Undo").click()
+    pg.get_by_role("button", name="Undo", exact=True).click()
     check("removal can be undone (the image file is kept)", pg.locator(".b-frame .qf-head img").count() == 1)
 
     # ------------------------------------------------------------ question artwork and swatches

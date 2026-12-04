@@ -97,3 +97,30 @@
 .seg-n { font: 500 11.5px/1 var(--f-mono); color: var(--muted); }
 .fcard-open { margin-left: auto; }
 .fcard-acts { align-items: center; }
+
+/* ---------- Gallery ---------- */
+.fcard-title { font: 400 22px/1.12 var(--f-serif) !important; }
+.fly-badge { display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: live 2s ease-out infinite; }
+@keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+/* The featured form: the most recent one, hung large on a tinted mat with its numbers */
+.fcard.feat { grid-column: span 2; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 26px; align-items: center; padding: 26px; border-radius: var(--r-xl);
+  background: linear-gradient(135deg, var(--lavender-soft), color-mix(in srgb, var(--gold-soft) 60%, var(--surface))); border: 1px solid color-mix(in srgb, var(--lavender) 35%, var(--line)); position: relative; overflow: hidden; isolation: isolate; box-shadow: var(--shadow-2); }
+.feat-art { position: absolute; z-index: -1; right: -60px; bottom: -80px; width: 340px; height: 300px; color: var(--lavender-ink); opacity: .45; }
+.fcard.feat .fcard-title { font-size: 38px !important; }
+.fcard.feat .fcard-when { font-size: 15px; }
+.feat-nums { display: flex; gap: 28px; margin-top: 14px; }
+.feat-nums span { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+.feat-nums b { font: 400 46px/1 var(--f-serif); color: var(--fg); font-variant-numeric: lining-nums; }
+@media (max-width: 760px) { .fcard.feat { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); padding: 18px; } .fcard.feat .fcard-art { max-width: 260px; } }
+/* Template discovery */
+.tstrip { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+.tstrip-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.tstrip-head h2 { font: 400 30px/1.1 var(--f-serif); }
+.tstrip-row { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; }
+.tstrip-i { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; scroll-snap-align: start; }
+.tstrip-fly { display: block; transition: transform var(--t) var(--ease); }
+.tstrip-i:hover .tstrip-fly { transform: translateY(-4px) rotate(-1deg); }
+.tstrip-name { font-size: 13px; font-weight: 500; }
+.tstrip-head a { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; } .tstrip-head a:hover { color: var(--fg); }
