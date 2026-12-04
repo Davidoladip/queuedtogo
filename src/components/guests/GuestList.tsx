@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Search, Trash2 } from "lucide-react";
 import "./guests.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -23,6 +24,8 @@ type Props = {
 };
 
 const FILTERS: [GuestFilter, string][] = [["all", "Everyone"], ["coming", "Coming (yes + maybe)"], ["yes", "Yes"], ["maybe", "Maybe"], ["no", "Can't come"], ["waitlist", "Waitlist"], ["expected", "Not here yet"], ["arrived", "Checked in"]];
+
+const initials = (n: string | null) => (n ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 
 export function GuestList(p: Props) {
   const router = useRouter();
@@ -73,20 +76,20 @@ export function GuestList(p: Props) {
   const coming = t.headcount;
   return (
     <div className={`qg${door ? " door" : ""}`}>
-      <div className="qg-stats" role="list" aria-label="Totals">
-        <div className="qg-stat" role="listitem"><b>{coming}{p.capacity ? <small> / {p.capacity}</small> : null}</b><span>coming ({t.yes} {t.yes === 1 ? "reply" : "replies"})</span></div>
-        <div className="qg-stat" role="listitem"><b>{t.maybePeople}</b><span>maybe ({t.maybe})</span></div>
-        <div className="qg-stat" role="listitem"><b>{t.no}</b><span>can&apos;t come</span></div>
-        {(t.waitlist > 0 || p.capacity) && <div className="qg-stat" role="listitem"><b>{t.waitlistPeople}</b><span>on the waitlist ({t.waitlist})</span></div>}
-        <div className="qg-stat arrived" role="listitem"><b>{t.arrived}<small> / {coming}</small></b><span>checked in</span></div>
+      <div className="metrics qg-stats" role="list" aria-label="Totals">
+        <div className="metric qg-stat" role="listitem"><b>{coming}{p.capacity ? <small> / {p.capacity}</small> : null}</b><span>coming ({t.yes} {t.yes === 1 ? "reply" : "replies"})</span>
+          {p.capacity ? <div className="progress qg-cap" aria-hidden="true"><i style={{ ["--p" as string]: `${Math.min(100, (coming / p.capacity) * 100).toFixed(1)}%` }} /></div> : null}</div>
+        <div className="metric qg-stat" role="listitem"><b>{t.maybePeople}</b><span>maybe ({t.maybe})</span></div>
+        <div className="metric qg-stat" role="listitem"><b>{t.no}</b><span>can&apos;t come</span></div>
+        {(t.waitlist > 0 || p.capacity) && <div className="metric qg-stat" role="listitem"><b>{t.waitlistPeople}</b><span>on the waitlist ({t.waitlist})</span></div>}
+        <div className="metric qg-stat arrived" role="listitem"><b>{t.arrived}<small> / {coming}</small></b><span>checked in</span>
+          <div className="progress qg-cap" aria-hidden="true"><i style={{ ["--p" as string]: `${coming ? Math.min(100, (t.arrived / coming) * 100).toFixed(1) : 0}%`, ["--c" as string]: "var(--good)" }} /></div></div>
       </div>
-      {p.capacity != null && (
-        <div className="qg-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (coming / p.capacity) * 100).toFixed(1)}%` }} /></div>
-      )}
 
-      <div className="qg-tools">
+      <div className="toolbar qg-tools">
+        <div className="search qg-search-wrap"><Search aria-hidden="true" />
         <input ref={search} className="qg-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} autoFocus={door}
-          placeholder={door ? "Find a guest: name, email or last 4 digits of phone" : "Search guests"} aria-label="Search guests" />
+          placeholder={door ? "Find a guest: name, email or last 4 digits of phone" : "Search guests"} aria-label="Search guests" /></div>
         <label className="qg-filter"><span className="sr-only">Show</span>
           <select value={filter} onChange={(e) => setFilter(e.target.value as GuestFilter)} aria-label="Show">
             {FILTERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -100,7 +103,7 @@ export function GuestList(p: Props) {
       </div>
 
       <div aria-live="polite" className="qg-note">
-        {note && <p role={note.ok ? undefined : "alert"} className={note.ok ? "ok" : "err"}>{note.ok ? "✓ " : ""}{note.text}</p>}
+        {note && <p role={note.ok ? undefined : "alert"} className={note.ok ? "ok" : "err"}>{note.text}</p>}
       </div>
 
       {shown.length === 0 ? (
@@ -111,10 +114,12 @@ export function GuestList(p: Props) {
             const can = g.status !== "no" && !g.waitlisted;
             return (
               <li key={g.id} className={`qg-row${g.checkedInAt ? " in" : ""}`} data-guest={g.name ?? ""}>
+                <span className={`avatar qg-av${g.checkedInAt ? " in" : ""}`} aria-hidden="true">{g.checkedInAt ? <Check /> : initials(g.name)}</span>
+                <div className="qg-main">
                 <div className="qg-who">
                   <b>{g.name ?? "Guest"}</b>
-                  {g.party > 1 && <span className="qg-party">+{g.party - 1}</span>}
-                  <span className={`pill ${g.waitlisted ? "warn" : g.status === "yes" ? "good" : g.status === "maybe" ? "accent" : ""}`}>{replyLabel(g)}</span>
+                  {g.party > 1 && <span className="qg-party" title={`${g.party} people`}>+{g.party - 1}</span>}
+                  <span className={`pill ${g.waitlisted ? "warn" : g.status === "yes" ? "good" : g.status === "maybe" ? "info" : "plain"}`}>{replyLabel(g)}</span>
                 </div>
                 <div className="qg-meta">
                   {[g.email, prettyPhone(g.phone)].filter(Boolean).join(" · ")}
@@ -122,15 +127,16 @@ export function GuestList(p: Props) {
                   {!door && <> · replied {day(g.respondedAt)}</>}
                   {g.notes && <div className="qg-notes">{g.notes}</div>}
                 </div>
+                </div>
                 <div className="qg-act">
-                  {g.checkedInAt && <span className="qg-in">✓ Arrived {time(g.checkedInAt)}</span>}
+                  {g.checkedInAt && <span className="qg-in">Arrived {time(g.checkedInAt)}</span>}
                   {(can || g.checkedInAt) && (
                     <button type="button" className={`btn${g.checkedInAt ? " ghost small" : " primary"}`} disabled={busy === g.id} onClick={() => void toggle(g)}
                       aria-label={g.checkedInAt ? `Undo check-in for ${g.name ?? "guest"}` : `Check in ${g.name ?? "guest"}`}>
                       {g.checkedInAt ? "Undo" : g.party > 1 ? `Check in (${g.party})` : "Check in"}
                     </button>
                   )}
-                  {!door && p.canManage && <button type="button" className="btn ghost small" disabled={busy === g.id} onClick={() => void drop(g)} aria-label={`Remove ${g.name ?? "guest"}`}>Remove</button>}
+                  {!door && p.canManage && <button type="button" className="btn ghost icon small qg-drop" disabled={busy === g.id} onClick={() => void drop(g)} aria-label={`Remove ${g.name ?? "guest"}`} title="Remove"><Trash2 aria-hidden="true" /></button>}
                 </div>
               </li>
             );

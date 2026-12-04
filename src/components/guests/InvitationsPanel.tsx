@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import "./guests.css";
@@ -166,9 +167,9 @@ export function InvitationsPanel(p: {
                         <button type="button" className="btn small" disabled={pending || !p.emailOn || !p.live || !canEmail(i).ok} title={canEmail(i).ok ? undefined : (canEmail(i) as { why: string }).why}
                           onClick={() => send([i.id], !!i.sent_at)} aria-label={`${i.sent_at ? "Email again" : "Email"} ${i.name}`}>{i.sent_at ? "Email again" : "Email"}</button>
                       )}
-                      {p.canManage && <button type="button" className="btn small" onClick={() => { setEditing(i.id); setEdit({ name: i.name, email: i.email ?? "", seats: i.party_max }); }} aria-label={`Edit ${i.name}`}>Edit</button>}
-                      {p.canManage && <button type="button" className="btn small danger" disabled={pending} aria-label={`Remove ${i.name}`}
-                        onClick={() => { if (confirm(`Remove ${i.name}'s invitation? Their link will stop working.${i.rsvp ? " Their RSVP stays on the guest list." : ""}`)) run(() => removeInvitation(p.orgSlug, i.id)); }}>Remove</button>}
+                      {p.canManage && <button type="button" className="btn ghost icon small" onClick={() => { setEditing(i.id); setEdit({ name: i.name, email: i.email ?? "", seats: i.party_max }); }} aria-label={`Edit ${i.name}`} title="Edit"><Pencil aria-hidden="true" /></button>}
+                      {p.canManage && <button type="button" className="btn ghost icon small inv-drop" disabled={pending} aria-label={`Remove ${i.name}`} title="Remove"
+                        onClick={() => { if (confirm(`Remove ${i.name}'s invitation? Their link will stop working.${i.rsvp ? " Their RSVP stays on the guest list." : ""}`)) run(() => removeInvitation(p.orgSlug, i.id)); }}><Trash2 aria-hidden="true" /></button>}
                     </div></td>
                   </tr>
                 ))}

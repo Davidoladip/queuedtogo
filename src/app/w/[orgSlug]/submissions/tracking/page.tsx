@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
+import { Link2 } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,8 +46,9 @@ export default async function TrackingPage({ params }: { params: Promise<{ orgSl
         </div>
       ) : (
         <div className="panel empty">
-          <b>No jobs yet</b>
-          <span>Tracking links are created with each job.</span>
+          <Link2 className="empty-art" aria-hidden="true" strokeWidth={1.25} />
+          <b>No tracking links yet</b>
+          <p>Each new order gets a private link its customer can open to see how it&apos;s going.</p>
         </div>
       )}
     </>

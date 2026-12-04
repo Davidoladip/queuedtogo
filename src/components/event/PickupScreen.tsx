@@ -1,5 +1,6 @@
 "use client";
 
+import { ScanSearch, Search } from "lucide-react";
 import "./event.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -40,8 +41,8 @@ export function PickupScreen({ jobs, stages, completeStageId, move, jobHref }: {
 
   return (
     <div className="qe">
-      <input ref={input} className="qe-search" type="search" inputMode="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
-        placeholder="Order number, name or last 4 digits of phone" aria-label="Find an order" />
+      <div className="qe-search-wrap"><Search aria-hidden="true" /><input ref={input} className="qe-search" type="search" inputMode="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
+        placeholder="Order number, name or last 4 digits of phone" aria-label="Find an order" /></div>
       <div aria-live="polite" style={{ minHeight: 24, marginTop: 8 }}>
         {note && <p className={note.ok ? "saved" : "err"} role={note.ok ? undefined : "alert"} style={{ color: note.ok ? "var(--good)" : "var(--bad)" }}>{note.ok ? "✓ " : ""}{note.text}</p>}
       </div>
@@ -66,7 +67,13 @@ export function PickupScreen({ jobs, stages, completeStageId, move, jobHref }: {
           );
         })}
       </div>
-      {!q.trim() && <p className="muted" style={{ marginTop: 12 }}>{jobs.length} orders on hand. Type to find one.</p>}
+      {!q.trim() && (
+        <div className="empty qe-idle">
+          <ScanSearch className="empty-art" aria-hidden="true" />
+          <b>{jobs.length} {jobs.length === 1 ? "order" : "orders"} on hand</b>
+          <p>Type an order number, a name or the last 4 digits of a phone number.</p>
+        </div>
+      )}
     </div>
   );
 }

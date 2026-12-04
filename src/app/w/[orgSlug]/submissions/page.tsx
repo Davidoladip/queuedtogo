@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
+import { Inbox } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -57,9 +58,9 @@ export default async function SubmissionsPage({ params, searchParams }: {
                 const c = s.customers;
                 return (
                   <tr key={s.id}>
-                    <td><Link href={`/w/${org.slug}/submissions/${s.id}`} className="mono"><b>{job ? `QTG-${job.number}` : "View"}</b></Link></td>
+                    <td><Link href={`/w/${org.slug}/submissions/${s.id}`} className={job ? "stub" : "btn small"} aria-label={job ? `Order QTG-${job.number}` : "View submission"}>{job ? `QTG-${job.number}` : "View"}</Link></td>
                     <td className="muted">{when(s.created_at)}</td>
-                    <td>{c?.name ?? c?.email ?? c?.phone ?? "—"}{c?.phone && c?.name ? <div className="muted mono" style={{ fontSize: 12 }}>{c.phone}</div> : null}</td>
+                    <td><b style={{ fontWeight: 500 }}>{c?.name ?? c?.email ?? c?.phone ?? "—"}</b>{c?.phone && c?.name ? <div className="muted" style={{ fontSize: 12.5 }}>{c.phone}</div> : null}</td>
                     <td>{s.forms?.title}</td>
                     <td className="muted" style={{ maxWidth: 360 }}>{job?.summary ?? "—"}</td>
                   </tr>
@@ -70,8 +71,10 @@ export default async function SubmissionsPage({ params, searchParams }: {
         </div>
       ) : (
         <div className="panel empty">
+          <Inbox className="empty-art" aria-hidden="true" strokeWidth={1.25} />
           <b>No submissions yet</b>
-          <span>Orders appear here as soon as customers send a published, live form.</span>
+          <p>Orders and replies appear here the moment someone sends one of your live forms.</p>
+          <Link href={`/w/${org.slug}/forms`} className="btn">Go to your forms</Link>
         </div>
       )}
     </>

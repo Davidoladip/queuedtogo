@@ -379,3 +379,4 @@ dl.answers dd { margin: 0; overflow-wrap: anywhere; }
 .backlink:hover { color: var(--fg); background: var(--surface-2); }
 .backlink:hover svg { transform: translateX(-2px); }
 .view-head .backlink + h1 { margin-top: 0 !important; }
+.empty .empty-art { width: 56px; height: 56px; color: var(--faint); margin-bottom: 4px; }

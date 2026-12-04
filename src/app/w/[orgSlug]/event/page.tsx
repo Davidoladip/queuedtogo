@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ClipboardList, Download, ScanSearch, Tags, Ticket } from "lucide-react";
 import { canManage, requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadStages } from "@/lib/board-data";
@@ -49,13 +50,13 @@ export default async function EventDayPage({ params, searchParams }: { params: P
         <button className="btn">Apply</button>
       </form>
       <div className="qe-cards">
-        <Link className="panel qe-card" href={`${base}/pickup${qs({})}`}><b>Pickup screen</b><span>Find an order by number, name or the last 4 digits of the phone, and mark it collected.</span></Link>
-        <Link className="panel qe-card" href={`${base}/summary${qs({})}`}><b>Daily summary</b><span>Open jobs by stage, what&apos;s due or overdue, and how many of each item to make.</span></Link>
-        <Link className="panel qe-card" href={`${base}/print${qs({ kind: "tickets" })}`}><b>Print order tickets</b><span>One ticket per order (4×6 in), with a QR code that opens the job.</span></Link>
-        <Link className="panel qe-card" href={`${base}/print${qs({ kind: "labels" })}`}><b>Print labels</b><span>Order number, name and items on Avery 5160 / 8160 sheets (30 per page).</span></Link>
+        <Link className="panel qe-card" href={`${base}/pickup${qs({})}`}><span className="qe-ic"><ScanSearch aria-hidden="true" /></span><b>Pickup screen</b><span>Find an order by number, name or the last 4 digits of the phone, and mark it collected.</span></Link>
+        <Link className="panel qe-card" href={`${base}/summary${qs({})}`}><span className="qe-ic"><ClipboardList aria-hidden="true" /></span><b>Daily summary</b><span>Open jobs by stage, what&apos;s due or overdue, and how many of each item to make.</span></Link>
+        <Link className="panel qe-card" href={`${base}/print${qs({ kind: "tickets" })}`}><span className="qe-ic"><Ticket aria-hidden="true" /></span><b>Print order tickets</b><span>One ticket per order (4×6 in), with a QR code that opens the job.</span></Link>
+        <Link className="panel qe-card" href={`${base}/print${qs({ kind: "labels" })}`}><span className="qe-ic"><Tags aria-hidden="true" /></span><b>Print labels</b><span>Order number, name and items on Avery 5160 / 8160 sheets (30 per page).</span></Link>
         {canManage(org.role)
-          ? <a className="panel qe-card" href={`${base}/export${qs({})}`} download><b>Download orders (CSV)</b><span>Every order with customer details and answers, for Excel or Google Sheets.</span></a>
-          : <div className="panel qe-card"><b>Download orders (CSV)</b><span>Owners and admins can download orders, because the file contains customers&apos; contact details.</span></div>}
+          ? <a className="panel qe-card" href={`${base}/export${qs({})}`} download><span className="qe-ic"><Download aria-hidden="true" /></span><b>Download orders (CSV)</b><span>Every order with customer details and answers, for Excel or Google Sheets.</span></a>
+          : <div className="panel qe-card off"><span className="qe-ic"><Download aria-hidden="true" /></span><b>Download orders (CSV)</b><span>Owners and admins can download orders, because the file contains customers&apos; contact details.</span></div>}
       </div>
     </div>
   );

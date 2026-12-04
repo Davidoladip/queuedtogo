@@ -21,11 +21,11 @@ export function SummaryView({ jobs, stages, today, title }: { jobs: DayJob[]; st
   return (
     <div className="qe">
       <h2 style={{ fontSize: 20, marginBottom: 10 }}>{title}</h2>
-      <div className="qe-stats">
-        <div className="qe-stat"><b>{open.length}</b><span>Open jobs</span></div>
-        <div className="qe-stat"><b>{dueToday.length}</b><span>Due today</span></div>
-        <div className="qe-stat"><b style={{ color: overdue.length ? "var(--bad)" : undefined }}>{overdue.length}</b><span>Overdue</span></div>
-        <div className="qe-stat"><b>{finishedToday}</b><span>Finished today</span></div>
+      <div className="metrics qe-stats">
+        <div className="metric qe-stat"><b>{open.length}</b><span>Open jobs</span></div>
+        <div className={`metric qe-stat${dueToday.length ? " attn" : ""}`}><b>{dueToday.length}</b><span>Due today</span></div>
+        <div className={`metric qe-stat${overdue.length ? " alert" : ""}`}><b>{overdue.length}</b><span>Overdue</span></div>
+        <div className="metric qe-stat"><b>{finishedToday}</b><span>Finished today</span></div>
       </div>
       <div className="grid2">
         <section className="panel" aria-labelledby="bystage">
