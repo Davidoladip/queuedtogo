@@ -23,7 +23,7 @@ export async function setTexting(orgSlug: string, enabled: unknown): Promise<Not
   const supabase = await createClient();
   const { data, error } = await supabase.from("organizations").update({ texting_enabled: enabled }).eq("id", org.id).select("id");
   if (error || !data.length) return { ok: false, error: "We couldn't save that. Try again." };
-  revalidatePath(`/w/${org.slug}/notifications`);
+  revalidatePath(`/w/${org.slug}/settings/messages`);
   return { ok: true };
 }
 
@@ -63,7 +63,7 @@ export async function sendTestText(orgSlug: string, phone: unknown): Promise<Not
     .select("id").single();
   if (error || !row) return { ok: false, error: "We couldn't queue the test text. Try again." };
   const r = await dispatchQueued({ orgId: org.id, ids: [row.id] });
-  revalidatePath(`/w/${org.slug}/notifications`);
+  revalidatePath(`/w/${org.slug}/settings/messages`);
   if (r.sent) return { ok: true, note: `Test text sent to •••• ${to.slice(-4)}. It should arrive within a minute.` };
   const { data: m } = await admin.from("messages").select("status, skip_reason, error_message").eq("id", row.id).single();
   return { ok: false, error: m?.error_message || m?.skip_reason || "The test text wasn't sent. Try again." };
@@ -78,7 +78,7 @@ export async function setEmailOn(orgSlug: string, enabled: unknown): Promise<Not
   const supabase = await createClient();
   const { data, error } = await supabase.from("organizations").update({ email_enabled: enabled }).eq("id", org.id).select("id");
   if (error || !data.length) return { ok: false, error: "We couldn't save that. Try again." };
-  revalidatePath(`/w/${org.slug}/notifications`);
+  revalidatePath(`/w/${org.slug}/settings/messages`);
   return { ok: true };
 }
 
@@ -91,7 +91,7 @@ export async function saveReplyTo(orgSlug: string, value: unknown): Promise<Noti
   const supabase = await createClient();
   const { data, error } = await supabase.from("organizations").update({ reply_to_email: v || null }).eq("id", org.id).select("id");
   if (error || !data.length) return { ok: false, error: "We couldn't save that. Try again." };
-  revalidatePath(`/w/${org.slug}/notifications`);
+  revalidatePath(`/w/${org.slug}/settings/messages`);
   return { ok: true };
 }
 
@@ -105,7 +105,7 @@ export async function setMyAlerts(orgSlug: string, on: unknown): Promise<NotifyR
     ? await supabase.from("member_alerts").update({ new_order_email: on }).eq("org_id", org.id).eq("user_id", user.id)
     : await supabase.from("member_alerts").insert({ org_id: org.id, user_id: user.id, new_order_email: on });
   if (error) return { ok: false, error: "We couldn't save that. Try again." };
-  revalidatePath(`/w/${org.slug}/notifications`);
+  revalidatePath(`/w/${org.slug}/settings/messages`);
   return { ok: true };
 }
 
@@ -125,7 +125,7 @@ export async function sendTestEmail(orgSlug: string): Promise<NotifyResult> {
     .select("id").single();
   if (error || !row) return { ok: false, error: "We couldn't queue the test email. Try again." };
   const r = await dispatchQueued({ orgId: org.id, ids: [row.id] });
-  revalidatePath(`/w/${org.slug}/notifications`);
+  revalidatePath(`/w/${org.slug}/settings/messages`);
   if (r.sent) return { ok: true, note: `Test email sent to ${user.email}. Check your inbox (and spam folder).` };
   const { data: m } = await admin.from("messages").select("skip_reason, error_message").eq("id", row.id).single();
   return { ok: false, error: m?.error_message || m?.skip_reason || "The test email wasn't sent. Try again." };

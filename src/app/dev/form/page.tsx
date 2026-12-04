@@ -3,7 +3,7 @@ import { FormRenderer } from "@/components/form/FormRenderer";
 import { DemoOrderForm } from "./DemoOrderForm";
 import { applyHoliday } from "@/lib/design/holidays-apply";
 import { blankField, normalizeField } from "@/lib/design/engine";
-import { harnessEnabled, samplePaidForm, sampleForm } from "../sample";
+import { harnessEnabled, samplePaidForm, sampleForm } from "@/app/dev/sample";
 
 /** Development harness: the public renderer with the sample form. 404 unless QTG_DEV_HARNESS=1. */
 export default async function DevFormPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

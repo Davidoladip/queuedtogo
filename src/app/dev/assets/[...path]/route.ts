@@ -1,4 +1,4 @@
-import { harnessEnabled } from "../../sample";
+import { harnessEnabled } from "@/app/dev/sample";
 
 // Development harness only: an in-memory stand-in for the form-assets bucket, so browser tests can
 // upload, replace, render and remove artwork without Supabase. 404 unless QTG_DEV_HARNESS=1 (never on Vercel).

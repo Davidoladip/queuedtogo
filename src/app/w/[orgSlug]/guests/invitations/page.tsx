@@ -76,7 +76,7 @@ export default async function InvitationsPage({ params, searchParams }: { params
         inviteOnlyDraft={draftRsvp?.inviteOnly === true}
         emailOn={o?.email_enabled === true}
         builderHref={`/w/${org.slug}/forms/${form.id}`}
-        notificationsHref={`/w/${org.slug}/notifications`}
+        notificationsHref={`/w/${org.slug}/settings/messages`}
       />
     </div>
   );

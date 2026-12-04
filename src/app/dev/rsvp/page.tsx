@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { harnessEnabled } from "../sample";
+import { harnessEnabled } from "@/app/dev/sample";
 import { blankField } from "@/lib/design/engine";
 import { LOOKS } from "@/lib/design/looks";
 import { sampleRsvpForm } from "./sample";

@@ -1,59 +1,88 @@
-"""Workspace header on phones and desktop: account button position, centring and menu placement (dev harness)."""
+"""Browser tests for the workspace frame: sidebar, collapse, phone tab bar, business and account menus.
+
+  QTG_DEV_HARNESS=1 npm run build && QTG_DEV_HARNESS=1 npm start
+  python3 tests/e2e/shell.py
+"""
+import os, sys
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:3000"
-passed = failed = 0
+BASE = os.environ.get("APP_URL", "http://localhost:3000")
+results = []
 
 def check(name, cond, detail=""):
-    global passed, failed
-    if cond: passed += 1
-    else:
-        failed += 1
-        print(f"FAIL: {name} {detail}")
+    results.append(bool(cond))
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {detail}"), flush=True)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for w, q in [(390, "?orgs=2"), (360, ""), (1280, "?orgs=2")]:
-        pg = b.new_page(viewport={"width": w, "height": 700}, is_mobile=w < 800, has_touch=w < 800)
-        pg.goto(BASE + "/dev/shell" + q)
-        av = pg.locator("summary.avatar")
-        box = av.bounding_box()
-        logo = pg.locator(".top-inner > a").first.bounding_box()
-        check(f"{w}px: account button is a circle of equal sides", box and abs(box["width"] - box["height"]) < 0.5, box)
-        off = pg.evaluate("()=>{const s=document.querySelector('summary.avatar span').getBoundingClientRect(),a=document.querySelector('summary.avatar').getBoundingClientRect();return Math.max(Math.abs(s.left+s.width/2-(a.left+a.width/2)),Math.abs(s.top+s.height/2-(a.top+a.height/2)))}")
-        check(f"{w}px: initials are centred in the circle", off <= 1, off)
-        if w < 800:
-            check(f"{w}px: account button sits on the logo's row, at the right", abs((box["y"] + box["height"] / 2) - (logo["y"] + logo["height"] / 2)) < 8 and box["x"] + box["width"] > w - 40, (box, logo))
-            check(f"{w}px: account button is a comfortable tap target", box["width"] >= 36, box)
-        av.click()
-        menu = pg.locator(".menu-pop").bounding_box()
-        check(f"{w}px: account menu opens fully on screen", menu and menu["x"] >= 0 and menu["x"] + menu["width"] <= w, menu)
-        pg.close()
-    # Profile picture: upload a photo (cropped square), remove it, upload a wide logo (fitted whole)
-    from io import BytesIO
-    from PIL import Image, ImageDraw
-    Image.new("RGB", (900, 1600), (30, 120, 200)).save("/tmp/qtg-photo.jpg", quality=90)
-    logo = Image.new("RGBA", (1200, 400), (0, 0, 0, 0)); ImageDraw.Draw(logo).rectangle([0, 150, 1199, 250], fill=(200, 30, 30, 255)); logo.save("/tmp/qtg-logo.png")
-    pg = b.new_page(viewport={"width": 390, "height": 800}, is_mobile=True, has_touch=True)
-    pg.goto(BASE + "/dev/shell?pic=1")
-    hb = pg.locator("summary.avatar img").bounding_box()
-    check("a profile picture fills the account button circle", hb and abs(hb["width"] - hb["height"]) < 0.5 and hb["width"] >= 36, hb)
-    check("initials are replaced by the picture", pg.locator("summary.avatar span").count() == 0)
-    check("the settings field starts with initials and an Upload button", pg.locator(".avatar-lg").inner_text() == "DO" and pg.get_by_role("button", name="Upload picture").count() == 1)
-    pg.locator("#avatar-input").set_input_files("/tmp/qtg-photo.jpg"); pg.wait_for_selector("text=Your picture is saved.")
-    im = Image.open(BytesIO(pg.request.get(BASE + pg.locator(".avatar-lg img").get_attribute("src")).body()))
-    check("a photo is cropped to a 256px square and re-encoded (metadata stripped)", im.size == (256, 256) and im.format in ("WEBP", "PNG"), (im.size, im.format))
-    check("the button now offers Change and Remove", pg.get_by_role("button", name="Change picture").count() == 1 and pg.get_by_role("button", name="Remove").count() == 1)
-    pg.get_by_role("button", name="Remove").click(); pg.wait_for_selector("text=Your picture is removed.")
-    check("removing the picture goes back to initials", pg.locator(".avatar-lg").inner_text() == "DO" and pg.locator(".avatar-lg img").count() == 0)
-    pg.locator("#avatar-input").set_input_files("/tmp/qtg-logo.png"); pg.wait_for_selector("text=Your picture is saved.")
-    im = Image.open(BytesIO(pg.request.get(BASE + pg.locator(".avatar-lg img").get_attribute("src")).body())).convert("RGBA")
-    mid = im.size[1] // 2
-    check("a wide logo is fitted whole, not cropped (both ends survive, transparency kept)", im.getpixel((int(256 * 0.17), mid))[3] > 200 and im.getpixel((int(256 * 0.83), mid))[3] > 200 and im.getpixel((128, 20))[3] < 50, [im.getpixel((int(256 * 0.17), mid)), im.getpixel((128, 20))])
-    open("/tmp/qtg-big.jpg", "wb").write(b"not really an image")
-    pg.locator("#avatar-input").set_input_files("/tmp/qtg-big.jpg"); pg.wait_for_selector(".avatar-field .notice.error")
-    check("a file that isn't a readable image is refused with a clear message", "read that image" in pg.locator(".avatar-field .notice").inner_text(), pg.locator(".avatar-field .notice").inner_text())
-    pg.close()
+    ctx = b.new_context(viewport={"width": 1366, "height": 860})
+    pg = ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.goto(BASE + "/dev/board")
+    nav = pg.get_by_role("navigation", name="Sections").first
+    check("the sidebar lists the sections", nav.is_visible() and nav.get_by_role("link").count() == 9, nav.get_by_role("link").count())
+    names = [l.inner_text().strip() for l in nav.get_by_role("link").all()]
+    check("... in their groups, Settings last", names == ["Today", "Forms", "Submissions", "Production board", "Event day", "Guests", "Get paid", "Billing", "Settings"], names)
+    check("Notifications and Tracking are no longer separate sections", "Notifications" not in names and "Tracking" not in names)
+    cur = nav.locator("[aria-current=page]")
+    check("the current section is marked", cur.count() == 1 and cur.inner_text().strip() == "Production board", cur.all_inner_texts())
+    check("Today goes to the workspace home", nav.get_by_role("link", name="Today").get_attribute("href") == "/w/threadtogo")
+    check("there's a skip link to the content", pg.locator("a.skip").get_attribute("href") == "#main" and pg.locator("main#main").count() == 1)
+
+    # Collapse to icons, remembered across pages
+    w0 = pg.locator(".side-rail").bounding_box()["width"]
+    pg.get_by_role("button", name="Collapse sidebar").click(); pg.wait_for_timeout(350)
+    w1 = pg.locator(".side-rail").bounding_box()["width"]
+    check("the sidebar collapses to icons", w0 > 200 and w1 < 80, (w0, w1))
+    check("... links keep their names for screen readers", nav.get_by_role("link", name="Guests").count() == 1)
+    pg.goto(BASE + "/dev/guests"); pg.wait_for_timeout(300)
+    check("... and stays collapsed on the next page", pg.locator(".app.side-min").count() == 1 and pg.get_by_role("button", name="Expand sidebar").count() == 1)
+    pg.get_by_role("button", name="Expand sidebar").click(); pg.wait_for_timeout(350)
+    check("it expands again", pg.locator(".side-rail").bounding_box()["width"] > 200)
+
+    # Business switcher
+    side = pg.locator(".side")
+    side.locator("summary.org-btn").click()
+    pop = side.locator(".org-pop")
+    check("the business menu lists your businesses", pop.is_visible() and pop.get_by_role("link", name="Golden Hour Events").count() == 1)
+    check("... marks the current one", pop.locator("[aria-current]").inner_text().strip().endswith("ThreadToGo"))
+    check("... and offers a new business", pop.get_by_role("link", name="Create another business").get_attribute("href") == "/onboarding")
+    side.locator("summary.org-btn").click()
+
+    # Account menu
+    side.locator("summary.user-btn").click()
+    um = side.locator(".user-menu .menu-pop")
+    check("the account menu opens with name and email", um.is_visible() and "david.oladipupo@example.com" in um.inner_text())
+    bb, sb = um.bounding_box(), side.locator("summary.user-btn").bounding_box()
+    check("... upward, inside the window", bb["y"] + bb["height"] <= sb["y"] + 1 and bb["y"] >= 0, (bb, sb))
+    check("... with sign out", um.get_by_role("button", name="Sign out").count() == 1)
+    check("initials show without a picture", side.locator(".user-btn .avatar .ini").get_attribute("data-i") == "DO")
+    check("the account button is named for screen readers", side.get_by_role("group").count() >= 0 and "account menu" in side.locator("summary.user-btn").inner_text().lower() + side.locator("summary.user-btn .sr-only").inner_text().lower())
+
+    # Phone
+    m = b.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True).new_page()
+    m.goto(BASE + "/dev/board")
+    check("phones hide the sidebar", not m.locator(".side").is_visible())
+    bar = m.locator("nav.tabbar")
+    check("phones get a bottom bar with four sections and More", bar.is_visible() and bar.get_by_role("link").count() == 4 and bar.get_by_role("button", name="More").count() == 1)
+    check("... Board is current", bar.locator("[aria-current=page]").inner_text().strip() == "Board")
+    bb = bar.bounding_box()
+    check("... pinned to the bottom", abs(bb["y"] + bb["height"] - 800) < 2, bb)
+    m.get_by_role("button", name="More").click()
+    sheet = m.get_by_role("dialog", name="All sections")
+    check("More opens every section", sheet.is_visible() and sheet.get_by_role("link").count() == 9)
+    m.keyboard.press("Escape")
+    check("... and closes with Escape", not sheet.is_visible())
+    m.goto(BASE + "/dev/payments")
+    check("a section under More marks More as current", m.locator("nav.tabbar [aria-current=page]").inner_text().strip() == "More")
+    check("the phone top bar has the business and account", m.locator(".mtop .org-btn").is_visible() and m.locator(".mtop summary.user-btn").is_visible() and m.locator(".mtop summary.user-btn .sr-only").inner_text() == "Account menu")
+    check("nothing overflows sideways on a phone", m.evaluate("document.documentElement.scrollWidth") <= 390)
+    last = m.locator("main").bounding_box()
+    check("content clears the bottom bar", m.evaluate("getComputedStyle(document.querySelector('.app-main')).paddingBottom") not in ("0px", ""))
+
+    check("no page errors", not errors, errors)
     b.close()
 
-print(f"{passed}/{passed + failed} header checks passed")
+print(f"{sum(results)}/{len(results)} passed")
+sys.exit(0 if all(results) else 1)

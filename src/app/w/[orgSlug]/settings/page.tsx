@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubTabs, settingsTabs } from "@/components/shell/SubTabs";
 import { canManage, requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Notice } from "@/components/ui/Notice";
@@ -37,6 +38,7 @@ export default async function SettingsPage({ params, searchParams }: {
           <p>Your business details, your team and your account.</p>
         </div>
       </div>
+      <SubTabs label="Settings sections" tabs={settingsTabs(org.slug)} current={`/w/${org.slug}/settings`} />
       {sp.saved === "business" && <div style={{ marginBottom: 16 }}><Notice tone="success">Business settings saved.</Notice></div>}
       <div className="grid2">
         <section className="panel" aria-labelledby="biz">

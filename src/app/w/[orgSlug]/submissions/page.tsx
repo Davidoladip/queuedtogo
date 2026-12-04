@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -45,6 +46,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
           </form>
         )}
       </div>
+      <SubTabs label="Submission views" tabs={submissionTabs(org.slug)} current={`/w/${org.slug}/submissions`} />
       {subs.length ? (
         <div className="tablewrap">
           <table className="list">

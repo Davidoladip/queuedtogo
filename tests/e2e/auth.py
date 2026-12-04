@@ -32,10 +32,10 @@ with sync_playwright() as p:
     check("Hide hides it again", pw.get_attribute("type") == "password")
     check("show/hide doesn't submit the form", pg.url.endswith("/login?signed_out=1"))
     check("forgot-password link", pg.get_by_role("link", name="Forgot your password?").get_attribute("href") == "/forgot-password")
-    check("link to sign-up", pg.get_by_role("link", name="Create a free account").get_attribute("href") == "/signup")
+    check("link to sign-up", pg.get_by_role("link", name="Create an account").get_attribute("href") == "/signup")
     check("footer links", pg.locator('.au-legal a[href="/privacy"]').count() == 1 and pg.locator('.au-legal a[href="/terms"]').count() == 1)
     pg.goto(BASE + "/login?next=/w/acme/board")
-    check("safe return path still carried to sign-up", pg.get_by_role("link", name="Create a free account").get_attribute("href") == "/signup?next=%2Fw%2Facme%2Fboard")
+    check("safe return path still carried to sign-up", pg.get_by_role("link", name="Create an account").get_attribute("href") == "/signup?next=%2Fw%2Facme%2Fboard")
 
     pg.goto(BASE + "/signup")
     rule = pg.locator(".au-rule")
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.fill("#f-password", "long enough")
     check("rule ticks once met", "ok" in (rule.get_attribute("class") or "") and rule.inner_text().startswith("✓"))
     check("privacy note under the button", "only email you about your account" in pg.inner_text("main"))
-    check("sign-up panel shows the steps and the trial", pg.locator(".au-steps li").count() == 3 and "14-day free trial" in pg.inner_text(".au-panel"))
+    check("sign-up panel shows the steps and how pricing works", pg.locator(".au-steps li").count() == 3 and "Building and testing your forms is free" in pg.inner_text(".au-panel") and "trial" not in pg.inner_text(".au-panel"))
 
     pg.goto(BASE + "/dev/check-inbox")
     main = pg.inner_text("main")

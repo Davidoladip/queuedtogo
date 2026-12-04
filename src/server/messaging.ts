@@ -162,7 +162,7 @@ async function deliverEmail(m: Row, cfg: EmailConfig | null | undefined, fetchIm
     if (!job) return { kind: "skip", reason: "The job no longer exists." };
     content = teamAlertEmail({
       business: org.name, orderNumber: job.number, customerName: m.customers?.name ?? null, summary: job.summary, formTitle: job.forms?.title ?? null,
-      jobUrl: `${siteBase()}/w/${org.slug}/board/${job.id}`, settingsUrl: `${siteBase()}/w/${org.slug}/notifications#alerts`,
+      jobUrl: `${siteBase()}/w/${org.slug}/board/${job.id}`, settingsUrl: `${siteBase()}/w/${org.slug}/settings/messages#alerts`,
     });
   } else if (m.kind === "confirmation" || m.kind === "stage_update") {
     if (!job) return { kind: "skip", reason: "The job no longer exists." };
@@ -193,7 +193,7 @@ async function deliverEmail(m: Row, cfg: EmailConfig | null | undefined, fetchIm
       replyTo: org.reply_to_email, accent: { bg: form.design.theme.accent, text: form.design.theme.accentText },
     });
   } else if (m.kind === "test") {
-    content = testEmail({ business: org.name, notificationsUrl: `${siteBase()}/w/${org.slug}/notifications` });
+    content = testEmail({ business: org.name, notificationsUrl: `${siteBase()}/w/${org.slug}/settings/messages` });
   } else {
     return { kind: "skip", reason: "This kind of message isn't sent by email." };
   }

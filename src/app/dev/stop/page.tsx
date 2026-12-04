@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { StopUpdates } from "@/components/ui/StopUpdates";
-import { harnessEnabled } from "../sample";
-import { notifyStore } from "../notifications/store";
-import { devStopUpdates } from "../notifications/actions";
+import { harnessEnabled } from "@/app/dev/sample";
+import { notifyStore } from "../(ws)/notifications/store";
+import { devStopUpdates } from "../(ws)/notifications/actions";
 
 /** Development harness: the tracking page's "Stop order updates" control. 404 unless QTG_DEV_HARNESS=1. */
 export default async function DevStopPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

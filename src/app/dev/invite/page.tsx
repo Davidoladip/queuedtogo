@@ -3,7 +3,7 @@ import { FormRenderer } from "@/components/form/FormRenderer";
 import { templateByKey } from "@/lib/templates";
 import { personalize } from "@/lib/invitations";
 import { applyHoliday } from "@/lib/design/holidays-apply";
-import { harnessEnabled } from "../sample";
+import { harnessEnabled } from "@/app/dev/sample";
 
 /** Development harness: a personal invitation (wedding template, 2 places). ?holiday=christmas for a holiday look. 404 unless QTG_DEV_HARNESS=1. */
 export default async function DevInvite({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

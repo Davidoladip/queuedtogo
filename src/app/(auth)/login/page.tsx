@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {sp.signed_out && <Notice tone="success">You&apos;ve signed out. See you at the next event.</Notice>}
       <LoginForm next={next} />
       <p className="au-switch">
-        New to QueuedToGo? <Link href={`/signup${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}>Create a free account</Link>
+        New to QueuedToGo? <Link href={`/signup${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</Link>
       </p>
     </AuthShell>
   );

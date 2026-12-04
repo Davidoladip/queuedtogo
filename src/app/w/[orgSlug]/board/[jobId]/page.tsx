@@ -36,7 +36,7 @@ export default async function JobPage({ params }: { params: Promise<{ orgSlug: s
       update={updateJob.bind(null, org.slug)}
       addNote={addNote.bind(null, org.slug)}
       messages={messages}
-      notificationsHref={`/w/${org.slug}/notifications`}
+      notificationsHref={`/w/${org.slug}/settings/messages`}
       printHref={`/w/${org.slug}/event/print?kind=tickets&ids=${jobId}`}
     />
   );

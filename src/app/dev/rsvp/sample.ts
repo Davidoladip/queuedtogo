@@ -1,5 +1,5 @@
 import { blankField, normalizeSettings, type FormModel } from "@/lib/design/engine";
-import { sampleForm } from "../sample";
+import { sampleForm } from "@/app/dev/sample";
 import type { Guest } from "@/lib/guests";
 
 /** Fixed RSVP form for the development harness and browser tests. */

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ENVELOPE_STYLES, assetBaseFor } from "@/lib/design/engine";
 import { templateByKey } from "@/lib/templates";
 import { DemoForm } from "@/components/demo/DemoForm";
-import { harnessEnabled } from "../sample";
+import { harnessEnabled } from "@/app/dev/sample";
 
 /** Development harness: the RSVP envelope in each ready-made style. 404 unless QTG_DEV_HARNESS=1. */
 export default async function DevEnvelopes({ searchParams }: { searchParams: Promise<{ glow?: string; size?: string }> }) {
