@@ -94,7 +94,7 @@
 /* ---------- Studio Ledger sign-in ---------- */
 .au-panel { background: radial-gradient(90% 60% at 100% 0%, rgba(242, 201, 76, .16), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(0,0,0,.35), transparent 70%), linear-gradient(160deg, var(--forest-2), var(--forest) 55%, var(--graphite)); isolation: isolate; }
 .au-art { position: absolute; z-index: -1; left: -10%; right: -10%; top: 6%; height: 46%; color: #8FD8B0; opacity: .55; }
-.au-panel h2 { font: 400 clamp(40px, 4.4vw, 64px)/1 var(--f-serif) !important; letter-spacing: -.01em !important; max-width: 13ch; }
+.au-panel h2 { font: 600 clamp(40px, 4.4vw, 64px)/1 var(--f-display) !important; letter-spacing: -.01em !important; max-width: 13ch; }
 .au-panel p { color: #C7D2C9; }
 .au-panel .au-note { color: #A9B7AD; }
 .au-tks { perspective: 900px; }
@@ -103,4 +103,4 @@
 .au-tk:nth-child(3) { transform: rotateX(8deg) rotateY(-10deg) translateZ(40px); }
 .au-panel:hover .au-tk { transform: none; }
 @media (prefers-reduced-motion: reduce) { .au-tk, .au-tk:nth-child(n) { transform: none; } }
-.au-main h1 { font: 400 clamp(40px, 4vw, 56px)/1 var(--f-serif) !important; letter-spacing: -.01em !important; }
+.au-main h1 { font: 600 clamp(40px, 4vw, 56px)/1 var(--f-display) !important; letter-spacing: -.01em !important; }

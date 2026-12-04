@@ -241,12 +241,12 @@
 /* ---------- Studio Ledger homepage ---------- */
 .hm-hero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(70% 90% at 100% 0%, rgba(53, 89, 232, .10), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(242, 201, 76, .16), transparent 65%), var(--mist); }
 .hm-hero-art { position: absolute; z-index: -1; inset: 8% -6% auto -6%; height: 70%; color: var(--cobalt); opacity: .45; -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
-.hm-hero h1 { font: 400 clamp(44px, 5.4vw, 76px)/.98 var(--f-serif) !important; letter-spacing: -.01em !important; max-width: 16ch; }
+.hm-hero h1 { font: 600 clamp(44px, 5.4vw, 76px)/.98 var(--f-display) !important; letter-spacing: -.01em !important; max-width: 16ch; }
 .hm-hero h1 em { font-style: italic; color: var(--cobalt); }
-.hm-h2 { font: 400 clamp(36px, 4.4vw, 56px)/1.02 var(--f-serif) !important; letter-spacing: -.01em !important; }
+.hm-h2 { font: 600 clamp(36px, 4.4vw, 56px)/1.02 var(--f-display) !important; letter-spacing: -.01em !important; }
 .hm-end { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(70% 120% at 100% 0%, rgba(242, 201, 76, .22), transparent 60%), linear-gradient(160deg, #164B38, #0F3A2B 60%, #1B1F21); }
 .hm-end-art { position: absolute; z-index: -1; inset: 0 -10% 0 30%; color: #8FD8B0; opacity: .4; }
-.hm-end h2 { font: 400 clamp(36px, 4.6vw, 60px)/1 var(--f-serif) !important; letter-spacing: -.01em !important; }
+.hm-end h2 { font: 600 clamp(36px, 4.6vw, 60px)/1 var(--f-display) !important; letter-spacing: -.01em !important; }
 .hm-end p { color: #C7D2C9 !important; }
 .hm-shot img { border-radius: 14px; box-shadow: 0 30px 60px -24px rgba(30, 24, 8, .45); }
 .hm-hero-art { opacity: .32; -webkit-mask: linear-gradient(90deg, transparent 0 46%, #000 72%, transparent); mask: linear-gradient(90deg, transparent 0 46%, #000 72%, transparent); }

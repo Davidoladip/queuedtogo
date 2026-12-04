@@ -39,7 +39,7 @@ export function Seg<T extends string>({ label, value, options, onChange }: { lab
   return (
     <div className="b-field">
       <span className="b-label">{label}</span>
-      <div className="b-seg" role="radiogroup" aria-label={label}>
+      <div className="b-seg slide" role="radiogroup" aria-label={label} style={{ ["--n" as string]: options.length, ["--i" as string]: Math.max(0, options.findIndex(([v]) => v === value)) }}>
         {options.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}>{l}</button>
         ))}

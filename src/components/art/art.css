@@ -46,9 +46,9 @@
   -webkit-mask: linear-gradient(90deg, transparent, #000 35%); mask: linear-gradient(90deg, transparent, #000 35%); }
 .mast-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; }
 .mast-tx { max-width: 640px; min-width: 0; }
-.mast h1 { font: 400 46px/1.02 var(--f-serif); letter-spacing: -.01em; }
-.mast h1 em { font-style: italic; color: var(--sec-ink); }
-.mast-lede { margin-top: 10px; color: var(--muted); font-size: 15px; max-width: 58ch; }
+.mast h1 { font: 600 var(--fs-h1)/1.06 var(--f-display); letter-spacing: -.035em; }
+.mast h1 em { font-style: normal; background: linear-gradient(100deg, var(--sec-ink), color-mix(in srgb, var(--sec-ink) 55%, var(--accent))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mast-lede { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 1.5; max-width: 60ch; }
 .mast-act { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .mast-body { margin-top: 24px; }
 .mast .backlink { margin-bottom: 10px; }
@@ -60,7 +60,7 @@
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .mast.dark .art { color: color-mix(in srgb, var(--sec) 70%, #fff); }
 .mast.dark .mast-lede { color: var(--on-dark-mut); }
-.mast.dark h1 em { color: var(--ticket); }
+.mast.dark h1 em { background: linear-gradient(100deg, var(--ticket), #FFE9A8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mast.dark .backlink { color: var(--on-dark-mut); }
 .mast.dark .backlink:hover { color: var(--on-dark); background: rgba(255,255,255,.08); }
 .mast.dark .btn:not(.primary) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: var(--on-dark); box-shadow: none; }
@@ -69,7 +69,7 @@
 .mast.dark .btn.primary:hover { background: color-mix(in srgb, var(--ticket) 88%, #fff); }
 @media (max-width: 720px) {
   .mast { padding: 22px 20px; border-radius: var(--r-lg); }
-  .mast h1 { font-size: 36px; }
+  .mast h1 { font-size: 32px; }
   .mast-art { width: 70%; opacity: .55; }
 }
 /* Section accents follow the page's masthead */
@@ -91,7 +91,7 @@ main:has(.mast[data-sec="event"]), main:has(.mast[data-sec="payments"]), main:ha
 .daybars-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 .mast .sub-sum { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 32px; align-items: end; }
 .mast .sub-sum .fig { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
-.mast .sub-sum .fig b { font: 400 52px/1 var(--f-serif); color: var(--fg); font-variant-numeric: lining-nums; }
+.mast .sub-sum .fig b { font: 600 52px/1 var(--f-display); color: var(--fg); font-variant-numeric: lining-nums; }
 @media (max-width: 720px) { .mast .sub-sum { grid-template-columns: auto auto; } .mast .sub-sum .daybars { grid-column: 1 / -1; } }
 .mast:has(.mast-body) .mast-art { bottom: auto; height: 150px; }
 .sub-tools .sub-filter { display: flex; gap: 8px; align-items: center; }
@@ -108,7 +108,7 @@ main:has(.mast[data-sec="event"]), main:has(.mast[data-sec="payments"]), main:ha
 @keyframes donut-in { from { stroke-dasharray: 0 100; } }
 @media (prefers-reduced-motion: reduce) { .donut-seg { animation: none; } }
 .donut-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.2; }
-.donut-mid b { font: 400 40px/1 var(--f-serif); color: var(--fg); font-variant-numeric: lining-nums; }
+.donut-mid b { font: 600 40px/1 var(--f-display); color: var(--fg); font-variant-numeric: lining-nums; }
 /* Empty-state illustrations */
 .illo { display: block; width: 168px; height: 112px; margin: 0 auto 4px; color: var(--sec); overflow: visible; }
 .illo .il-shadow { fill: color-mix(in srgb, var(--fg) 8%, transparent); }

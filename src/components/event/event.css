@@ -69,6 +69,6 @@ a.qe-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); bord
 .qe .qe-card::after { content: ""; position: absolute; right: -30px; bottom: -30px; width: 110px; height: 110px; border-radius: 50%; border: 18px solid color-mix(in srgb, var(--gold) 14%, transparent); transition: transform var(--t) var(--ease); }
 .qe a.qe-card:hover::after { transform: scale(1.15); }
 .qe .qe-ic { background: var(--gold-soft); color: var(--gold-ink); width: 42px; height: 42px; }
-.qe .qe-card b { font: 400 25px/1.1 var(--f-serif) !important; margin-top: 4px; }
+.qe .qe-card b { font: 600 25px/1.1 var(--f-display) !important; margin-top: 4px; }
 .qe .qe-card:first-child { background: linear-gradient(135deg, var(--gold-soft), var(--surface)); border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
 .qe .qe-filter { margin-bottom: 16px; }
