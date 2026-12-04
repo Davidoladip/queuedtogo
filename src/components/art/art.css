@@ -1,0 +1,81 @@
+/* ---------- Graphic motifs ---------- */
+.art { display: block; width: 100%; height: 100%; color: var(--sec); }
+/* Queue ribbons */
+.art-ribbons .rb { stroke: currentColor; stroke-width: 18; opacity: .10; }
+.art-ribbons .rb-1, .art-ribbons .rb-2 { stroke-width: 10; opacity: .14; }
+.art-ribbons .rb-dash { stroke: currentColor; stroke-width: 2; opacity: .55; stroke-dasharray: 2 14; }
+.art-ribbons .rb-main { stroke: currentColor; stroke-width: 26; opacity: .16; }
+.art-ribbons .rb-nodes circle { fill: currentColor; opacity: .7; }
+.art-ribbons .rb-hub { fill: var(--ticket) !important; opacity: 1 !important; }
+.art-ribbons .rb-halo { fill: none !important; stroke: var(--ticket); stroke-width: 1.5; opacity: .7 !important; }
+.art-ribbons .rb-arrow { stroke: currentColor; stroke-width: 6; opacity: .55; }
+.art-ribbons.flow .rb-dash { animation: rb-flow 2.6s linear infinite; }
+.art-ribbons.flow .rb-dash-1 { animation-duration: 3.2s; } .art-ribbons.flow .rb-dash-2 { animation-duration: 2.9s; } .art-ribbons.flow .rb-dash-3 { animation-duration: 3.6s; }
+.art-ribbons.flow .rb-halo { transform-origin: 330px 150px; animation: rb-pulse 2.8s var(--ease) infinite; }
+@keyframes rb-flow { to { stroke-dashoffset: -64; } }
+@keyframes rb-pulse { 0%, 100% { transform: scale(1); opacity: .7; } 50% { transform: scale(1.25); opacity: .15; } }
+/* Rings */
+.art-rings .rg { stroke: currentColor; stroke-width: 1.5; opacity: .35; }
+.art-rings .rg-2 { stroke-dasharray: 3 7; opacity: .5; }
+.art-rings .rg-3 { stroke-width: 10; opacity: .12; }
+.art-rings .rg-core { fill: currentColor; opacity: .22; }
+.art-rings .rg-dots circle { fill: currentColor; opacity: .65; }
+.art-rings .rg-dots circle:nth-child(3n) { fill: var(--ticket); opacity: 1; }
+/* Blueprint */
+.art-blueprint .bp-fine { stroke: currentColor; stroke-width: .6; opacity: .22; }
+.art-blueprint .bp-lines { stroke: currentColor; stroke-width: 1.5; opacity: .55; }
+.art-blueprint .bp-arc { stroke: var(--ticket); stroke-width: 2; stroke-dasharray: 4 6; }
+/* Money flow */
+.art-money { height: auto; color: var(--sec); }
+.art-money .mf-line { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 2 8; }
+.art-money .mf-pulse { stroke: currentColor; stroke-width: 3; stroke-dasharray: 18 200; animation: mf-go 2.4s var(--ease) infinite; }
+.art-money .mf-pulse-2 { animation-delay: 1.2s; }
+@keyframes mf-go { from { stroke-dashoffset: 18; } to { stroke-dashoffset: -116; } }
+.art-money .mf-node rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.art-money .mf-you rect { fill: var(--forest); stroke: none; }
+.art-money .mf-ic { stroke: var(--muted); stroke-width: 2.2; stroke-linejoin: round; }
+.art-money .mf-you .mf-ic { stroke: var(--ticket); }
+@media (prefers-reduced-motion: reduce) { .art * { animation: none !important; } }
+
+/* ---------- Masthead ---------- */
+.mast { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-xl); padding: 30px 32px; margin-bottom: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.mast::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
+  radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--sec) 16%, transparent), transparent 70%),
+  radial-gradient(40% 80% at 75% 100%, color-mix(in srgb, var(--ticket) 12%, transparent), transparent 70%); }
+.mast-art { position: absolute; z-index: -1; right: -10px; top: 0; bottom: 0; width: min(52%, 560px); pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 35%); mask: linear-gradient(90deg, transparent, #000 35%); }
+.mast-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; }
+.mast-tx { max-width: 640px; min-width: 0; }
+.mast h1 { font: 400 46px/1.02 var(--f-serif); letter-spacing: -.01em; }
+.mast h1 em { font-style: italic; color: var(--sec-ink); }
+.mast-lede { margin-top: 10px; color: var(--muted); font-size: 15px; max-width: 58ch; }
+.mast-act { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mast-body { margin-top: 24px; }
+.mast .backlink { margin-bottom: 10px; }
+/* Dark command surface */
+.mast.dark { background: var(--forest); border-color: transparent; color: var(--on-dark); box-shadow: var(--shadow-2); }
+.mast.dark::before { background:
+  radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, var(--sec) 38%, transparent), transparent 65%),
+  radial-gradient(50% 90% at 0% 100%, rgba(0,0,0,.35), transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.mast.dark .art { color: color-mix(in srgb, var(--sec) 70%, #fff); }
+.mast.dark .mast-lede { color: var(--on-dark-mut); }
+.mast.dark h1 em { color: var(--ticket); }
+.mast.dark .backlink { color: var(--on-dark-mut); }
+.mast.dark .backlink:hover { color: var(--on-dark); background: rgba(255,255,255,.08); }
+.mast.dark .btn:not(.primary) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: var(--on-dark); box-shadow: none; }
+.mast.dark .btn:not(.primary):hover { background: rgba(255,255,255,.14); }
+.mast.dark .btn.primary { background: var(--ticket); color: var(--ticket-fg); }
+.mast.dark .btn.primary:hover { background: color-mix(in srgb, var(--ticket) 88%, #fff); }
+@media (max-width: 720px) {
+  .mast { padding: 22px 20px; border-radius: var(--r-lg); }
+  .mast h1 { font-size: 36px; }
+  .mast-art { width: 70%; opacity: .55; }
+}
+/* Section accents follow the page's masthead */
+main:has(.mast[data-sec="board"]) { --sec: var(--blue); --sec-ink: var(--blue-ink); --sec-soft: var(--blue-soft); }
+main:has(.mast[data-sec="forms"]), main:has(.mast[data-sec="guests"]) { --sec: var(--lavender); --sec-ink: var(--lavender-ink); --sec-soft: var(--lavender-soft); }
+main:has(.mast[data-sec="event"]), main:has(.mast[data-sec="payments"]), main:has(.mast[data-sec="billing"]) { --sec: var(--gold); --sec-ink: var(--gold-ink); --sec-soft: var(--gold-soft); }
+
+/* ---------- Illustrated empty states ---------- */
+.illo { width: 168px; height: 112px; margin: 0 auto 6px; color: var(--sec); }
