@@ -107,3 +107,6 @@ with sync_playwright() as p:
     b.close()
 
 print(f"{passed}/{passed + failed} template checks passed")
+
+import sys as _sys
+_sys.exit(1 if failed else 0)

@@ -380,3 +380,6 @@ dl.answers dd { margin: 0; overflow-wrap: anywhere; }
 .backlink:hover svg { transform: translateX(-2px); }
 .view-head .backlink + h1 { margin-top: 0 !important; }
 .empty .empty-art { width: 56px; height: 56px; color: var(--faint); margin-bottom: 4px; }
+/* Closed menus take no space; on phones the business menu opens from the right edge. */
+.menu:not([open]) > .menu-pop { display: none; }
+@media (max-width: 860px) { .mtop .org-pop { left: auto; right: 0; transform-origin: top right; } }
