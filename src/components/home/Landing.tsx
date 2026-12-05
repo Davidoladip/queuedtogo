@@ -7,7 +7,8 @@ import { FAQ } from "@/lib/faq";
 import { PLATFORM_FEE_RATE } from "@/lib/payments";
 import { MoneyFlow } from "@/components/art/Art";
 import { HeroOrbit } from "./HeroOrbit";
-import { ExampleForms } from "./ExampleForms";
+import { FormShowcase, SeasonPreview } from "./FormShowcase";
+import { SHOWCASE, SEASONS, SEASON_KEYS } from "@/lib/samples/showcase";
 import { HowItWorks } from "./HowItWorks";
 import { PricingPlans } from "./PricingPlans";
 import { Reveal } from "./Reveal";
@@ -20,7 +21,7 @@ const feeRange = `${pct(Math.min(...Object.values(PLATFORM_FEE_RATE)))} to ${pct
 const Arrow = () => <svg viewBox="0 0 20 20" aria-hidden="true" className="hb-arrow"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 const USES = [
-  { k: "embroidery", t: "Live embroidery", d: "Take personalised orders at the stand, make them in order, and text each customer when theirs is stitched." },
+  { k: "embroidery", t: "Live activations", d: "Embroidery, printing, engraving or on-site branding: take personalised orders at the stand, make them in order, and text each guest when theirs is ready." },
   { k: "planners", t: "Event planners", d: "One workspace for every client event: forms, guest lists, check-in and updates." },
   { k: "popup", t: "Pop-up vendors", d: "A QR code on the table, orders on your board, and pickup by order number." },
   { k: "brands", t: "Creative brands", d: "Forms that look like your brand, with your artwork, colours and fonts." },
@@ -83,7 +84,7 @@ export function Landing() {
         <section className="hv" aria-labelledby="hm-value">
           <div className="hm-in">
             <p id="hm-value" className="hv-statement rv">
-              From the first form to the final pickup, <b>QueuedToGo</b> keeps orders, guests and your team moving together, in one workspace.
+              For live activations, pop-ups and events of every kind: from the first form to the final pickup, <b>QueuedToGo</b> keeps orders, guests and your team moving together, in one workspace.
             </p>
             <ul className="hv-facts rv" aria-label="What's included">
               <li><b>QR code ordering</b><span>Customers order from their phone</span></li>
@@ -183,16 +184,71 @@ export function Landing() {
         </section>
 
         {/* 6 · Form builder experience */}
-        <section id="examples" className="hb6" aria-labelledby="hm-ex">
+        <section id="samples" className="hb6" aria-labelledby="hm-ex">
           <div className="hm-in">
-            <div className="hb6-head rv">
-              <h2 id="hm-ex" className="hm-h2">Design it like it&apos;s yours. Because it is.</h2>
-              <p className="hm-sub">Your artwork, colours, fonts, holiday themes, envelopes and animated backgrounds. These are real, working sample forms, one from each template.</p>
-              <ul className="hb6-chips" aria-label="Design options">
-                <li>Upload artwork</li><li>Brand colours</li><li>30+ fonts</li><li>Holiday scenes</li><li>Sealed envelopes</li><li>Phone preview</li>
-              </ul>
+            <div className="hb6-top">
+              <div className="hb6-head rv">
+                <h2 id="hm-ex" className="hm-h2">More Than a Form. <em>Your Brand. Your Experience.</em></h2>
+                <p className="hm-sub">Create beautifully branded digital experiences with custom artwork, seasonal themes and fully personalised form journeys. From the first impression to the final confirmation, every page is yours to design.</p>
+                <ul className="hb6-points">
+                  <li><b>Three pages, designed your way.</b> A cover, the form itself and a confirmation page.</li>
+                  <li><b>Your artwork anywhere.</b> On the cover, beside the heading, between questions and on every choice.</li>
+                  <li><b>Themes for every occasion.</b> Holiday scenes, animated backgrounds and textures.</li>
+                </ul>
+                <Link href="/signup" className="hb hb-primary hb-lg">Explore the Form Builder <Arrow /></Link>
+                <p className="hb6-note">The brands below are fictional samples, built with the same tools you get.</p>
+              </div>
+              <div className="rv"><FormShowcase samples={SHOWCASE.map((x) => ({ key: x.key, business: x.business, label: x.label, kind: x.kind, shows: x.shows, swatch: x.swatch, pages: x.pages }))} /></div>
             </div>
-            <div className="rv"><ExampleForms /></div>
+
+            <div className="hx">
+              <article className="hx-art rv">
+                <div className="hx-tx">
+                  <h3>Your artwork, everywhere</h3>
+                  <p>Upload your own graphics into different parts of your form: a full cover, a logo by the heading, artwork between questions and a picture on every choice.</p>
+                </div>
+                <div className="hx-phone" aria-hidden="true">
+                  <div className="hx-slot hx-s1"><Image src="/samples/5a3b1e00-0000-4000-8000-00000000a001/wedding-cover.webp" alt="" width={1200} height={760} unoptimized /><em>Cover</em></div>
+                  <div className="hx-slot hx-s2"><Image src="/samples/5a3b1e00-0000-4000-8000-00000000a001/wedding-sprig.webp" alt="" width={640} height={220} unoptimized /><em>Heading</em></div>
+                  <div className="hx-lines"><i /><i /><i /></div>
+                  <div className="hx-slot hx-s3"><Image src="/samples/5a3b1e00-0000-4000-8000-00000000a001/wedding-garland.webp" alt="" width={1400} height={260} unoptimized /><em>Between questions</em></div>
+                  <div className="hx-opts">
+                    {["holiday-bauble", "holiday-stocking", "holiday-mug"].map((f) => <span key={f}><Image src={`/samples/5a3b1e00-0000-4000-8000-00000000a001/${f}.webp`} alt="" width={400} height={400} unoptimized /></span>)}
+                    <em>On each choice</em>
+                  </div>
+                </div>
+              </article>
+              <article className="hx-season rv">
+                <div className="hx-tx">
+                  <h3>Seasonal themes</h3>
+                  <p>Match the season, occasion or event with holiday scenes, animated backgrounds, colours and fonts. Pick one to see the same form change.</p>
+                </div>
+                <SeasonPreview seasons={SEASON_KEYS.map((k) => ({ key: k, label: SEASONS[k].label, accent: SEASONS[k].theme.accent }))} />
+              </article>
+              <article className="hx-three rv">
+                <div className="hx-tx">
+                  <h3>A three-page experience</h3>
+                  <p>Design the cover, the main form and the confirmation page, so the journey feels like your brand from the first tap to the last.</p>
+                </div>
+                <ol className="hx-pages" aria-label="The three pages">
+                  <li className="hx-p1"><span className="hx-pg"><i className="hx-env" /><b /></span><em>Cover</em></li>
+                  <li className="hx-p2"><span className="hx-pg"><b /><i /><i /><i /><u /></span><em>Form</em></li>
+                  <li className="hx-p3"><span className="hx-pg"><s /><b /><i /></span><em>Thank you</em></li>
+                </ol>
+              </article>
+              <article className="hx-brand rv">
+                <div className="hx-tx">
+                  <h3>Complete brand control</h3>
+                  <p>Your colours, typography, imagery, textures and corner shapes, plus styling for every button, field and heading.</p>
+                </div>
+                <div className="hx-kit" aria-hidden="true">
+                  <div className="hx-pal">{["#0E1B3D", "#19B5A5", "#FF7A59", "#F3E6CC", "#C9A45C", "#E0218A"].map((c) => <i key={c} style={{ background: c }} />)}</div>
+                  <div className="hx-type"><span className="hx-t1">Aa</span><span className="hx-t2">Aa</span><span className="hx-t3">Aa</span><span className="hx-t4">Aa</span></div>
+                  <div className="hx-shapes"><i className="sq" /><i className="sl" /><i className="ro" /><i className="pi" /></div>
+                  <div className="hx-btns"><span className="b1">Place order</span><span className="b2">Send my reply</span><span className="b3">Get passes</span></div>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
@@ -341,8 +397,8 @@ export function Landing() {
             <p>Event forms, orders, production, guests and updates in one workspace.</p>
             <p className="hft-made">Made by {LEGAL.operator} in {LEGAL.address}.</p>
           </div>
-          <nav aria-label="Product"><h3>Product</h3><a href="#how">How it works</a><a href="#features">Features</a><a href="#examples">Sample forms</a><Link href="/demo">Demo</Link></nav>
-          <nav aria-label="Solutions"><h3>Solutions</h3><a href="#solutions">Live embroidery</a><a href="#solutions">Pop-up vendors</a><a href="#tickets">Ticketed events</a><a href="#invitations">Weddings and private events</a></nav>
+          <nav aria-label="Product"><h3>Product</h3><a href="#how">How it works</a><a href="#features">Features</a><a href="#samples">Sample forms</a><Link href="/demo">Demo</Link></nav>
+          <nav aria-label="Solutions"><h3>Solutions</h3><a href="#solutions">Live activations</a><a href="#solutions">Pop-up vendors</a><a href="#tickets">Ticketed events</a><a href="#invitations">Weddings and private events</a></nav>
           <nav aria-label="Pricing"><h3>Pricing</h3><a href="#pricing">Plans</a><a href="#pricing">Event passes</a></nav>
           <nav aria-label="Support"><h3>Support</h3><a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a><Link href="/login">Sign in</Link><Link href="/signup">Create an account</Link></nav>
           <nav aria-label="Legal"><h3>Legal</h3><Link href="/terms-of-service">Terms of Service</Link><Link href="/terms">Texting terms</Link><Link href="/privacy">Privacy</Link></nav>

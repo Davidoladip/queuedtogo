@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     pg.goto(BASE + "/dev/forms")
     cards = pg.locator(".fgrid > .fcard:not(.fcard-new)")
-    check("every form shows as a flyer card", cards.count() == 12 and pg.locator(".fgrid .fly").count() == 12, cards.count())
+    check("every form shows as a flyer card", cards.count() == 16 and pg.locator(".fgrid .fly").count() == 16, cards.count())
     first = cards.first
     check("a card shows its title, status and order count", first.locator(".fcard-title").inner_text() == "Holiday Makers Market" and first.locator(".fly-badge").inner_text() == "Live" and "orders" in first.locator(".feat-nums").inner_text())
     check("the newest form is featured large, the rest as gallery cards", "feat" in (first.get_attribute("class") or "") and cards.locator(".feat").count() == 0 and pg.locator(".fcard.feat").count() == 1 and "orders" in cards.nth(1).locator(".fcard-nums").inner_text())

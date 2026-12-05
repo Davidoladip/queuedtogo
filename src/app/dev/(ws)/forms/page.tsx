@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { assetBaseFor } from "@/lib/design/engine";
 import { flyerSpec } from "@/lib/design/flyer";
 import { googleFontsUrls } from "@/lib/design/fonts";
-import { sampleForm, SAMPLE_FORMS } from "@/lib/demo";
+import { SHOWCASE } from "@/lib/samples/showcase";
 import { TEMPLATES } from "@/lib/templates";
 import { FormsBoard, type BoardCard } from "@/components/forms/FormsBoard";
 import { harnessEnabled } from "@/app/dev/sample";
@@ -16,7 +16,7 @@ export default async function DevFormsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const assetBase = assetBaseFor(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://example.supabase.co");
   const statuses = ["live", "draft", "live", "closed", "draft", "live", "live", "draft", "live", "draft", "live", "draft"];
-  const forms = [...TEMPLATES.map((t) => t.build()), ...(Object.keys(SAMPLE_FORMS) as (keyof typeof SAMPLE_FORMS)[]).map((k) => sampleForm(k))];
+  const forms = [...TEMPLATES.map((t) => t.build()), ...SHOWCASE.map((s) => s.build())];
   const cards: BoardCard[] = sp.empty ? [] : forms.map((f, i) => ({
     id: `0000000${i}-0000-4000-8000-000000000000`.slice(0, 36), title: f.title, slug: f.slug, status: statuses[i % statuses.length], submitLabel: f.submitLabel,
     rsvp: f.settings.mode === "rsvp", spec: flyerSpec(f.design, f.settings, assetBase),

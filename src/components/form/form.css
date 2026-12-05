@@ -315,3 +315,8 @@ span.qf-sw-i{cursor:default}
 .qf-count-rule{opacity:.78}
 .qf-count-n{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
 .qf-count-n.near{font-weight:700;opacity:1}
+/* Sample thank-you pages (homepage showcase): the edit-mode preview without edit outlines */
+.pf-sample-thanks{flex:1;display:flex;flex-direction:column}
+.pf-sample-thanks>.qf-wrap{flex:1}
+.pf-sample-thanks .editing [data-sid]{cursor:default}
+.pf-sample-thanks .editing [data-sid]:hover{outline:none}

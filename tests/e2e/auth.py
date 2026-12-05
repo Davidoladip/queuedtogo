@@ -56,14 +56,14 @@ with sync_playwright() as p:
     pg.goto(BASE + "/forgot-password")
     check("forgot-password uses the new layout", pg.locator(".au-panel").is_visible() and pg.get_by_role("link", name="Back to sign in").get_attribute("href") == "/login")
     pg.goto(BASE + "/invite/" + "a" * 64)
-    check("invitation uses the new layout", pg.inner_text("h1") == "You've been invited" and "Your team, one board." in pg.inner_text(".au-panel"))
+    check("invitation uses the new layout", pg.inner_text("h1") == "You've been invited" and "Your team, one board." in " ".join(pg.inner_text(".au-panel").split()))
     r = pg.goto(BASE + "/no-such-page")
     check("not-found page", r.status == 404 and "couldn't find that page" in pg.inner_text("h1") and pg.locator(".au-panel").count() == 0)
 
     m = b.new_page(viewport={"width": 375, "height": 760}, is_mobile=True, has_touch=True)
     for path in ["/login", "/signup", "/forgot-password", "/invite/" + "a" * 64, "/dev/check-inbox"]:
         m.goto(BASE + path)
-        check(f"{path} fits a phone, panel hidden", m.evaluate("document.documentElement.scrollWidth") <= 375 and not m.locator(".au-panel").is_visible() if m.locator(".au-panel").count() else m.evaluate("document.documentElement.scrollWidth") <= 375)
+        check(f"{path} fits a phone, the panel is a short band above the form", m.evaluate("document.documentElement.scrollWidth") <= 375 and (m.locator(".au-panel").bounding_box()["height"] < 300 and m.locator(".au-card").bounding_box()["y"] < 330 if m.locator(".au-panel").count() else True), m.locator(".au-panel").bounding_box() if m.locator(".au-panel").count() else None)
     m.goto(BASE + "/signup")
     check("inputs are 16px so phones don't zoom in", m.evaluate("getComputedStyle(document.querySelector('#f-email')).fontSize") == "16px")
 

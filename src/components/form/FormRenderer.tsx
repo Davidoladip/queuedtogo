@@ -390,7 +390,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
   const orderDone = done && "number" in done ? done : null;
   const orderNo = orderDone ? `QTG-${orderDone.number}` : "QTG-1001";
   const rsvpDone: RsvpDone | null = done && "rsvp" in done ? done.rsvp
-    : E && isRsvp ? { status: previewRsvp?.status ?? "yes", waitlisted: previewRsvp?.waitlisted ?? false, party: 2, name: "Sam", manageUrl: form.settings.rsvp.allowChange ? "#" : null, googleUrl: form.eventDate ? "#" : null, icsUrl: form.eventDate ? "#" : null }
+    : E && isRsvp ? { status: previewRsvp?.status ?? "yes", waitlisted: previewRsvp?.waitlisted ?? false, party: Math.min(2, Math.max(1, form.fields.find((f) => f.type === "rsvp")?.config.partyMax ?? 1)), name: "Sam", manageUrl: form.settings.rsvp.allowChange ? "#" : null, googleUrl: form.eventDate ? "#" : null, icsUrl: form.eventDate ? "#" : null }
       : null;
   const rsvpThanks = rsvpDone && (
     <div className="qf-done qf-rsvp-done" role="status" data-rsvp={rsvpDone.waitlisted ? "wait" : rsvpDone.status}>
@@ -555,7 +555,7 @@ export type ArtCtx = { assetBase: string; editing: boolean; selected: string | n
 /** Required colour choice not made: on the question, or on the option the customer picked. */
 function colourMissing(f: FormField, fd: FormData): string | null {
   const sw = f.config.swatches;
-  if (sw?.selectable && sw.required && !fd.get(`${f.id}__color`)) return "Choose a colour.";
+  if (f.type !== "colors" && sw?.selectable && sw.required && !fd.get(`${f.id}__color`)) return "Choose a colour.";
   if (f.type === "choice" || f.type === "multi") {
     const picked = new Set(fd.getAll(f.id).map(String));
     for (const [i, o] of f.options.entries()) {

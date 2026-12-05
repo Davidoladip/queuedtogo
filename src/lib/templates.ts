@@ -120,8 +120,8 @@ export const TEMPLATES: Template[] = [
       const thread = field("colors", "Thread colour", { required: true });
       thread.config.swatches = normalizeSwatches({ items: [{ color: "#C9A227", label: "Gold" }, { color: "#1F2A4D", label: "Navy" }, { color: "#E8A8B4", label: "Blush" }, { color: "#FFFFFF", label: "White" }], size: 36, selectable: true, labels: true });
       return model("Spring Monogram Bar", {
-        intro: "Choose your item and how you'd like it personalised. We'll stitch it while you enjoy the event.",
-        thanks: "Thanks! We'll start stitching soon and text you when it's ready.",
+        intro: "Choose your item and how you'd like it personalised. We'll personalise it while you enjoy the event.",
+        thanks: "Thanks! We'll start on it soon and text you when it's ready.",
         submit: "Send my order",
         look: {
           theme: { page: "#1F2A4D", card: "#FFFFFF", text: "#1F2A4D", accent: "#C9A227", accentText: "#1F2A4D", font: "classic", radius: "slight" },

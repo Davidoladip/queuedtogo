@@ -1,24 +1,8 @@
-// The public demo forms behind "Try the demo" on the homepage. They run in the browser only:
+// Public demo forms (the invitation demo and the tracking page); the homepage samples live in samples/showcase.ts. They run in the browser only:
 // answers are checked with the same rules as real forms, but nothing is saved or sent.
 import { blankField, normalizeDesign, normalizeSettings, type FormModel } from "@/lib/design/engine";
-import { formFromPublished } from "@/lib/design/fromDb";
 import { LOOKS } from "@/lib/design/looks";
-import styleAndSip from "@/lib/samples/style-and-sip.json";
-import liveEmbroidery from "@/lib/samples/live-embroidery.json";
-
-export const DEMO_BUSINESS = "ThreadToGo";
-
-/** Real ThreadToGo forms from past events (copies of what customers saw; images load from the form-assets bucket). */
-export const SAMPLE_FORMS = {
-  "style-and-sip": { config: styleAndSip, id: "d0000000-0000-4000-8000-00000000d011", caption: "Style and Sip: tote bags made on the spot" },
-  embroidery: { config: liveEmbroidery, id: "d0000000-0000-4000-8000-00000000d012", caption: "Live embroidery at a baby celebration: personalised toiletry bags" },
-} as const;
-export type SampleKey = keyof typeof SAMPLE_FORMS;
-
-export function sampleForm(key: SampleKey): FormModel {
-  const s = SAMPLE_FORMS[key];
-  return formFromPublished(s.id, key, structuredClone(s.config) as Record<string, unknown>);
-}
+export const DEMO_BUSINESS = "Northlight Makers";
 
 /** A luxury RSVP invitation with the envelope opening. */
 export function demoInvitationForm(): FormModel {
