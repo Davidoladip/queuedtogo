@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cc, contrast, paletteFromPixels, themeFromPalette } from "./color";
 import {
-  assetBaseFor, blankField, designCss, elementsOf, merge, normalizeDesign, normalizeField, normalizeFields, normalizeSettings, pagesOf, safeUrl, srcOf, starterFields, themeVars,
+  assetBaseFor, blankField, designCss, elementsOf, merge, normalizeDesign, normalizeField, normalizeFields, normalizeSettings, pagesOf, safeUrl, srcOf, starterFields, themeVars, THEME_ART_DEFAULT, themeArtClass, themeArtVars,
   type FormModel,
 } from "./engine";
 import { parseDraft, toDraftInput } from "@/lib/validation/form";
@@ -269,5 +269,33 @@ describe("icon choice question", () => {
     const col = normalizeField({ id: "i4", type: "icons", label: "x", options: ["A", "B", "C"], config: { icons: ["love", "star", "kiss"], iconColors: ["#e0244f", "red; x", "#C9A227", "#000000"] } })!;
     expect(col.config.iconColors).toEqual(["#E0244F", "", "#C9A227"]);
     expect(normalizeField({ id: "i5", type: "icons", label: "x", config: { icons: ["love"], iconColors: ["", "nope"] } })!.config.iconColors).toBeUndefined();
+  });
+});
+
+describe("theme artwork placement", () => {
+  it("defaults reproduce the original look", () => {
+    const a = normalizeDesign({}).artLook;
+    expect(a).toEqual(THEME_ART_DEFAULT);
+    const v = themeArtVars(a, "banner");
+    expect(v["--art-fit"]).toBe("cover");
+    expect(v["--art-pos"]).toBe("50% 50%");
+    expect(v["--art-ar"]).toBe("12 / 5");
+    expect(v["--art-ov"]).toBe("48px");
+    expect(v["--art-tint"]).toBe("0%");
+    expect(themeArtVars(a, "background")["--art-tint"]).toBe("35%");
+  });
+  it("keeps saved settings and clamps bad values", () => {
+    const a = normalizeDesign({ artLook: { fit: "contain", x: 140, y: -5, zoom: 999, height: "tall", overlap: 500, side: "right", tint: 55.4, tintColor: "#ff0000", blur: 3 } }).artLook;
+    expect(a).toEqual({ fit: "contain", x: 100, y: 0, zoom: 250, height: "tall", overlap: 120, side: "right", tint: 55, tintColor: "#FF0000", blur: 3 });
+    expect(themeArtClass(a)).toBe(" art-right art-blur");
+  });
+  it("ignores junk", () => {
+    const a = normalizeDesign({ artLook: { fit: "stretch", height: "giant", side: "top", tint: "lots", tintColor: "url(x)", blur: "1;}" } }).artLook;
+    expect(a.fit).toBe("cover");
+    expect(a.height).toBe("standard");
+    expect(a.side).toBe("left");
+    expect(a.tint).toBe(0);
+    expect(a.tintColor).toBe("");
+    expect(a.blur).toBe(0);
   });
 });

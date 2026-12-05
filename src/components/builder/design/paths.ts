@@ -7,13 +7,14 @@
 //   adv.progress               advanced options
 //   img.<fieldId>.w            an artwork block's image settings
 //   ev.submitLabel             form-level text
+//   ta.zoom                    the theme's event artwork (fit, focal point, zoom, height, wash, blur)
 //   ha.w                       heading artwork
 //   ca.w                       cover page artwork
 //   fa.<fieldId>.w / fs.<fieldId>.size          a question's artwork / colour swatches
 //   o.<fieldId>.<n>.bg.color                    one option's own style
 //   oa.<fieldId>.<n>.w / os.<fieldId>.<n>.gap   one option's artwork / swatches
 import { bestOn, contrast } from "@/lib/design/color";
-import { IMG_DEFAULT, SAFE_ID, SHARED_KINDS, type FormField, type FormModel } from "@/lib/design/engine";
+import { IMG_DEFAULT, SAFE_ID, SHARED_KINDS, THEME_ART_DEFAULT, type FormField, type FormModel } from "@/lib/design/engine";
 import { emptyMeta } from "@/lib/design/media";
 
 const BLOCKED = new Set(["__proto__", "constructor", "prototype"]);
@@ -107,6 +108,13 @@ function applyOne(d: FormModel, path: string, v: unknown) {
     case "ev":
       if (rest[0] === "submitLabel") d.submitLabel = String(v ?? "");
       return;
+    case "ta": {
+      // The theme's event artwork settings (fit, focal point, zoom, banner height, wash, blur…)
+      const k = rest[0];
+      if (rest.length !== 1 || !(k in THEME_ART_DEFAULT)) return;
+      (d.design.artLook as unknown as Record<string, unknown>)[k] = v;
+      return;
+    }
     case "ha":
       if (d.design.headArt && rest.length) setIn(d.design.headArt as unknown as Record<string, any>, rest, v);
       return;

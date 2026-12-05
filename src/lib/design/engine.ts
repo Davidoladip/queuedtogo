@@ -89,10 +89,67 @@ export type ImageRef = { path: string };
 export type Theme = { page: string; card: string; text: string; accent: string; accentText: string; radius: string; font: string; layout: string };
 export type Style = Record<string, any>;
 export type TexLayer = { tex: string; texColor: string; texOp: number; texScale: number };
+/** How the theme's event artwork (banner, full background or side image) is shown. */
+export type ThemeArt = {
+  /** cover: fill the space and crop; contain: show the whole image. */
+  fit: "cover" | "contain";
+  /** Focal point, 0–100 from the left and from the top: what stays in view when the image is cropped. */
+  x: number;
+  y: number;
+  /** 100–250 (%). */
+  zoom: number;
+  /** Banner height (also the artwork above the form on phones in the side layout). */
+  height: "short" | "standard" | "tall" | "natural";
+  /** Banner layout: how far the form card overlaps the artwork, 0–120 px. */
+  overlap: number;
+  /** Side layout: which side the artwork sits on. */
+  side: "left" | "right";
+  /** Colour wash over the artwork, 0–90 %. null: the layout's default (35 % on a full background, none otherwise). */
+  tint: number | null;
+  /** Wash colour; "" uses the page colour. */
+  tintColor: string;
+  /** Full background: blur, 0–20 px. */
+  blur: number;
+};
+export const THEME_ART_DEFAULT: ThemeArt = { fit: "cover", x: 50, y: 50, zoom: 100, height: "standard", overlap: 48, side: "left", tint: null, tintColor: "", blur: 0 };
+export const ART_HEIGHTS: [ThemeArt["height"], string][] = [["short", "Short"], ["standard", "Standard"], ["tall", "Tall"], ["natural", "Image's own shape"]];
+const ART_RATIOS: Record<ThemeArt["height"], string> = { short: "4 / 1", standard: "12 / 5", tall: "16 / 9", natural: "auto" };
+
+export function normalizeThemeArt(raw: unknown): ThemeArt {
+  const a = obj(raw), D = THEME_ART_DEFAULT;
+  const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
+  return {
+    fit: a.fit === "contain" ? "contain" : "cover",
+    x: num(a.x, 0, 100, D.x), y: num(a.y, 0, 100, D.y),
+    zoom: num(a.zoom, 100, 250, D.zoom),
+    height: (ART_HEIGHTS.some(([k]) => k === a.height) ? a.height : D.height) as ThemeArt["height"],
+    overlap: num(a.overlap, 0, 120, D.overlap),
+    side: a.side === "right" ? "right" : "left",
+    tint: a.tint == null ? null : num(a.tint, 0, 90, 0),
+    tintColor: cc(a.tintColor) || "",
+    blur: num(a.blur, 0, 20, D.blur),
+  };
+}
+
+/** CSS variables (set on the form) that place the theme artwork. */
+export function themeArtVars(a: ThemeArt, layout: string): Record<string, string> {
+  const tint = a.tint ?? (layout === "background" ? 35 : 0);
+  return {
+    "--art-fit": a.fit, "--art-pos": `${a.x}% ${a.y}%`, "--art-z": String(a.zoom / 100), "--art-ar": ART_RATIOS[a.height],
+    "--art-ov": `${a.overlap}px`, "--art-tint": `${tint}%`, "--art-tc": a.tintColor || "var(--p)", "--art-blur": `${a.blur}px`,
+  };
+}
+
+/** Class names for the theme artwork's settings that CSS variables can't express. */
+export function themeArtClass(a: ThemeArt): string {
+  return `${a.side === "right" ? " art-right" : ""}${a.height === "natural" ? " art-natural" : ""}${a.blur > 0 ? " art-blur" : ""}`;
+}
+
 export type Design = {
   v: 1;
   theme: Theme;
   art: ImageRef | null;
+  artLook: ThemeArt;
   palette: string[];
   shared: Record<SharedKind, Style>;
   el: Record<string, Style>;
@@ -670,6 +727,7 @@ export function normalizeDesign(raw: unknown): Design {
     v: 1,
     theme,
     art,
+    artLook: normalizeThemeArt(d.artLook),
     palette: Array.isArray(d.palette) ? d.palette.map(cc).filter((x): x is string => !!x).slice(0, 6) : [],
     shared,
     el,

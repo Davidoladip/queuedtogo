@@ -28,6 +28,7 @@ import { Flyer } from "@/components/forms/Flyer";
 import { optMeta } from "./paths";
 import { processImage } from "@/lib/design/image";
 import { fieldIdOf } from "../QuestionsPanel";
+import { ThemeArtControls } from "./ThemeArtControls";
 import { CColor, CSeg, CTex, CText, CTog, Sub } from "./controls";
 import { useDesign } from "./context";
 import { ColorPicker } from "./ColorPicker";
@@ -127,6 +128,7 @@ export function SecTheme() {
         </>
       )}
       <CSeg label="Layout" path="th.layout" value={t.layout} options={Object.entries(LAYOUTS) as [string, string][]} />
+      {art && <ThemeArtControls src={art} />}
       <CColor label="Page" path="th.page" value={t.page} />
       <CColor label="Form" path="th.card" value={t.card} />
       <CColor label="Text" path="th.text" value={t.text} />

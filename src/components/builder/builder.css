@@ -214,3 +214,12 @@ main:has(.b-shell) { --sec: var(--lavender); --sec-ink: var(--lavender-ink); --s
 .b-top .b-seg button:disabled { color: var(--on-dark-mut); opacity: .55; }
 .b-seg button svg { width: 14px; height: 14px; }
 .b-prev-bar .b-seg button { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Theme artwork placement */
+.ta { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 4%, var(--surface)); border: 1px solid var(--line); }
+.ta > .cl { font-weight: 700; }
+.ta-pad { position: relative; align-self: flex-start; width: fit-content; max-width: 100%; border-radius: 10px; overflow: hidden; cursor: crosshair; touch-action: none; background: repeating-conic-gradient(#e9e5dc 0 25%, #f6f3ec 0 50%) 0 0 / 14px 14px; outline-offset: 2px; user-select: none; }
+.ta-pad img { display: block; width: auto; max-width: 100%; max-height: 220px; pointer-events: none; }
+.ta-dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; background: var(--accent); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.35); pointer-events: none; transition: left .08s, top .08s; }
+.ta-pad:focus-visible { outline: 2px solid var(--accent); }
+.ta-out { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; }

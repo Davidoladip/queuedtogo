@@ -15,7 +15,7 @@ import {
   pagesOf,
   safeUrl,
   srcOf,
-  themeVars,
+  themeArtClass, themeArtVars, themeVars,
   usedFontKeys,
   computed,
   fontStack,
@@ -501,9 +501,9 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
           onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onInsertArtwork(insertAt.current, file); }} />
       )}
       <div
-        className={`qf-wrap qf-${L}${art ? "" : " noart"}${E ? " editing" : ""}${fxOn && fxPaused ? " fx-paused" : ""}${sceneOn ? " has-scene" : ""}`}
+        className={`qf-wrap qf-${L}${art ? themeArtClass(form.design.artLook) : " noart"}${E ? " editing" : ""}${fxOn && fxPaused ? " fx-paused" : ""}${sceneOn ? " has-scene" : ""}`}
         data-qf={form.id}
-        style={themeVars(t) as React.CSSProperties}
+        style={{ ...themeVars(t), ...(art ? themeArtVars(form.design.artLook, L) : {}) } as React.CSSProperties}
         onClickCapture={E ? onEditClick : undefined}
         onDragOver={E && onInsertArtwork ? (e) => { if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); setDrop(dropTarget(e)); } : undefined}
         onDragLeave={E ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(null); } : undefined}

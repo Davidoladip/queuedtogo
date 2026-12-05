@@ -6,7 +6,7 @@
 import "../form/form.css";
 import { useMemo, useState, type FormEvent } from "react";
 import { RsvpChoices } from "@/components/form/FormRenderer";
-import { designCss, srcOf, themeVars, usedFontKeys, type FormModel } from "@/lib/design/engine";
+import { designCss, srcOf, themeArtClass, themeArtVars, themeVars, usedFontKeys, type FormModel } from "@/lib/design/engine";
 import { googleFontsUrls } from "@/lib/design/fonts";
 import { guestsText, rsvpHeadline, whenText, type RsvpStatus } from "@/lib/rsvp";
 
@@ -63,7 +63,7 @@ export function RsvpManage(p: Props) {
     <>
       {googleFontsUrls(usedFontKeys(form)).map((h) => <link key={h} rel="stylesheet" href={h} />)}
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className={`qf-wrap qf-${form.design.theme.layout === "background" ? "background" : "banner"}${art ? "" : " noart"}`} data-qf={form.id} style={themeVars(form.design.theme) as React.CSSProperties}>
+      <div className={`qf-wrap qf-${form.design.theme.layout === "background" ? "background" : "banner"}${art ? themeArtClass({ ...form.design.artLook, side: "left" }) : " noart"}`} data-qf={form.id} style={{ ...themeVars(form.design.theme), ...(art ? themeArtVars(form.design.artLook, form.design.theme.layout) : {}) } as React.CSSProperties}>
         <div className="qf">
           {art && form.design.theme.layout !== "background" && <div className="qf-art"><img src={art} alt={`${form.title} artwork`} /></div>}
           {art && form.design.theme.layout === "background" && <div className="qf-bg"><img src={art} alt="" /></div>}
