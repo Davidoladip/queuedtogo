@@ -223,3 +223,9 @@ main:has(.b-shell) { --sec: var(--lavender); --sec-ink: var(--lavender-ink); --s
 .ta-dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; background: var(--accent); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.35); pointer-events: none; transition: left .08s, top .08s; }
 .ta-pad:focus-visible { outline: 2px solid var(--accent); }
 .ta-out { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; }
+
+/* Quick colours for choice buttons (Questions tab) */
+.b-cc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.b-cc .b-color label { font-size: 12.5px; }
+.b-cc-all { margin-top: 4px; }
+@media (max-width: 520px) { .b-cc { grid-template-columns: minmax(0, 1fr); } }

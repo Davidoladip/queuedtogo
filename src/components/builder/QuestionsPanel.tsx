@@ -14,7 +14,8 @@ import type { PaymentsStatus } from "@/lib/payments";
 const RSVP_ANSWER_NAMES = ["Yes", "No", "Maybe"];
 import { ArtQuick, ArtUploader, SwatchEditor, newSwatches } from "./media-controls";
 import { processImage } from "@/lib/design/image";
-import { NumberInput, Seg, TextInput, Toggle } from "./controls";
+import { ColorInput, NumberInput, Seg, TextInput, Toggle } from "./controls";
+import { applyPath, resetPath } from "./design/paths";
 import type { Update, Upload } from "./Builder";
 
 type Props = {
@@ -229,7 +230,13 @@ function FieldEditor({ form, f, patch, update, upload, assetBase, openDesign, ca
             </div>
           )}
           {f.type === "icons" && <IconChoicesEditor f={f} patch={patch} />}
-          {hasOptions(f.type) && <OptionsEditor f={f} patch={patch} upload={upload} assetBase={assetBase} openDesign={openDesign} canPrice={canPrice} />}
+          {hasOptions(f.type) && <OptionsEditor f={f} patch={patch} upload={upload} assetBase={assetBase} openDesign={openDesign} canPrice={canPrice}
+            qStyle={form.design.el[f.id]} setDesign={(path, v, key) => update((d) => {
+              if (v !== "") { applyPath(d, path, v); return; }
+              // Clearing a colour removes the setting, so the question's or the form's colour shows again.
+              resetPath(d, path);
+              if (path.endsWith(".bg.color")) resetPath(d, path.replace(/color$/, "opacity"));
+            }, key ? { coalesce: key } : undefined)} />}
           {f.type === "rsvp" && (
             <>
               <NumberInput label="Most people per reply (including the guest)" value={f.config.partyMax ?? 1} min={1} max={PARTY_LIMIT}
@@ -266,7 +273,32 @@ function FieldEditor({ form, f, patch, update, upload, assetBase, openDesign, ca
 // ---------------------------------------------------------------- options (one row each)
 type Aligned = { meta: OptionMeta[]; prices: number[]; tix: TicketType[] };
 
-function OptionsEditor({ f, patch, upload, assetBase, openDesign, canPrice }: { f: FormField; patch: Patch; upload: Upload; assetBase: string; openDesign: (sid: string) => void; canPrice: boolean }) {
+type SetDesign = (path: string, v: unknown, key?: string) => void;
+type StyleBag = { bg?: { color?: string }; color?: string; st?: { selected?: { bg?: string; color?: string } } };
+
+/**
+ * Quick colours for choice buttons: background, text and the selected look. They write the same design
+ * settings as Design → Individual element styles, so the two always agree.
+ */
+function ChoiceColours({ base, style, setDesign, what }: { base: string; style: StyleBag | undefined; setDesign: SetDesign; what: string }) {
+  const s = style ?? {};
+  const set = (k: string) => (v: string) => setDesign(`${base}.${k}`, v, `${base}.${k}`);
+  const any = !!(s.bg?.color || s.color || s.st?.selected?.bg || s.st?.selected?.color);
+  return (
+    <div className="b-cc" role="group" aria-label={`Colours for ${what}`}>
+      <ColorInput label="Button colour" value={s.bg?.color ?? ""} onChange={set("bg.color")} allowEmpty />
+      <ColorInput label="Text colour" value={s.color ?? ""} onChange={set("color")} allowEmpty />
+      <ColorInput label="Button colour when picked" value={s.st?.selected?.bg ?? ""} onChange={set("st.selected.bg")} allowEmpty />
+      <ColorInput label="Text colour when picked" value={s.st?.selected?.color ?? ""} onChange={set("st.selected.color")} allowEmpty />
+      {any && (
+        <button type="button" className="linkbtn" style={{ justifySelf: "start", gridColumn: "1 / -1" }}
+          onClick={() => { for (const k of ["bg.color", "color", "st.selected.bg", "st.selected.color"]) setDesign(`${base}.${k}`, ""); }}>Use the form&apos;s colours</button>
+      )}
+    </div>
+  );
+}
+
+function OptionsEditor({ f, patch, upload, assetBase, openDesign, canPrice, qStyle, setDesign }: { f: FormField; patch: Patch; upload: Upload; assetBase: string; openDesign: (sid: string) => void; canPrice: boolean; qStyle?: unknown; setDesign: SetDesign }) {
   const [bulk, setBulk] = useState(false);
   const [openOpt, setOpenOpt] = useState<number | null>(null);
   const [openTix, setOpenTix] = useState<number | null>(null);
@@ -351,6 +383,12 @@ function OptionsEditor({ f, patch, upload, assetBase, openDesign, canPrice }: { 
                 )}
                 {rich && openOpt === i && (
                   <div className="b-opt-body form">
+                    {f.type !== "dropdown" && (
+                      <>
+                        <span className="b-label">Colours for this option</span>
+                        <ChoiceColours base={`o.${f.id}.${i}`} style={m?.style as StyleBag | undefined} setDesign={setDesign} what={o || `option ${i + 1}`} />
+                      </>
+                    )}
                     <span className="b-label">Artwork for this option</span>
                     <ArtUploader art={m?.art} assetBase={assetBase} upload={upload} compact
                       onUploaded={(path, name) => edit((_, { meta }) => { meta[i] = { ...meta[i], art: { ...(meta[i].art ?? artDefaultFor("option")), src: { path }, name } }; })}
@@ -375,6 +413,13 @@ function OptionsEditor({ f, patch, upload, assetBase, openDesign, canPrice }: { 
       {!bulk && !fixed && (
         <button type="button" className="btn small" style={{ alignSelf: "flex-start" }} disabled={f.options.length >= 100}
           onClick={() => edit((o, a) => { o.push(`${Noun} ${o.length + 1}`); a.meta.push(emptyMeta()); a.prices.push(0); a.tix.push(newTicketType()); })}>+ Add {noun}</button>
+      )}
+      {rich && f.type !== "dropdown" && (
+        <details className="b-sub b-cc-all">
+          <summary>Button colours for every option</summary>
+          <ChoiceColours base={`e.${f.id}`} style={qStyle as StyleBag | undefined} setDesign={setDesign} what={`every option in ${f.label || "this question"}`} />
+          <p className="muted b-note">Options with their own colours (set with ⚙ on an option) keep them.</p>
+        </details>
       )}
       {priced && !isTix && <p className="muted b-note">Leave a price empty for options that cost nothing extra.</p>}
       {isTix && <p className="muted b-note">Guests choose how many of each type. Use ⚙ to set how many are available, the most per order and when sales end.</p>}
