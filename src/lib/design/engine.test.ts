@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cc, contrast, paletteFromPixels, themeFromPalette } from "./color";
 import {
-  assetBaseFor, blankField, designCss, elementsOf, merge, normalizeDesign, normalizeField, normalizeFields, normalizeSettings, pagesOf, safeUrl, srcOf, starterFields, themeVars, THEME_ART_DEFAULT, themeArtClass, themeArtVars,
+  assetBaseFor, baseFieldId, blankField, computed, designCss, elementsOf, merge, normalizeDesign, normalizeField, normalizeFields, normalizeSettings, pagesOf, safeUrl, srcOf, starterFields, themeVars, THEME_ART_DEFAULT, themeArtClass, themeArtVars,
   type FormModel,
 } from "./engine";
 import { parseDraft, toDraftInput } from "@/lib/validation/form";
@@ -297,5 +297,30 @@ describe("theme artwork placement", () => {
     expect(a.tint).toBe(0);
     expect(a.tintColor).toBe("");
     expect(a.blur).toBe(0);
+  });
+});
+
+describe("help text styling", () => {
+  const build = (design: Record<string, unknown> = {}) => {
+    const f = { ...blankField("short"), id: "q1", label: "Phone", help: "We'll text you." };
+    const g = { ...blankField("short"), id: "q2", label: "Name", help: "" };
+    return { id: "f", title: "T", slug: "t", eventDate: null, venue: "", intro: "", thanks: "", submitLabel: "Send", settings: normalizeSettings({}), design: normalizeDesign(design), fields: [f, g] } as unknown as FormModel;
+  };
+  it("is its own element only for questions that have help text", () => {
+    const els = elementsOf(build()).filter((e) => e.kind === "help");
+    expect(els.map((e) => e.sid)).toEqual(["q1__help"]);
+    expect(baseFieldId("q1__help")).toBe("q1");
+  });
+  it("defaults keep the original look: small, softer, tucked under the label", () => {
+    const s = computed(build(), elementsOf(build()).find((e) => e.sid === "q1__help")!);
+    expect(s.size).toBe(13);
+    expect((s.mar as { t: number }).t).toBe(-4);
+    expect(s.color).not.toBe(build().design.theme.text);
+  });
+  it("can be styled for every question and for one", () => {
+    const css = designCss(build({ shared: { help: { color: "#FF0000", size: 14 } }, el: { q1__help: { weight: 700 } } }), "");
+    expect(css).toMatch(/\[data-sid="q1__help"\][^{]*\{[^}]*color:#FF0000/);
+    expect(css).toMatch(/\[data-sid="q1__help"\][^{]*\{[^}]*font-weight:700/);
+    expect(css).toMatch(/\[data-sid="q1__help"\][^{]*\{[^}]*font-size:14px/);
   });
 });

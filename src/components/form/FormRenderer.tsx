@@ -652,7 +652,8 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
   const req = f.required ? <span className="qf-req" aria-hidden="true">*</span> : null;
   const helpId = `qh-${f.id}`, errId = `qe-${f.id}`, inId = `q-${f.id}`;
   const describedBy = `${f.help ? helpId + " " : ""}${errId}`;
-  const help = f.help ? <div className="qf-help" id={helpId}>{f.help}</div> : null;
+  const helpSid = `${f.id}__help`;
+  const help = f.help ? <div className={`qf-help${fs(helpSid, "help")}`} data-sid={helpSid} data-kind="help" id={helpId}>{f.help}</div> : null;
   const err = <div className="qf-ferr" id={errId} aria-live="polite">{error}</div>;
   const labSid = `${f.id}__label`;
   const lab = <label className={`qf-label${fs(labSid, "label")}`} data-sid={labSid} data-kind="label" htmlFor={inId}>{f.label}{req}</label>;

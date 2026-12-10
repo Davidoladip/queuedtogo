@@ -44,7 +44,7 @@ export const FONTS: Record<string, { label: string; head: string; body: string; 
 export const RADII: Record<string, number> = { square: 2, slight: 6, rounded: 12, pill: 999 };
 export const SHAPES: [string, string][] = [["square", "Square"], ["slight", "Slightly rounded"], ["rounded", "Rounded"], ["pill", "Pill"]];
 export const LAYOUTS: Record<string, string> = { banner: "Banner on top", background: "Full background", side: "Side by side" };
-export const SHARED_KINDS = ["button", "input", "choice", "label", "heading", "text"] as const;
+export const SHARED_KINDS = ["button", "input", "choice", "label", "help", "heading", "text"] as const;
 export type SharedKind = (typeof SHARED_KINDS)[number];
 export const TEXTURES: [string, string][] = [
   ["none", "None"], ["dots", "Dots"], ["grid", "Grid"], ["stripes", "Stripes"], ["cross", "Crosshatch"],
@@ -385,6 +385,7 @@ export function elementsOf(form: FormModel): El[] {
         const ch = hasChoiceOptions(f.type) || f.type === "icons";
         L.push({ sid: f.id, kind: ch ? "choice" : "input", name: nm + (ch ? " · options" : " · input box"), f, part: "main" });
         L.push({ sid: f.id + "__label", kind: "label", name: nm + " · label", f, part: "label" });
+        if (f.help.trim()) L.push({ sid: f.id + "__help", kind: "help", name: nm + " · help text", f, part: "help" });
         if (asksParty(f)) L.push({ sid: f.id + "__party", kind: "input", name: nm + " · guest count box", f, part: "party" });
         if (ch) f.options.forEach((o, i) => {
           if (!o.trim()) return;
@@ -449,6 +450,8 @@ export function elDefault(form: FormModel, el: El): Style {
       };
     }
     case "label": return { ...base, weight: 600, lh: 1.4 };
+    // Help text under a question: small and softer than the label, tucked up under it.
+    case "help": return { ...base, size: 13, lh: 1.45, color: mix(txt, card, 0.28), mar: { t: -4, b: 0 } };
     case "heading":
       return el.title
         ? { ...base, align: el.cover ? "center" : "left", font: "head", size: el.cover ? 44 : 40, weight: 700, transform: up ? "uppercase" : "none", spacing: -0.01, lh: 1.08 }
@@ -487,7 +490,7 @@ export function swatchesFor(form: FormModel, sid: string): SwatchSettings | null
   return m[2] != null ? f.config.optMeta?.[Number(m[2])]?.swatches ?? null : f.config.swatches ?? null;
 }
 /** The question a preview element belongs to ("abc__label", "abc__o2__art" → "abc"). */
-export function baseFieldId(sid: string): string { return sid.replace(/__(label|party|art|sw|o\d+(__art|__sw)?)$/, ""); }
+export function baseFieldId(sid: string): string { return sid.replace(/__(label|help|party|art|sw|o\d+(__art|__sw)?)$/, ""); }
 
 // ---------------------------------------------------------------- CSS generation
 export function texUrl(id: string, color: unknown, op: unknown, s: unknown): string | null {
@@ -636,7 +639,7 @@ function elCss(W: string, el: El, s: Style, form: FormModel, assetBase: string):
       o += `${X} .qf-opt input:focus-visible+span,${X} .qf-li:has(input:focus-visible),${X}.fs-focus .qf-opt:first-child>span,${X}.fs-focus .qf-li:first-child{${ringCss(obj(st.focus))}}`;
       break;
     }
-    case "label": case "heading": case "text":
+    case "label": case "help": case "heading": case "text":
       o += `${X}{${textCss(s, form)};${mar}}`;
       break;
     case "divider": {
@@ -969,7 +972,7 @@ export function usedFontKeys(form: FormModel): Set<string> {
   return out;
 }
 export const WEIGHTS: [number, string][] = [[300, "Light"], [400, "Regular"], [500, "Medium"], [600, "Semibold"], [700, "Bold"], [800, "Extra bold"]];
-export const KIND_PLURAL: Record<string, string> = { button: "buttons", input: "input boxes", choice: "option buttons", label: "labels", heading: "headings", text: "text blocks" };
+export const KIND_PLURAL: Record<string, string> = { button: "buttons", input: "input boxes", choice: "option buttons", label: "labels", help: "help text", heading: "headings", text: "text blocks" };
 export const LOCKABLE = new Set<FieldType>(["short", "email", "phone", "number", "date"]);
 
 /** A stand-in element of a kind, used to show and edit the shared style for "all buttons" etc. */
@@ -979,6 +982,7 @@ export function repEl(kind: string): El {
     case "button": return { kind, btn: "submit", sid: "__rep", name: "All buttons" };
     case "input": return { kind, f: f("short"), sid: "__rep", name: "All input boxes" };
     case "choice": return { kind, f: f("choice"), sid: "__rep", name: "All option buttons" };
+    case "help": return { kind, f: f("short"), sid: "__rep", name: "All help text" };
     default: return { kind, sid: "__rep", name: kind };
   }
 }

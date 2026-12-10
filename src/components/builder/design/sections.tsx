@@ -167,7 +167,7 @@ export function SecElement() {
   const s = sc === "el" ? computed(form, el) : computedShared(form, el);
   const own = Object.keys(form.design.el[el.sid] || {}).length > 0;
   const ch = el.f && hasChoiceOptions(el.f.type);
-  const parts: [string, string][] = el.f ? [[el.f.id, ch ? "Options" : "Input box"], [el.f.id + "__label", "Label"], ...(asksParty(el.f) ? [[el.f.id + "__party", "Guest count"] as [string, string]] : [])] : [];
+  const parts: [string, string][] = el.f ? [[el.f.id, ch ? "Options" : "Input box"], [el.f.id + "__label", "Label"], ...(el.f.help.trim() ? [[el.f.id + "__help", "Help text"] as [string, string]] : []), ...(asksParty(el.f) ? [[el.f.id + "__party", "Guest count"] as [string, string]] : [])] : [];
   return (
     <>
       {picker}{head}
@@ -315,6 +315,7 @@ export function SecType() {
         </div>
       </div>
       <Sub k="tlabel" title="All question labels"><GrpText pf="g.label" s={computedShared(form, repEl("label"))} /><Contrast form={form} el={repEl("label")} /></Sub>
+      <Sub k="thelp" title="All help text"><GrpText pf="g.help" s={computedShared(form, repEl("help"))} /><Contrast form={form} el={repEl("help")} /></Sub>
       <Sub k="thead" title="All headings (title and section headings)"><GrpText pf="g.heading" s={computedShared(form, repEl("heading"))} /><Contrast form={form} el={repEl("heading")} /></Sub>
       <Sub k="ttext" title="All text blocks (intro and text)"><GrpText pf="g.text" s={computedShared(form, repEl("text"))} /></Sub>
     </>
