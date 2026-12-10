@@ -38,6 +38,8 @@ export const FONTS: Record<string, { label: string; head: string; body: string; 
   handwritten: { label: "Handwritten", head: "caveat", body: "quicksand" },
   playful: { label: "Playful", head: "lobster", body: "fredoka" },
   luxury: { label: "Luxury", head: "cinzel", body: "cormorant" },
+  varsity: { label: "Varsity", head: "graduate", body: "montserrat", upper: true },
+  jersey: { label: "Jersey", head: "alfaslab", body: "poppins" },
 };
 export const RADII: Record<string, number> = { square: 2, slight: 6, rounded: 12, pill: 999 };
 export const SHAPES: [string, string][] = [["square", "Square"], ["slight", "Slightly rounded"], ["rounded", "Rounded"], ["pill", "Pill"]];

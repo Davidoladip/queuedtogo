@@ -1,7 +1,7 @@
 // Fonts for forms. Each has a CSS stack and (for Google Fonts) the family spec used to load it.
 // Forms load only the fonts they use (see googleFontsUrl); the app's own fonts load in the root layout.
 
-export type FontGroup = "Sans serif" | "Serif" | "Display" | "Script and handwritten" | "System";
+export type FontGroup = "Sans serif" | "Serif" | "Display" | "Varsity and athletic" | "Script and handwritten" | "System";
 export type FontDef = { label: string; stack: string; group: FontGroup; google?: string; /** Already loaded by the root layout. */ base?: boolean };
 
 const sans = "system-ui,sans-serif", serif = "Georgia,serif", script = "cursive";
@@ -30,6 +30,15 @@ export const FONT_CATALOG: Record<string, FontDef> = {
   bebas: { label: "Bebas Neue (capitals)", stack: `'Bebas Neue','Arial Narrow',sans-serif`, group: "Display", google: "Bebas Neue" },
   righteous: { label: "Righteous", stack: `'Righteous',${sans}`, group: "Display", google: "Righteous" },
   lobster: { label: "Lobster", stack: `'Lobster',${script}`, group: "Display", google: "Lobster" },
+  // Varsity and athletic: letterman, jersey and team lettering (all open-source Google Fonts, safe for commercial use)
+  graduate: { label: "Graduate (college block)", stack: `'Graduate',${serif}`, group: "Varsity and athletic", google: "Graduate" },
+  alfaslab: { label: "Alfa Slab One (heavy varsity)", stack: `'Alfa Slab One',${serif}`, group: "Varsity and athletic", google: "Alfa Slab One" },
+  holtwood: { label: "Holtwood One SC (letterman)", stack: `'Holtwood One SC',${serif}`, group: "Varsity and athletic", google: "Holtwood One SC" },
+  rye: { label: "Rye (vintage collegiate)", stack: `'Rye',${serif}`, group: "Varsity and athletic", google: "Rye" },
+  squada: { label: "Squada One (jersey block)", stack: `'Squada One','Arial Narrow',sans-serif`, group: "Varsity and athletic", google: "Squada One" },
+  anton: { label: "Anton (team name)", stack: `'Anton','Arial Narrow',sans-serif`, group: "Varsity and athletic", google: "Anton" },
+  blackops: { label: "Black Ops One (stencil)", stack: `'Black Ops One',${sans}`, group: "Varsity and athletic", google: "Black Ops One" },
+  yellowtail: { label: "Yellowtail (team script)", stack: `'Yellowtail',${script}`, group: "Varsity and athletic", google: "Yellowtail" },
   // Script and handwritten (best for headings)
   greatvibes: { label: "Great Vibes", stack: `'Great Vibes',${script}`, group: "Script and handwritten", google: "Great Vibes" },
   parisienne: { label: "Parisienne", stack: `'Parisienne',${script}`, group: "Script and handwritten", google: "Parisienne" },
@@ -46,7 +55,7 @@ export const FONT_CATALOG: Record<string, FontDef> = {
   mono: { label: "Monospace", stack: "'IBM Plex Mono',ui-monospace,Menlo,monospace", group: "System", base: true },
 };
 
-export const FONT_GROUPS: FontGroup[] = ["Sans serif", "Serif", "Display", "Script and handwritten", "System"];
+export const FONT_GROUPS: FontGroup[] = ["Sans serif", "Serif", "Display", "Varsity and athletic", "Script and handwritten", "System"];
 
 const familyUrl = (spec: string) =>
   "https://fonts.googleapis.com/css2?family=" + spec.replace(/ /g, "+") + "&display=swap";

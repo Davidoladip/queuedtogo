@@ -31,3 +31,23 @@ describe("fonts", () => {
     expect(designCss(form({ theme: { font: "romantic" } }), "")).toContain("'Great Vibes'");
   });
 });
+
+describe("varsity fonts", () => {
+  it("are offered as their own group and load from Google Fonts only when used", async () => {
+    const { FONT_CATALOG, FONT_GROUPS, googleFontsUrls } = await import("./fonts");
+    const varsity = Object.entries(FONT_CATALOG).filter(([, f]) => f.group === "Varsity and athletic").map(([k]) => k);
+    expect(FONT_GROUPS).toContain("Varsity and athletic");
+    expect(varsity).toEqual(["graduate", "alfaslab", "holtwood", "rye", "squada", "anton", "blackops", "yellowtail"]);
+    expect(googleFontsUrls(["graduate"])).toEqual(["https://fonts.googleapis.com/css2?family=Graduate&display=swap"]);
+    expect(googleFontsUrls(["alfaslab", "holtwood"])).toEqual([
+      "https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap",
+      "https://fonts.googleapis.com/css2?family=Holtwood+One+SC&display=swap",
+    ]);
+  });
+  it("have one-click Varsity and Jersey font styles", () => {
+    expect(FONTS.varsity).toEqual({ label: "Varsity", head: "graduate", body: "montserrat", upper: true });
+    expect(FONTS.jersey.head).toBe("alfaslab");
+    const f = { ...normalizeDesign({ theme: { font: "varsity" } }) };
+    expect(f.theme.font).toBe("varsity");
+  });
+});
