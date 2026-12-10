@@ -196,7 +196,7 @@ with sync_playwright() as p:
     pg.locator('.b-frame [data-sid="__title"]').click()
     el = pg.locator(".dsec", has_text="Element ID")
     groups = el.get_by_label("Font", exact=True).locator("optgroup")
-    check("the element font list is grouped (serif, script and more)", groups.count() == 6 and "Script and handwritten" in [groups.nth(i).get_attribute("label") for i in range(groups.count())])
+    check("the element font list is grouped (serif, script and more)", groups.count() == 7 and {"Script and handwritten", "Varsity and athletic"} <= {groups.nth(i).get_attribute("label") for i in range(groups.count())})
     el.get_by_label("Font", exact=True).select_option("pinyon")
     check("one element can use its own stylish font", wait_until(lambda: "Pinyon Script" in css(pg, '.b-frame [data-sid="__title"]', "fontFamily")) and "Pinyon Script" not in css(pg, ".b-frame .qf-label", "fontFamily"))
     check("the picker shows a sample in the chosen font", "Pinyon Script" in css(pg, ".font-sample", "fontFamily"))
