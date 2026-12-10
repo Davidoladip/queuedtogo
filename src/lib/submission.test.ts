@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blankField, normalizeDesign, normalizeField, normalizeSettings, type FormModel } from "./design/engine";
 import { SWATCH_DEFAULT, emptyMeta } from "./design/media";
-import { checkSubmission, formatAnswer, sniffMatches, toE164 } from "./submission";
+import { checkSubmission, formatAnswer, sniffMatches, storedSummary, summaryLine, toE164, type Answer } from "./submission";
 
 function form(): FormModel {
   const name = { ...blankField("short"), id: "name", label: "Your name", required: true };
@@ -50,7 +50,7 @@ describe("checking a submission", () => {
     expect(r.answers.event.value).toBe("Food Fest");
     expect(r.consent).toBe(true);
     expect(r.title).toBe("Food Fest · Lena Ortiz");
-    expect(r.summary).toBe("Item: Hoodie · Red (#C62828) · Extras: Rush · Sizes: S × 2, L × 1");
+    expect(r.summary).toBe("Item: Hoodie · Red (#C62828) · Extras: Rush · Sizes: S × 2, L × 1 · Event: Food Fest · Quantity: 3");
   });
   it("uses the locked answer from the form, not from the browser", () => {
     const r = checkSubmission(form(), fd(good()));
@@ -170,5 +170,53 @@ describe("files and display", () => {
     expect(formatAnswer({ label: "Sizes", type: "sizes", value: { S: 2 } })).toBe("S × 2");
     expect(formatAnswer({ label: "Logo", type: "upload", value: { file: "a.png", size: 1, type: "image/png" } })).toBe("File: a.png");
     expect(formatAnswer({ label: "Name", type: "short", value: "Lena", colour: "Black (#111111)" })).toBe("Lena · colour Black (#111111)");
+  });
+});
+
+describe("order summary line", () => {
+  const A = (label: string, type: string, value: Answer["value"]): Answer => ({ label, type, value });
+  it("includes typed answers as well as choices, in order", () => {
+    expect(summaryLine([
+      ["f", A("Font", "choice", "ABC script")],
+      ["p", A("Personalization", "short", "EAO")],
+      ["i", A("Choose Icon", "icons", "Love")],
+      ["c", A("Thread Color", "colors", "Red (#C62828)")],
+    ])).toBe("Font: ABC script · Personalization: EAO · Choose Icon: Love · Thread Color: Red (#C62828)");
+  });
+  it("leaves out contact details, uploads, empty answers and the customer's name", () => {
+    expect(summaryLine([
+      ["n", A("Your name", "short", "Liz O")],
+      ["e", A("Email", "email", "liz@example.com")],
+      ["m", A("Mobile number", "phone", "+15551234567")],
+      ["u", A("Artwork", "upload", { file: "logo.png" } as unknown as Answer["value"])],
+      ["i", A("Choose Icon", "icons", null)],
+      ["x", A("Notes", "long", "")],
+      ["f", A("Font", "choice", "ABC serif")],
+    ], new Set(["n"]))).toBe("Font: ABC serif");
+  });
+  it("shortens long typed answers", () => {
+    const s = summaryLine([["l", A("Notes", "long", "word ".repeat(40))]]);
+    expect(s.length).toBeLessThan(100);
+    expect(s.endsWith("…")).toBe(true);
+  });
+});
+
+describe("summary for saved submissions", () => {
+  it("follows the form's order, leaves out the name, and works for older orders", () => {
+    const answers: Record<string, Answer> = {
+      icon: { label: "Choose Icon", type: "icons", value: "Star" },
+      pers: { label: "Personalization", type: "short", value: "EAO" },
+      thread: { label: "Thread Color", type: "colors", value: "Gold (#EFBF04)" },
+      font: { label: "Font", type: "choice", value: "ABC" },
+      email: { label: "Email", type: "email", value: null },
+      name: { label: "Your name", type: "short", value: "Liz O" },
+      phone: { label: "Mobile number", type: "phone", value: "+15555550100" },
+    };
+    const fields = ["name", "email", "phone", "pers", "font", "icon", "thread"].map((id, position) => ({ id, position }));
+    expect(storedSummary(answers, fields)).toBe("Personalization: EAO · Font: ABC · Choose Icon: Star · Thread Color: Gold (#EFBF04)");
+  });
+  it("puts answers to deleted questions last", () => {
+    const answers: Record<string, Answer> = { old: { label: "Old question", type: "short", value: "x" }, a: { label: "Size", type: "choice", value: "M" } };
+    expect(storedSummary(answers, [{ id: "a", position: 0 }])).toBe("Size: M · Old question: x");
   });
 });

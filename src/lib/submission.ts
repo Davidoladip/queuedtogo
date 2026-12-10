@@ -237,16 +237,48 @@ export function checkSubmission(form: FormModel, fd: Fields, now = Date.now()): 
   const ticked = fd.get("__consent") === "on";
   const consent = isRsvp ? form.settings.rsvp.texts && ticked && !!customer.phone : form.settings.notify.consent && ticked;
   const who = customer.name || customer.email || customer.phone || "Order";
-  const summary = list
-    .filter((f) => ["choice", "multi", "dropdown", "colors", "icons", "sizes", "tickets", "rsvp"].includes(f.type) && answers[f.id].value)
-    .map((f) => `${answers[f.id].label}: ${formatAnswer(answers[f.id])}`)
-    .join(" · ")
-    .slice(0, 500);
+  const summary = summaryLine(list.map((f) => [f.id, answers[f.id]]), new Set(nameField ? [nameField.id] : []));
   const lines = list.flatMap((f) => answers[f.id].lines ?? []);
   return { ok: true, answers, customer, consent, title: `${form.title} · ${who}`.slice(0, 200), summary, uploads, rsvp: isRsvp ? rsvp : null, lines };
 }
 
 /** Human-readable answer, used in job summaries and on the Submissions page. */
+/** Answers the one-line order summary leaves out: contact details (shown as the customer) and file uploads. */
+const SUMMARY_SKIP = new Set(["email", "phone", "upload"]);
+
+/**
+ * The one-line order summary: every answer, choices and typed answers alike ("Font: ABC script ·
+ * Personalization: EAO · Thread Color: Red"), in form order, except contact details, uploads, empty answers
+ * and the field holding the customer's name (skipIds). Long typed answers are shortened.
+ */
+export function summaryLine(entries: [string, Answer | undefined][], skipIds: Set<string> = new Set(), max = 500): string {
+  return entries
+    .filter(([id, a]) => {
+      if (!a || skipIds.has(id) || SUMMARY_SKIP.has(a.type)) return false;
+      const v = a.value;
+      if (v == null || v === "" || (Array.isArray(v) && !v.length)) return false;
+      return !(typeof v === "object" && !Array.isArray(v) && "file" in v);
+    })
+    .map(([, a]) => {
+      const t = formatAnswer(a!).replace(/\s+/g, " ").trim();
+      return `${a!.label}: ${t.length > 80 ? t.slice(0, 79) + "…" : t}`;
+    })
+    .join(" · ")
+    .slice(0, max);
+}
+
+/**
+ * The summary line for a saved submission, built from its answers so older orders show typed answers too.
+ * Answers follow the form's question order (questions since deleted go last); the question holding the
+ * customer's name (the first typed answer labelled "…name…", as when the order was placed) is left out.
+ */
+export function storedSummary(answers: Record<string, Answer>, fields: { id: string; position: number }[]): string {
+  const pos = new Map(fields.map((f) => [f.id, f.position]));
+  const entries = Object.entries(answers).sort(([a], [b]) => (pos.get(a) ?? 1e6) - (pos.get(b) ?? 1e6));
+  const nameId = entries.find(([, a]) => a?.type === "short" && /name/i.test(a.label) && a.value)?.[0];
+  return summaryLine(entries, new Set(nameId ? [nameId] : []));
+}
+
 export function formatAnswer(a: Answer): string {
   const v = a.value;
   let s: string;

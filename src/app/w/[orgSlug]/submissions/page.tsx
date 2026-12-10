@@ -6,6 +6,12 @@ import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { storedSummary, type Answer } from "@/lib/submission";
+
+/** The summary for a submission row, from its saved answers in the form's question order. */
+function orderSummary(s: { answers: unknown; forms: { form_fields?: { id: string; position: number }[] | null } | null }): string {
+  return storedSummary((s.answers ?? {}) as Record<string, Answer>, s.forms?.form_fields ?? []);
+}
 
 export const metadata: Metadata = { title: "Submissions" };
 
@@ -19,7 +25,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
   const supabase = await createClient();
   let q = supabase
     .from("form_submissions")
-    .select("id, created_at, consent, form_id, forms(title), customers(name, email, phone), jobs(number, summary)")
+    .select("id, created_at, consent, form_id, answers, forms(title, form_fields(id, position)), customers(name, email, phone), jobs(number, summary)")
     .eq("org_id", org.id)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -70,7 +76,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
                     <td className="muted">{when(s.created_at)}</td>
                     <td><b style={{ fontWeight: 500 }}>{c?.name ?? c?.email ?? c?.phone ?? "—"}</b>{c?.phone && c?.name ? <div className="muted" style={{ fontSize: 12.5 }}>{c.phone}</div> : null}</td>
                     <td>{s.forms?.title}</td>
-                    <td className="muted" style={{ maxWidth: 360 }}>{job?.summary ?? "—"}</td>
+                    <td className="muted" style={{ maxWidth: 360 }}>{orderSummary(s) || job?.summary || "—"}</td>
                   </tr>
                 );
               })}
