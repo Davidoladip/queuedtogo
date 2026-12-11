@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import "./event.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useUrlState } from "@/lib/hooks/useUrlState";
 import { searchPickup } from "@/lib/eventday";
 import type { ActionResult, BoardStage } from "@/lib/board";
 
@@ -18,6 +19,8 @@ export function PickupScreen({ jobs, stages, completeStageId, move, jobHref, ini
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [q, setQ] = useState(initialQ.slice(0, 60));
+  // Keep the search in the address, so a refresh keeps it.
+  useUrlState({ q });
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);

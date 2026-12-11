@@ -59,7 +59,7 @@ export default async function GuestsPage({ params, searchParams }: { params: Pro
         )}</>} />
       <GuestTabs orgSlug={org.slug} formId={form.id} active="replies" />
       <GuestList key={form.id} guests={rows} capacity={form.capacity} canManage={manage} timeZone={org.timezone} checkIn={checkIn} remove={remove}
-        exportHref={manage ? `${base}/export?form=${form.id}` : null} printHref={`${base}/print?form=${form.id}`} door={sp.door === "1"} />
+        exportHref={manage ? `${base}/export?form=${form.id}` : null} printHref={`${base}/print?form=${form.id}`} door={sp.door === "1"} initialQ={sp.q} initialFilter={sp.show} />
     </div>
   );
 }

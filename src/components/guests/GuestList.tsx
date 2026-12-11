@@ -5,6 +5,7 @@ import { Donut } from "@/components/ui/Donut";
 import "./guests.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useUrlState } from "@/lib/hooks/useUrlState";
 import { prettyPhone } from "@/lib/eventday";
 import { filterGuests, guestTotals, replyLabel, searchGuests, sortGuests, type Guest, type GuestFilter } from "@/lib/guests";
 
@@ -22,6 +23,9 @@ type Props = {
   printHref: string;
   /** Start in door check-in mode (?door=1). */
   door?: boolean;
+  /** Search and filter to start with (?q=…&show=…), so a refresh keeps them. */
+  initialQ?: string;
+  initialFilter?: string;
 };
 
 const FILTERS: [GuestFilter, string][] = [["all", "Everyone"], ["coming", "Coming (yes + maybe)"], ["yes", "Yes"], ["maybe", "Maybe"], ["no", "Can't come"], ["waitlist", "Waitlist"], ["expected", "Not here yet"], ["arrived", "Checked in"]];
@@ -31,9 +35,11 @@ const initials = (n: string | null) => (n ?? "?").split(/\s+/).filter(Boolean).s
 export function GuestList(p: Props) {
   const router = useRouter();
   const [, startTransition] = useTransition();
-  const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<GuestFilter>(p.door ? "coming" : "all");
+  const [q, setQ] = useState((p.initialQ ?? "").slice(0, 80));
+  const [filter, setFilter] = useState<GuestFilter>(FILTERS.some(([k]) => k === p.initialFilter) ? (p.initialFilter as GuestFilter) : p.door ? "coming" : "all");
   const [door, setDoor] = useState(!!p.door);
+  // Keep the search, filter and door mode in the address, so a refresh keeps them.
+  useUrlState({ q, show: filter, door: door ? "1" : null }, { show: door ? "coming" : "all" });
   const [over, setOver] = useState<Record<string, string | null>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);

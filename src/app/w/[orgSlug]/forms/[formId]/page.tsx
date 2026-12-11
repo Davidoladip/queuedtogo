@@ -15,8 +15,10 @@ import { loadPaymentsStatus } from "@/lib/payments-data";
 
 export const metadata: Metadata = { title: "Form builder" };
 
-export default async function FormBuilderPage({ params }: { params: Promise<{ orgSlug: string; formId: string }> }) {
+export default async function FormBuilderPage({ params, searchParams }: { params: Promise<{ orgSlug: string; formId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { orgSlug, formId } = await params;
+  const sp = await searchParams;
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, 120) : undefined);
   const { org } = await requireWorkspace(orgSlug);
   if (!/^[0-9a-f-]{36}$/.test(formId)) notFound();
   const supabase = await createClient();
@@ -44,6 +46,7 @@ export default async function FormBuilderPage({ params }: { params: Promise<{ or
   return (
     <Builder
       initial={formFromRows(row, fields ?? [])}
+      view={{ tab: one("tab"), el: one("el"), page: one("page"), device: one("device") }}
       orgId={org.id}
       orgSlug={org.slug}
       orgName={org.name}

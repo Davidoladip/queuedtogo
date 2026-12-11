@@ -9,8 +9,10 @@ import { Board } from "@/components/board/Board";
 
 export const metadata: Metadata = { title: "Production board" };
 
-export default async function BoardPage({ params }: { params: Promise<{ orgSlug: string }> }) {
+export default async function BoardPage({ params, searchParams }: { params: Promise<{ orgSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { orgSlug } = await params;
+  const sp = await searchParams;
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, 120) : undefined);
   const { user, org } = await requireWorkspace(orgSlug);
   const supabase = await createClient();
   const data = await loadBoard(supabase, org.id);
@@ -29,6 +31,7 @@ export default async function BoardPage({ params }: { params: Promise<{ orgSlug:
         jobHref={`/w/${org.slug}/board/`}
         stagesHref={`/w/${org.slug}/board/stages`}
         move={moveJob.bind(null, org.slug)}
+        filters={{ form: one("form"), who: one("who"), q: one("q") }}
       />
       {data.truncated && <p className="muted" style={{ marginTop: 10, fontSize: 13 }}>Showing the newest 500 jobs. Use Submissions to find older orders.</p>}
       {!canManage(org.role) && <p className="muted" style={{ marginTop: 10, fontSize: 13 }}>Owners and admins can rename, reorder and add stages.</p>}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, Flag, Mail, MessageSquare, Search, Settings2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useUrlState } from "@/lib/hooks/useUrlState";
 import {
   CHANNEL_LABEL, DONE_DAYS, dueState, formatDay, initials, nextStage, orderedStages, priorityLabel, sortJobs,
   type ActionResult, type BoardJob, type BoardMember, type BoardStage,
@@ -23,6 +24,8 @@ type Props = {
   move: (jobId: string, fromStageId: string, toStageId: string) => Promise<ActionResult>;
   /** Seconds between automatic refreshes, so moves by teammates and new orders appear. */
   refreshEvery?: number;
+  /** Filters to open with (from the address: ?form=…&who=…&q=…), so a refresh keeps them. */
+  filters?: { form?: string; who?: string; q?: string };
 };
 
 type Toast = { text: string; bad?: boolean } | null;
@@ -34,9 +37,12 @@ export function Board(p: Props) {
   const [prevJobs, setPrevJobs] = useState(p.jobs);
   if (p.jobs !== prevJobs) { setPrevJobs(p.jobs); setJobs(p.jobs); }
 
-  const [form, setForm] = useState("all");
-  const [who, setWho] = useState("all");
-  const [q, setQ] = useState("");
+  const f0 = p.filters ?? {};
+  const [form, setForm] = useState(() => (f0.form && p.forms.some((f) => f.id === f0.form) ? f0.form : "all"));
+  const [who, setWho] = useState(() => (f0.who && (["me", "none"].includes(f0.who) || p.members.some((m) => m.id === f0.who && m.id !== p.me)) ? f0.who : "all"));
+  const [q, setQ] = useState(() => (f0.q ?? "").slice(0, 80));
+  // Keep the filters in the address, so a refresh or coming back from a job keeps them.
+  useUrlState({ form, who, q }, { form: "all", who: "all" });
   const [over, setOver] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [pending, setPending] = useState<Set<string>>(new Set());

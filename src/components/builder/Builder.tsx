@@ -7,7 +7,8 @@ import { BackLink } from "@/components/ui/BackLink";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { FormRenderer } from "@/components/form/FormRenderer";
 import { TestDrive } from "./TestDrive";
-import { IMG_DEFAULT, blankField, newId, normalizeDesign, type FormModel } from "@/lib/design/engine";
+import { useUrlState } from "@/lib/hooks/useUrlState";
+import { IMG_DEFAULT, blankField, elementsOf, newId, normalizeDesign, type FormModel } from "@/lib/design/engine";
 import { processImage, type ProcessedImage } from "@/lib/design/image";
 import { createClient } from "@/lib/supabase/client";
 import { toDraftInput } from "@/lib/validation/form";
@@ -25,8 +26,13 @@ export type Update = (fn: (draft: FormModel) => void, opts?: { coalesce?: string
 export type Upload = (img: ProcessedImage) => Promise<{ path: string }>;
 type Tab = "questions" | "design" | "settings";
 
+/** Where the builder was, kept in the page address so a refresh reopens the same view. */
+export type BuilderView = { tab?: string; el?: string; page?: string; device?: string };
+
 export type BuilderProps = {
   initial: FormModel;
+  /** The view to open on (from the address: ?tab=design&el=…&page=thanks&device=phone). */
+  view?: BuilderView;
   orgId: string;
   orgSlug: string;
   orgName: string;
@@ -57,9 +63,11 @@ export function Builder(props: BuilderProps) {
   const { orgId, orgSlug, orgName, assetBase, siteUrl } = props;
   const formId = props.initial.id;
   const [form, setForm] = useState<FormModel>(props.initial);
-  const [tab, setTab] = useState<Tab>("questions");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const v0 = props.view ?? {};
+  const [tab, setTab] = useState<Tab>(v0.tab === "design" || v0.tab === "settings" ? v0.tab : "questions");
+  // Only reopen an element that's still on the form.
+  const [selected, setSelected] = useState<string | null>(() => (v0.el && (props.initial.fields.some((f) => f.id === v0.el) || elementsOf(props.initial).some((e) => e.sid === v0.el)) ? v0.el : null));
+  const [device, setDevice] = useState<"desktop" | "phone">(v0.device === "phone" ? "phone" : "desktop");
   const [save, setSave] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>(props.status);
@@ -70,14 +78,21 @@ export function Builder(props: BuilderProps) {
   const [pending, startTransition] = useTransition();
   const [ps, setPs] = useState<PreviewState>({ ctx: "", state: "default" });
   const [brand, setBrandState] = useState<string[]>(props.brand);
-  const [previewThanks, setPreviewThanksState] = useState(false);
-  const [previewCover, setPreviewCoverState] = useState(false);
-  const [previewEnvelope, setPreviewEnvelopeState] = useState(false);
+  const [previewThanks, setPreviewThanksState] = useState(v0.page === "thanks");
+  const [previewCover, setPreviewCoverState] = useState(v0.page === "cover");
+  const [previewEnvelope, setPreviewEnvelopeState] = useState(v0.page === "envelope");
   const setPreviewThanks = (v: boolean) => { setPreviewThanksState(v); if (v) { setPreviewCoverState(false); setPreviewEnvelopeState(false); } };
   const setPreviewCover = (v: boolean) => { setPreviewCoverState(v); if (v) { setPreviewThanksState(false); setPreviewEnvelopeState(false); } };
   const setPreviewEnvelope = (v: boolean) => { setPreviewEnvelopeState(v); if (v) { setPreviewThanksState(false); setPreviewCoverState(false); } };
   const coverOn = form.settings.cover.on;
   const envOn = coverOn && form.settings.cover.envelope.on;
+  // Keep the current view in the address so a refresh reopens it.
+  useUrlState({
+    tab: tab === "questions" ? null : tab,
+    el: selected,
+    page: previewThanks ? "thanks" : envOn && previewEnvelope ? "envelope" : coverOn && previewCover ? "cover" : null,
+    device: device === "phone" ? "phone" : null,
+  });
   const [openSignal, setOpenSignal] = useState(0);
   const [rsvpPreview, setRsvpPreview] = useState<"yes" | "no" | "maybe" | "wait">("yes");
   const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
