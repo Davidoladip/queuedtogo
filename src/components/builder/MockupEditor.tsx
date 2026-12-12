@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
 import { FONT_OPT_GROUPS, srcOf, type FormField, type FormModel } from "@/lib/design/engine";
 import { processImage } from "@/lib/design/image";
+import { artDefaultFor, emptyMeta } from "@/lib/design/media";
 import { FONT_PICK_TYPES, ITEM_TYPES, MOCK_DEFAULT, MOCK_LOOKS, MOCK_MM, boxFor, mockItems, type MockBox, type Mockup } from "@/lib/design/mockup";
 import { ColorInput, NumberInput, Seg, Toggle } from "./controls";
 import type { Upload } from "./Builder";
@@ -26,6 +27,22 @@ export function MockupEditor({ f, form, patch, upload, assetBase }: { f: FormFie
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const noArt = mk.items && items.length > 0 && items.every((it) => !it.src);
+  const pickPhoto = async (file: File | undefined, done: (path: string, name: string) => void) => {
+    if (!file) return;
+    setErr(null); setBusy(true);
+    try { const p = await processImage(file, 1400); const { path } = await upload(p); done(path, p.name); }
+    catch (ex) { setErr((ex as Error).message); } finally { setBusy(false); }
+  };
+  /** Saves the photo as that option's artwork on the item question, so the form's buttons show it too. */
+  const setItemPhoto = (i: number) => (path: string, name: string) => {
+    if (!mk.items) return;
+    patch(mk.items, (q) => {
+      const meta = [...(q.config.optMeta ?? [])];
+      while (meta.length < q.options.length) meta.push(emptyMeta());
+      meta[i] = { ...meta[i], art: { ...(meta[i].art ?? artDefaultFor("option")), src: { path }, name } };
+      q.config.optMeta = meta;
+    });
+  };
   const fontQ = mk.fontFrom ? form.fields.find((q) => q.id === mk.fontFrom) : null;
 
   return (
@@ -41,16 +58,13 @@ export function MockupEditor({ f, form, patch, upload, assetBase }: { f: FormFie
               <option value="">One mock-up photo</option>
             </select>
           </label>
-          {noArt && <p className="notice b-note">Add a photo to each option of that question (⚙ next to the option → Artwork) to show it here.</p>}
+          {noArt && <p className="notice b-note">Add a photo of each item below. It also shows on that option&apos;s button.</p>}
           {!mk.items && (
             <label className="btn small" style={{ justifySelf: "start" }}>
               {busy ? "Uploading…" : mk.image ? "Replace mock-up photo" : "Upload mock-up photo"}
               <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={busy} onChange={async (e) => {
                 const file = e.target.files?.[0]; e.target.value = "";
-                if (!file) return;
-                setErr(null); setBusy(true);
-                try { const p = await processImage(file, 1400); const { path } = await upload(p); set((m) => { m.image = { path }; }); }
-                catch (ex) { setErr((ex as Error).message); } finally { setBusy(false); }
+                void pickPhoto(file, (path) => set((m) => { m.image = { path }; }));
               }} />
             </label>
           )}
@@ -69,6 +83,17 @@ export function MockupEditor({ f, form, patch, upload, assetBase }: { f: FormFie
                   ))}
                 </div>
               )}
+              {mk.items && (
+                <label className="btn small" style={{ justifySelf: "start" }}>
+                  {busy ? "Uploading…" : `${item.src ? "Replace" : "Upload"} photo of ${item.label}`}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={busy} onChange={(e) => {
+                    const file = e.target.files?.[0]; e.target.value = "";
+                    void pickPhoto(file, setItemPhoto(Number(item.key)));
+                  }} />
+                </label>
+              )}
+{srcOf(item.src, assetBase) ? (
+              <>
               <BoxPad src={srcOf(item.src, assetBase)} box={boxFor(mk, item.key)} label={item.label || "the mock-up"}
                 onChange={(b, k) => set((m) => { m.boxes = { ...m.boxes, [item.key]: b }; }, k)} />
               <NumberInput label="Rotate lettering" value={boxFor(mk, item.key).r} min={-45} max={45} step={1} suffix="°"
@@ -79,6 +104,8 @@ export function MockupEditor({ f, form, patch, upload, assetBase }: { f: FormFie
                   Use this area for every item
                 </button>
               )}
+              </>
+              ) : <p className="muted b-note">Once {item.label || "this item"} has a photo, you&apos;ll mark where the lettering goes on it.</p>}
             </div>
           )}
 
