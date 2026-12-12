@@ -4,6 +4,7 @@
 // enums whitelisted, colours parsed), so the design JSON can come from anywhere and still only
 // produce safe CSS. Images are referenced by storage path only, never by arbitrary URL.
 
+import { mockFontKeys, normalizeMockup, type Mockup } from "./mockup";
 import { fxCss, normalizeFx, type FxSettings } from "./fx";
 import { HOLIDAY_LINERS, isSceneKey, sceneCss, type SceneKey } from "./holiday-art";
 import { DEFAULT_ICON_CHOICES, ICONS, MAX_ICON_CHOICES, isIconKey, type IconKey } from "./icons";
@@ -203,6 +204,8 @@ export type FieldConfig = {
   minChars?: number;
   /** Short and long answers with a limit: show the "12/50" counter (default on). */
   showCount?: boolean;
+  /** Short and long answers: draw the answer live on a mock-up of the item being personalised. */
+  mockup?: Mockup;
 };
 export type FormField = {
   id: string;
@@ -793,7 +796,9 @@ export function normalizeField(raw: unknown): FormField | null {
     if (max) config.maxChars = max; else delete config.maxChars;
     if (min) config.minChars = max ? Math.min(min, max) : min; else delete config.minChars;
     if (config.showCount === false && (max || min)) config.showCount = false; else delete config.showCount;
-  } else { delete config.maxChars; delete config.minChars; delete config.showCount; }
+    const mk = normalizeMockup(config.mockup, (v) => { const p = obj(v).path; return typeof p === "string" && SAFE_PATH.test(p) ? { path: p } : null; });
+    if (mk) config.mockup = mk; else delete config.mockup;
+  } else { delete config.maxChars; delete config.minChars; delete config.showCount; delete config.mockup; }
   if (isInput(type)) {
     const art = normalizeArt(config.art, artDefaultFor("field")), sw = normalizeSwatches(config.swatches);
     if (art) config.art = art; else delete config.art;
@@ -968,7 +973,10 @@ export function usedFontKeys(form: FormModel): Set<string> {
   const add = (st: unknown) => { const f = obj(st).font; if (typeof f === "string" && f in FONT_CATALOG) out.add(f); };
   Object.values(form.design.shared).forEach(add);
   Object.values(form.design.el).forEach(add);
-  for (const f of form.fields) f.config.optMeta?.forEach((m) => add(m.style));
+  for (const f of form.fields) {
+    f.config.optMeta?.forEach((m) => add(m.style));
+    if (f.config.mockup?.on) for (const k of mockFontKeys(form, f.config.mockup)) out.add(k);
+  }
   return out;
 }
 export const WEIGHTS: [number, string][] = [[300, "Light"], [400, "Regular"], [500, "Medium"], [600, "Semibold"], [700, "Bold"], [800, "Extra bold"]];

@@ -153,6 +153,13 @@ function holiday(): FormModel {
   const next = ids(2), make = maker(next);
   const keepsake = withOptionArt(make("choice", "Keepsake", { required: true, options: ["Glass bauble", "Knit stocking", "Enamel mug"] }), ["holiday-bauble", "holiday-stocking", "holiday-mug"]);
   keepsake.config.prices = [1800, 2600, 2200];
+  const nameToAdd = make("short", "Name to add", { required: true, help: "Up to 14 letters. Watch it appear on your keepsake.", placeholder: "MAYA", config: { maxChars: 14, showCount: true } });
+  const colour = swatches(make("colors", "Lettering colour", { required: true }), [["#E2B04A", "Gold"], ["#FFFFFF", "Snow white"], ["#C8382E", "Berry red"], ["#1E4D3A", "Pine"]]);
+  // Live preview: the name drawn on the chosen keepsake, in the chosen colour.
+  nameToAdd.config.mockup = {
+    on: true, items: keepsake.id, image: null, fontFrom: null, fontMap: [], font: "greatvibes", colorFrom: colour.id, color: "#E2B04A", look: "print", mm: 20,
+    boxes: { 0: { x: 31, y: 36, w: 38, h: 12, r: -3 }, 1: { x: 35, y: 15, w: 33, h: 11, r: 0 }, 2: { x: 30, y: 62, w: 38, h: 13, r: 0 } },
+  };
   return model({
     id: next(), title: "Winter Makers Pop-up", mode: "order", venue: "Union Square Holiday Market",
     intro: "Pick a keepsake and we'll personalise it while you browse the market.",
@@ -171,8 +178,8 @@ function holiday(): FormModel {
     fields: [
       make("heading", "Choose your keepsake"),
       keepsake,
-      make("short", "Name to add", { required: true, help: "Up to 14 letters.", config: { maxChars: 14, showCount: true } }),
-      swatches(make("colors", "Lettering colour", { required: true }), [["#E2B04A", "Gold"], ["#FFFFFF", "Snow white"], ["#C8382E", "Berry red"], ["#1E4D3A", "Pine"]]),
+      nameToAdd,
+      colour,
       artwork(make, "holiday-ribbon", "A pine garland hung with baubles"),
       make("heading", "Finishing touches"),
       make("choice", "Gift wrap", { options: ["Yes, wrap it", "No thanks"] }),
@@ -329,7 +336,7 @@ function festival(): FormModel {
 
 export const SHOWCASE: ShowcaseSample[] = [
   { key: "wedding", pages: { cover: ["Sealed envelope", "Monogram seal", "Cover artwork", "Foil heading"], form: ["Heading artwork", "Artwork between sections", "Floating petals", "RSVP with plus-ones"], thanks: ["Personal message", "Custom reply headline", "Calendar invite"] }, business: "Ivory Lane Events", label: "Luxury wedding", kind: "RSVP invitation", shows: "A sealed envelope, foil lettering, floral artwork between sections and a personal reply page.", swatch: ["#F1E8DA", "#8FA58A"], build: wedding },
-  { key: "holiday", pages: { cover: ["Cover artwork", "Christmas scene", "Falling snow"], form: ["Artwork on each keepsake", "Garland between sections", "Letter limit", "Colour swatches"], thanks: ["Order number", "Your message", "Same scene and snow"] }, business: "Northlight Makers", label: "Holiday activation", kind: "Live personalisation", shows: "A Christmas scene with falling snow, artwork on every keepsake and a name with a letter limit.", swatch: ["#12352B", "#C8382E"], build: holiday },
+  { key: "holiday", pages: { cover: ["Cover artwork", "Christmas scene", "Falling snow"], form: ["Live name preview on the keepsake", "Artwork on each keepsake", "Letter limit", "Colour swatches"], thanks: ["Order number", "Your message", "Same scene and snow"] }, business: "Northlight Makers", label: "Holiday activation", kind: "Live personalisation", shows: "A Christmas scene with falling snow, artwork on every keepsake and a name with a letter limit.", swatch: ["#12352B", "#C8382E"], build: holiday },
   { key: "printing", pages: { cover: ["Cover artwork", "Unveil effect", "Poster font"], form: ["Banner artwork", "Artwork on every choice", "Ink swatches", "Artwork upload"], thanks: ["Order number", "Your message", "Brand colours"] }, business: "Inkrush Studio", label: "Live printing", kind: "Live activation", shows: "A bold banner, artwork for every blank and print, ink colours, sizes and artwork uploads.", swatch: ["#1E1B4B", "#FF3D7F"], build: printing },
   { key: "corporate", pages: { cover: ["Stage artwork", "Framed cover", "Brand colours"], form: ["Side-by-side layout", "Logo", "Speaker artwork", "Session picks"], thanks: ["Custom headline", "Your message", "Calendar invite"] }, business: "Meridian Collective", label: "Corporate summit", kind: "Event registration", shows: "A side-by-side layout with the brand's logo, stage artwork and session picks.", swatch: ["#0E1B3D", "#19B5A5"], build: corporate },
   { key: "engraving", pages: { cover: ["Product artwork", "Foil heading", "Gold sparkles"], form: ["Artwork on each piece", "Ornament dividers", "Character count", "Dark luxury theme"], thanks: ["Order number", "Your message", "Grain texture"] }, business: "Aurum & Oak", label: "Live engraving", kind: "Live activation", shows: "Dark luxury styling, gold sparkles, product artwork and engraving text with a character count.", swatch: ["#141110", "#C9A45C"], build: engraving },

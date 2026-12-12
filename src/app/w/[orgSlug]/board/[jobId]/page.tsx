@@ -8,6 +8,8 @@ import { isUuid, todayIn } from "@/lib/board";
 import { siteUrl } from "@/lib/urls";
 import { addNote, moveJob, updateJob } from "@/server/actions/jobs";
 import { JobPanel } from "@/components/board/JobPanel";
+import { letteringPanel } from "@/lib/embroidery/files";
+import { loadOrderLettering } from "@/lib/embroidery/order";
 
 export const metadata: Metadata = { title: "Job" };
 
@@ -18,7 +20,8 @@ export default async function JobPage({ params }: { params: Promise<{ orgSlug: s
   const supabase = await createClient();
   const data = await loadJob(supabase, org.id, jobId);
   if (!data) notFound();
-  const [site, messages] = await Promise.all([siteUrl(), loadMessageLog(supabase, org.id, { jobId, limit: 30 })]);
+  const [site, messages, letters] = await Promise.all([siteUrl(), loadMessageLog(supabase, org.id, { jobId, limit: 30 }), loadOrderLettering(supabase, org.id, jobId)]);
+  const lettering = letters ? letteringPanel(letters.items, letters.number, `/w/${org.slug}/board/${jobId}/files`) : [];
 
   return (
     <JobPanel
@@ -38,6 +41,7 @@ export default async function JobPage({ params }: { params: Promise<{ orgSlug: s
       messages={messages}
       notificationsHref={`/w/${org.slug}/settings/messages`}
       printHref={`/w/${org.slug}/event/print?kind=tickets&ids=${jobId}`}
+      lettering={lettering}
     />
   );
 }

@@ -328,3 +328,18 @@ span.qf-sw-i{cursor:default}
 .pf-sample-thanks>.qf-wrap{flex:1}
 .pf-sample-thanks .editing [data-sid]{cursor:default}
 .pf-sample-thanks .editing [data-sid]:hover{outline:none}
+/* Live personalization preview on an item mock-up */
+.qf-mock{margin-top:12px;display:grid;gap:8px}
+.qf-mock-stage{position:relative;width:fit-content;max-width:100%;margin-inline:auto;border-radius:calc(var(--r,12px) * .8);overflow:hidden;background:color-mix(in srgb,var(--t) 5%,var(--c));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 10%,transparent);user-select:none}
+.qf-mock-stage img{display:block;width:auto;max-width:100%;height:auto;max-height:420px}
+.qf-mock-blank{aspect-ratio:4/3}
+.qf-mock.waiting .qf-mock-stage img{opacity:.45;filter:grayscale(.4)}
+.qf-mock-box{position:absolute;display:grid;place-items:center;transform-origin:center;pointer-events:none}
+.qf-mock-text{display:grid;justify-items:center;line-height:1.05;white-space:pre;text-align:center;transition:color .2s}
+.qf-mock-text.ghost{opacity:.35}
+.qf-mock[data-look=thread] .qf-mock-text{text-shadow:0 1px 0 color-mix(in srgb,#fff 45%,transparent),0 1.5px 2px rgba(0,0,0,.35),0 0 1px rgba(0,0,0,.4);
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.18) 0 1px,transparent 1px 3px),var(--ink);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.qf-mock[data-look=engrave] .qf-mock-text{color:color-mix(in srgb,var(--ink) 70%,#000)!important;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.35)}
+.qf-mock[data-look=print] .qf-mock-text{mix-blend-mode:multiply}
+.qf-mock-note,.qf-mock-empty{font-size:13px;opacity:.75;margin:0}
+@media (prefers-reduced-motion:reduce){.qf-mock-text{transition:none}}

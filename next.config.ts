@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // No source maps in the browser bundle (they would publish the original source).
   productionBrowserSourceMaps: false,
+  // Fonts for personalization production files (read from disk by the download route).
+  outputFileTracingIncludes: {
+    "/w/*/board/*/files/*": ["./src/lib/embroidery/fonts/**/*"],
+    "/dev/board/*/files/*": ["./src/lib/embroidery/fonts/**/*"],
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

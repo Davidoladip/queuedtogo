@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- artwork sizing is controlled by the form design CSS, not next/image */
+import { MockupPreview } from "./MockupPreview";
 import { holidayLinerUrl } from "@/lib/design/holiday-art";
 import { ICONS, ICON_SIZES, type IconKey } from "@/lib/design/icons";
 import { legalReady } from "@/lib/legal";
@@ -313,7 +314,7 @@ export function FormRenderer({ form, assetBase, mode, businessName, selected, on
     <button type="button" className={`qf-btn qf-prev${fs("__prev", "button")}`} data-sid="__prev" data-kind="button" onClick={() => nav(-1)} tabIndex={ti}>{prevLabel(i)}</button>
   );
 
-  const artProps = { assetBase, editing: E, selected: selected ?? null, onResize: onResizeArt };
+  const artProps = { assetBase, editing: E, selected: selected ?? null, onResize: onResizeArt, form };
   const ha = form.design.headArt;
   const hasArt = Boolean(ha && srcOf(ha.src, assetBase));
   const artAsTitle = hasArt && ha!.pos === "title";
@@ -550,7 +551,7 @@ function PageSection({ children, hidden, index, editing, pbLabel }: { children: 
   );
 }
 
-export type ArtCtx = { assetBase: string; editing: boolean; selected: string | null; onResize?: (sid: string, widthPx: number) => void };
+export type ArtCtx = { assetBase: string; editing: boolean; selected: string | null; onResize?: (sid: string, widthPx: number) => void; /** The whole form (the live mock-up preview looks up its items, font and colour questions). */ form?: FormModel };
 
 /** Required colour choice not made: on the question, or on the option the customer picked. */
 function colourMissing(f: FormField, fd: FormData): string | null {
@@ -654,6 +655,7 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
   const describedBy = `${f.help ? helpId + " " : ""}${errId}`;
   const helpSid = `${f.id}__help`;
   const help = f.help ? <div className={`qf-help${fs(helpSid, "help")}`} data-sid={helpSid} data-kind="help" id={helpId}>{f.help}</div> : null;
+  const mock = (f.type === "short" || f.type === "long") && f.config.mockup?.on && art.form ? <MockupPreview form={art.form} f={f} assetBase={assetBase} editing={editing} /> : null;
   const err = <div className="qf-ferr" id={errId} aria-live="polite">{error}</div>;
   const labSid = `${f.id}__label`;
   const lab = <label className={`qf-label${fs(labSid, "label")}`} data-sid={labSid} data-kind="label" htmlFor={inId}>{f.label}{req}</label>;
@@ -691,14 +693,14 @@ function Block({ f: raw, editing, error, fs, art, left, price: showPrice = money
     }
     case "short": case "long": {
       // Long answers, and short answers with a character limit (locked short answers stay a plain box below).
-      if (f.type === "long" || (!locked && charLimits(f).set)) return wrap("input", <>{lab}{help}<LimitedText f={f} common={common} prefill={prefill} /></>);
+      if (f.type === "long" || (!locked && charLimits(f).set)) return wrap("input", <>{lab}{help}<LimitedText f={f} common={common} prefill={prefill} />{mock}</>);
     }
     // falls through
     case "email": case "phone": case "date": case "number": {
       const type = { short: "text", email: "email", phone: "tel", date: "date", number: "number" }[f.type];
       return wrap("input", <>{lab}{help}<input className="qf-in" type={type} placeholder={f.placeholder || undefined}
         inputMode={f.type === "phone" ? "tel" : undefined} autoComplete={f.type === "phone" ? "tel" : f.type === "email" ? "email" : undefined}
-        {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : prefill ? { defaultValue: prefill } : {})} {...common} /></>);
+        {...(locked ? { value: String(f.config.value ?? ""), disabled: true, readOnly: true } : prefill ? { defaultValue: prefill } : {})} {...common} />{mock}</>);
     }
     case "icons": {
       const many = f.config.multiple === true, px = ICON_SIZES.find(([k]) => k === (f.config.iconSize ?? "medium"))?.[1] ?? 48;

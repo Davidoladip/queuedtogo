@@ -33,6 +33,16 @@ type Props = {
   notificationsHref?: string;
   /** Link to print this job's ticket. */
   printHref?: string;
+  /** The order's personalization, ready as production files (SVG, DST, PES, JEF). */
+  lettering?: LetteringFiles[];
+};
+
+export type LetteringFiles = {
+  label: string; text: string; fontLabel: string; color: string; mm: number; item: string | null;
+  /** The SVG lettering as a data URL, for the preview. */
+  preview: string;
+  /** Download links per format. */
+  links: { svg: string; dst: string; pes: string; jef: string };
 };
 
 type Status = { kind: "saved" | "error"; text: string; at: number } | null;
@@ -150,6 +160,34 @@ export function JobPanel(p: Props) {
               </form>
             )}
           </section>
+
+          {!!p.lettering?.length && (
+            <section className="panel jp-files" aria-labelledby="files">
+              <h2 id="files">Personalization files</h2>
+              {p.lettering.map((l, i) => (
+                <div key={i} className="jp-file">
+                  <div className="jp-file-prev">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={l.preview} alt={`"${l.text}" lettering in ${l.fontLabel}`} />
+                  </div>
+                  <dl className="jp-file-meta">
+                    <div><dt>{l.label}</dt><dd>{l.text}</dd></div>
+                    <div><dt>Font</dt><dd>{l.fontLabel}</dd></div>
+                    <div><dt>Thread</dt><dd><i className="jp-sw" style={{ background: l.color }} aria-hidden="true" />{l.color}</dd></div>
+                    <div><dt>Letter height</dt><dd>{l.mm} mm</dd></div>
+                    {l.item && <div><dt>Item</dt><dd>{l.item}</dd></div>}
+                  </dl>
+                  <div className="jp-file-dl" role="group" aria-label={`Download "${l.text}"`}>
+                    <a className="btn small" href={l.links.svg} download>SVG</a>
+                    <a className="btn small" href={l.links.dst} download>DST <span className="sr-only">(Tajima)</span></a>
+                    <a className="btn small" href={l.links.pes} download>PES <span className="sr-only">(Brother)</span></a>
+                    <a className="btn small" href={l.links.jef} download>JEF <span className="sr-only">(Janome)</span></a>
+                  </div>
+                </div>
+              ))}
+              <p className="muted jp-file-note">DST, PES and JEF are digitized automatically (filled letters with an underlay). Test-sew on scrap fabric before production; fine script strokes may need touching up in your digitizing software. SVG is the exact lettering for Hatch, Wilcom, Embrilliance or engraving software.</p>
+            </section>
+          )}
 
           <section className="panel" aria-labelledby="activity">
             <h2 id="activity">Activity</h2>

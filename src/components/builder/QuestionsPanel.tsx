@@ -3,6 +3,7 @@
 
 import { IconChoicesEditor } from "./IconChoicesEditor";
 import { CharLimitEditor } from "./CharLimitEditor";
+import { MockupEditor } from "./MockupEditor";
 import { useState } from "react";
 import { BLOCK_GROUPS, BlockIcon } from "./BlockIcon";
 import { BLOCKS, IMG_DEFAULT, LOCKABLE, baseFieldId, blankField, hasChoiceOptions, hasOptions, isInput, newId, srcOf, supportsMedia, type FieldType, type FormField, type FormModel } from "@/lib/design/engine";
@@ -223,6 +224,7 @@ function FieldEditor({ form, f, patch, update, upload, assetBase, openDesign, ca
             <TextInput label="Placeholder" value={f.placeholder} maxLength={200} onChange={(v) => patch(f.id, (x) => { x.placeholder = v; }, "ph")} />
           )}
           {(f.type === "short" || f.type === "long") && !f.config.locked && <CharLimitEditor f={f} patch={patch} />}
+          {(f.type === "short" || f.type === "long") && !f.config.locked && <MockupEditor f={f} form={form} patch={patch} upload={upload} assetBase={assetBase} />}
           {f.type === "colors" && (
             <div className="b-swq">
               <span className="b-label">Colours to choose from</span>
