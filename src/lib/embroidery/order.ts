@@ -22,7 +22,8 @@ export type OrderLettering = {
   item: string | null;
 };
 
-const val = (a: Answer | undefined) => (a && a.value != null && typeof a.value !== "object" ? String(a.value) : null);
+const val = (a: Answer | undefined) =>
+  !a || a.value == null ? null : Array.isArray(a.value) ? (a.value[0] != null ? String(a.value[0]) : null) : typeof a.value === "object" ? null : String(a.value);
 
 /** The lettering to produce for an order's answers (empty answers are skipped). */
 export function orderLettering(form: FormModel, answers: Record<string, Answer>): OrderLettering[] {

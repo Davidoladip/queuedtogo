@@ -157,7 +157,7 @@ function holiday(): FormModel {
   const colour = swatches(make("colors", "Lettering colour", { required: true }), [["#E2B04A", "Gold"], ["#FFFFFF", "Snow white"], ["#C8382E", "Berry red"], ["#1E4D3A", "Pine"]]);
   // Live preview: the name drawn on the chosen keepsake, in the chosen colour.
   nameToAdd.config.mockup = {
-    on: true, items: keepsake.id, image: null, fontFrom: null, fontMap: [], font: "greatvibes", colorFrom: colour.id, color: "#E2B04A", look: "print", mm: 20,
+    on: true, items: keepsake.id, image: null, fontFrom: null, fontMap: [], font: "greatvibes", colorFrom: colour.id, itemColor: {}, color: "#E2B04A", look: "print", mm: 20,
     boxes: { 0: { x: 31, y: 36, w: 38, h: 12, r: -3 }, 1: { x: 35, y: 15, w: 33, h: 11, r: 0 }, 2: { x: 30, y: 62, w: 38, h: 13, r: 0 } },
   };
   return model({

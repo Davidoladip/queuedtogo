@@ -36,6 +36,8 @@ export function MockupPreview({ form, f, assetBase, editing }: { form: FormModel
   const item = pick.item ?? items[0] ?? null;
   const chosen = !!pick.item || !mk.items;
   const box = boxFor(mk, item?.key ?? "own");
+  // The builder shows the first item before anything is picked: give it that item's fixed colour too.
+  const ink = (!pick.item && item && mk.itemColor?.[item.key]) || pick.color;
   const stack = fontStack(pick.font, form);
   const typed = a.text.trim();
   const text = typed || (editing ? f.placeholder || "ABC" : f.placeholder || "Your text");
@@ -74,7 +76,7 @@ export function MockupPreview({ form, f, assetBase, editing }: { form: FormModel
           <img src={src} alt="" draggable={false} />
         ) : <div className="qf-mock-blank" />}
         <div ref={boxEl} className="qf-mock-box" style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: `${box.h}%`, transform: box.r ? `rotate(${box.r}deg)` : undefined }}>
-          <span className={`qf-mock-text${typed ? "" : " ghost"}`} style={{ fontFamily: stack, fontSize: `${px}px`, color: pick.color, ["--ink" as string]: pick.color }}>
+          <span className={`qf-mock-text${typed ? "" : " ghost"}`} style={{ fontFamily: stack, fontSize: `${px}px`, color: ink, ["--ink" as string]: ink }}>
             {lines.map((l, i) => <span key={i}>{l || " "}</span>)}
           </span>
         </div>

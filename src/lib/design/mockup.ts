@@ -25,6 +25,8 @@ export type Mockup = {
   font: string;
   /** The colour question (swatches) the lettering colour follows; null uses `color`. */
   colorFrom: string | null;
+  /** A thread colour fixed for one item (by item key), overriding the customer's pick and the default. */
+  itemColor: Record<string, string>;
   color: string;
   look: MockLook;
   /** Lettering height in the production files, in millimetres (the height of a capital letter). */
@@ -32,7 +34,7 @@ export type Mockup = {
 };
 
 export const MOCK_DEFAULT_BOX: MockBox = { x: 30, y: 38, w: 40, h: 18, r: 0 };
-export const MOCK_DEFAULT: Mockup = { on: false, items: null, image: null, boxes: {}, fontFrom: null, fontMap: [], font: "head", colorFrom: null, color: "#1A1A1A", look: "thread", mm: 25 };
+export const MOCK_DEFAULT: Mockup = { on: false, items: null, image: null, boxes: {}, fontFrom: null, fontMap: [], font: "head", colorFrom: null, itemColor: {}, color: "#1A1A1A", look: "thread", mm: 25 };
 export const MOCK_MM: [number, number] = [5, 150];
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -59,6 +61,12 @@ export function normalizeMockup(raw: unknown, safeImage: (v: unknown) => ImageRe
       if (b) boxes[k] = b;
     }
   }
+  const itemColor: Record<string, string> = {};
+  if (m.itemColor && typeof m.itemColor === "object") {
+    for (const [k, v] of Object.entries(m.itemColor as Record<string, unknown>).slice(0, 40)) {
+      if ((k === "own" || /^\d{1,2}$/.test(k)) && typeof v === "string" && HEX.test(v)) itemColor[k] = v.toUpperCase();
+    }
+  }
   const out: Mockup = {
     on: m.on === true,
     items: typeof m.items === "string" && SAFE_ID.test(m.items) ? m.items : null,
@@ -68,6 +76,7 @@ export function normalizeMockup(raw: unknown, safeImage: (v: unknown) => ImageRe
     fontMap: (Array.isArray(m.fontMap) ? m.fontMap : []).slice(0, 40).map((f) => (f === "" ? "" : fontKey(f, ""))),
     font: fontKey(m.font, MOCK_DEFAULT.font),
     colorFrom: typeof m.colorFrom === "string" && SAFE_ID.test(m.colorFrom) ? m.colorFrom : null,
+    itemColor,
     color: typeof m.color === "string" && HEX.test(m.color) ? m.color.toUpperCase() : MOCK_DEFAULT.color,
     look: m.look === "engrave" || m.look === "print" ? m.look : "thread",
     mm: clamp(m.mm, MOCK_MM[0], MOCK_MM[1], MOCK_DEFAULT.mm),
@@ -78,7 +87,7 @@ export function normalizeMockup(raw: unknown, safeImage: (v: unknown) => ImageRe
 /** Questions whose options can be the items (choice-style questions). */
 export const ITEM_TYPES = ["choice", "dropdown", "icons"];
 /** Questions a font can be picked with. */
-export const FONT_PICK_TYPES = ["choice", "dropdown"];
+export const FONT_PICK_TYPES = ["choice", "dropdown", "multi"];
 
 export type MockItem = { key: string; label: string; src: ImageRef | null };
 
@@ -121,7 +130,8 @@ export function mockChoice(form: FormModel, mk: Mockup, a: MockAnswers): { item:
     if (q && i >= 0) font = mk.fontMap[i] || buttonFont(form, q, i) || mk.font;
   }
   const hex = (a.color ?? "").match(/#[0-9a-fA-F]{6}/)?.[0];
-  return { item, itemIndex, font, color: mk.colorFrom && hex ? hex.toUpperCase() : mk.color };
+  const fixed = item ? mk.itemColor?.[item.key] : undefined;
+  return { item, itemIndex, font, color: fixed ?? (mk.colorFrom && hex ? hex.toUpperCase() : mk.color) };
 }
 
 /** The lettering box for an item (its own, else the default). */

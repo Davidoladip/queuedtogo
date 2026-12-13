@@ -137,6 +137,31 @@ export function MockupEditor({ f, form, patch, upload, assetBase }: { f: FormFie
             </select>
           </label>
           <ColorInput label={mk.colorFrom ? "Colour before one is picked" : "Lettering colour"} value={mk.color} onChange={(v) => set((m) => { m.color = v || MOCK_DEFAULT.color; }, "mkc")} />
+          {mk.items && items.length > 1 && (
+            <fieldset className="b-mock-itemcol">
+              <legend className="b-label">Colour on each item</legend>
+              {items.map((it) => {
+                const fixed = mk.itemColor?.[it.key];
+                const setFixed = (v: string | null) => set((m) => {
+                  const next = { ...(m.itemColor ?? {}) };
+                  if (v) next[it.key] = v; else delete next[it.key];
+                  m.itemColor = next;
+                }, `mkic${it.key}`);
+                return (
+                  <div key={it.key} className="b-mock-itemcol-row">
+                    <label className="b-field">
+                      <span className="b-label">{it.label}</span>
+                      <select value={fixed ? "fixed" : ""} onChange={(e) => setFixed(e.target.value ? (fixed ?? mk.color) : null)}>
+                        <option value="">{mk.colorFrom ? "Customer\u2019s pick" : "Same as above"}</option>
+                        <option value="fixed">Always one colour</option>
+                      </select>
+                    </label>
+                    {fixed && <ColorInput label={`${it.label} colour`} value={fixed} onChange={(v) => setFixed(v || mk.color)} />}
+                  </div>
+                );
+              })}
+            </fieldset>
+          )}
           <Seg label="Look" value={mk.look} options={MOCK_LOOKS} onChange={(v) => set((m) => { m.look = v as Mockup["look"]; })} />
           <NumberInput label="Lettering height in embroidery files" value={mk.mm} min={MOCK_MM[0]} max={MOCK_MM[1]} step={1} suffix="mm"
             onChange={(v) => set((m) => { m.mm = v; }, "mkmm")} />

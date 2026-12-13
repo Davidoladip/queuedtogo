@@ -49,6 +49,31 @@ describe("order lettering", () => {
     };
     expect(orderLettering(f, a)).toEqual([{ fieldId: field(f, "Name to add").id, label: "Name to add", text: "Grandpa", font: "greatvibes", fontLabel: expect.stringContaining("Great Vibes"), color: "#1E4D3A", mm: 20, item: "Enamel mug" }]);
   });
+  it("uses an item's fixed colour over the customer's pick, on that item only", () => {
+    const f = holiday();
+    const name = field(f, "Name to add"), keep = field(f, "Keepsake");
+    const mug = String(keep.options.indexOf("Enamel mug"));
+    name.config.mockup = { ...name.config.mockup!, itemColor: { [mug]: "#FFFFFF" } };
+    const answers = (item: string): Record<string, Answer> => ({
+      [name.id]: { label: "Name to add", type: "short", value: "Ava" },
+      [keep.id]: { label: "Keepsake", type: "choice", value: item },
+      [field(f, "Lettering colour").id]: { label: "Lettering colour", type: "colors", value: "Pine (#1E4D3A)" },
+    });
+    expect(orderLettering(f, answers("Enamel mug"))[0].color).toBe("#FFFFFF");
+    expect(orderLettering(f, answers("Knit stocking"))[0].color).toBe("#1E4D3A");
+  });
+  it("follows a tick-box font question (first ticked)", () => {
+    const f = holiday();
+    const name = field(f, "Name to add");
+    const fq = { ...field(f, "Name to add"), id: "fontq", type: "multi", label: "Font", options: ["SCRIPT", "SERIF"], config: {} } as typeof name;
+    f.fields.push(fq);
+    name.config.mockup = { ...name.config.mockup!, fontFrom: "fontq", fontMap: ["greatvibes", "baskerville"] };
+    const a: Record<string, Answer> = {
+      [name.id]: { label: "Name to add", type: "short", value: "Ava" },
+      fontq: { label: "Font", type: "multi", value: ["SERIF"] },
+    };
+    expect(orderLettering(f, a)[0].font).toBe("baskerville");
+  });
   it("skips empty personalization", () => {
     expect(orderLettering(holiday(), {})).toEqual([]);
   });
