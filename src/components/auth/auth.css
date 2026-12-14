@@ -71,7 +71,8 @@
   background: radial-gradient(80% 55% at 85% 8%, rgba(242,201,76,.18), transparent 60%), radial-gradient(70% 60% at 30% 55%, rgba(63,226,154,.20), transparent 65%), linear-gradient(165deg, #134A37, #0F3A2B 45%, #0A1712);
   border-radius: 0 36px 36px 0; box-shadow: 30px 0 80px -40px rgba(10,23,18,.6); }
 .au-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 44px 44px; mask: radial-gradient(70% 60% at 50% 45%, #000, transparent); -webkit-mask: radial-gradient(70% 60% at 50% 45%, #000, transparent); }
-.au-plogo .brand-name { color: #fff; font-size: 22px; }
+.au-plogo .brand { --brand-ink: #F8F9F5; --brand-green: #0FEE9A; }
+.au-plogo .brand-name { font-size: 22px; }
 .au-copy { display: grid; gap: 16px; max-width: 34em; }
 .au-panel h2 { font: 600 clamp(40px, 4.2vw, 64px)/1 var(--f-display); letter-spacing: -.03em; max-width: 13ch; color: #fff; margin: 0; }
 .au-panel h2 em { font-style: normal; display: block; background: linear-gradient(92deg, #3FE29A, #B8F2D3 45%, #F2C94C); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -160,8 +161,6 @@
 @media (max-width: 520px) { .au:not(.au-solo) .au-card { padding: 24px 20px; border-radius: 24px; } }
 @media (prefers-reduced-motion: reduce) { .au-scene, .au-fl, .au-orb, .au-beam { animation: none !important; } }
 @media (prefers-color-scheme: dark) { .au:not(.au-solo) .au-card { box-shadow: 0 40px 80px -40px rgba(0,0,0,.8); } .au-main input:not([type]), .au-main input[type=email], .au-main input[type=password], .au-main input[type=text] { background: var(--surface-2); } }
-.au-plogo .brand-name span { color: #3FE29A; }
-.au-plogo .brand-mark { filter: brightness(0) invert(1); }
 .au-tk span { white-space: nowrap; }
 .au-tk { width: 270px; }
 .au-copy { position: relative; z-index: 2; }

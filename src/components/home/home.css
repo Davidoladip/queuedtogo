@@ -36,8 +36,7 @@
 /* 1 · Navigation: sticky, glass over the dark hero */
 .hn { position: sticky; top: 0; z-index: 50; background: rgba(11, 21, 18, .72); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid rgba(255,255,255,.08); color: #E6F1EB; }
 .hn-in { display: flex; align-items: center; gap: 28px; height: 72px; }
-.hn .brand-name { color: #F2F5F3; } .hn .brand-name span { color: var(--lum); }
-.hn .brand-mark { filter: brightness(0) invert(1); }
+.hn .brand { --brand-ink: #F8F9F5; --brand-green: #0FEE9A; }
 .hn-nav { display: flex; gap: 6px; margin-left: 12px; }
 .hn-nav a, .hn-link { text-decoration: none; font-weight: 600; font-size: 15px; color: #C3D3CB; padding: 8px 12px; border-radius: 10px; transition: color .15s, background .15s; }
 .hn-nav a:hover, .hn-link:hover { color: #fff; background: rgba(255,255,255,.07); }
@@ -378,7 +377,7 @@
 /* 14 · Footer */
 .hft { background: #0B1512; color: #A9C1B5; padding: 72px 0 28px; }
 .hft-in { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr)); gap: 28px; }
-.hft .brand-name { color: #F2F5F3; } .hft .brand-name span { color: var(--lum); } .hft .brand-mark { filter: brightness(0) invert(1); }
+.hft .brand { --brand-ink: #F8F9F5; --brand-green: #0FEE9A; }
 .hft-brand p { font-size: 15px; margin: 14px 0 0; max-width: 30ch; } .hft-made { font-size: 13.5px !important; color: #7E978B; }
 .hft nav { display: flex; flex-direction: column; gap: 10px; }
 .hft h3 { font: 600 15px var(--f-display); color: #F2F5F3; margin: 0 0 4px; letter-spacing: -.01em; }

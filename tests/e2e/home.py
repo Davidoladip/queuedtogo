@@ -30,7 +30,10 @@ with sync_playwright() as p:
     check("Start building goes to sign-up, Explore jumps to how it works", cta.nth(0).get_attribute("href") == "/signup" and cta.nth(1).get_attribute("href") == "#how")
     check("the lede says what it does", pg.inner_text(".hh-lede") == "One powerful platform to create event experiences, manage orders, coordinate production and keep everyone informed.")
     lg = pg.locator(".hn .brand")
-    check("the logo arrow comes after the name", lg.locator(".brand-mark").bounding_box()["x"] > lg.locator(".brand-name").bounding_box()["x"])
+    check("the logo mark comes before the name", lg.locator(".brand-mark").bounding_box()["x"] < lg.locator(".brand-name").bounding_box()["x"])
+    check("the logo is the new traced mark and wordmark, white on the dark bar",
+          lg.locator("svg.brand-mark path").count() == 2 and lg.locator("svg.brand-word path").count() == 2
+          and lg.evaluate("e => getComputedStyle(e).getPropertyValue('--brand-ink').trim()").upper() == "#F8F9F5")
     desc = pg.locator('meta[name="description"]').get_attribute("content") or ""
     check("search description", "QR-code form" in desc, desc)
     check("share image", (pg.locator('meta[property="og:image"]').get_attribute("content") or "").endswith("/og.png") or pg.locator('meta[property="og:image"]').count() == 1)

@@ -78,6 +78,19 @@ with sync_playwright() as p:
     check("a section under More marks More as current", m.locator("nav.tabbar [aria-current=page]").inner_text().strip() == "More")
     check("the phone top bar has the business and account", m.locator(".mtop .org-btn").is_visible() and m.locator(".mtop summary.user-btn").is_visible() and m.locator(".mtop summary.user-btn .sr-only").inner_text() == "Account menu")
     check("nothing overflows sideways on a phone", m.evaluate("document.documentElement.scrollWidth") <= 390)
+    # The phone bar's logo arrow must paint: its gradient must not live in the hidden sidebar's logo.
+    arrow_ok = m.evaluate("""() => {
+      const svgs = [...document.querySelectorAll('svg.brand-mark')].filter(s => s.getBoundingClientRect().width > 0);
+      if (!svgs.length) return 'no visible logo';
+      for (const s of svgs) {
+        const ref = s.querySelectorAll('path')[1].getAttribute('fill').match(/#([^)]+)/)[1];
+        const g = document.getElementById(ref);
+        if (!g || !s.contains(g)) return 'gradient not inside its own logo';
+      }
+      const ids = [...document.querySelectorAll('svg.brand-mark linearGradient')].map(g => g.id);
+      return new Set(ids).size === ids.length ? 'ok' : 'duplicate gradient ids';
+    }""")
+    check("the phone bar logo's green arrow paints", arrow_ok == "ok", arrow_ok)
     last = m.locator("main").bounding_box()
     check("content clears the bottom bar", m.evaluate("getComputedStyle(document.querySelector('.app-main')).paddingBottom") not in ("0px", ""))
 

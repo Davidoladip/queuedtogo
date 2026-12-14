@@ -8,7 +8,7 @@
   /* Command surfaces */
   --forest: #0F3A2B; --forest-2: #164B38; --graphite: #1B1F21; --graphite-2: #262B2E; --on-dark: #F2EFE6; --on-dark-mut: #B3B8AE;
   /* Brand and action */
-  --accent: #036A3E; --accent-hover: #02593A; --accent-fg: #FFFFFF; --accent-soft: #DDEFE3; --brand-outline: #2F6619;
+  --accent: #036A3E; --accent-hover: #02593A; --accent-fg: #FFFFFF; --accent-soft: #DDEFE3; --brand-outline: #2F6619; --brand-ink: #0D201A; --brand-green: #0CC976;
   /* Controlled secondary accents (text-safe shades end in -ink) */
   --blue: #3559E8; --blue-ink: #2A47C2; --blue-soft: #E3E8FC;
   --lavender: #A99BEF; --lavender-ink: #5B48C9; --lavender-soft: #ECE8FB;
@@ -47,6 +47,7 @@
 [data-sec="event"], [data-sec="payments"], [data-sec="billing"] { --sec: var(--gold); --sec-ink: var(--gold-ink); --sec-soft: var(--gold-soft); }
 @media (prefers-color-scheme: dark) {
   :root {
+    --brand-ink: #F8F9F5; --brand-green: #0FEE9A;
     --bg: #121514; --surface: #1A1E1C; --surface-2: #222724; --surface-3: #2C322E;
     --fg: #ECE9E0; --muted: #A7ACA3; --faint: #8E9389;
     --line: #2C312D; --line-strong: #3C433D;
@@ -80,13 +81,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Brand ---------- */
-.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
-.brand-name { font: 700 21px/1 var(--f-display); letter-spacing: -.03em; }
-.brand-name span { color: var(--accent); }
-.brand-mark { display: block; width: auto; height: 32px; flex: none; }
+/* Logo colours: the Q and "Queued" take --brand-ink, "ToGo" takes --brand-green (brand sheet, Dec 2026). */
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.brand-name { display: block; font-size: 21px; line-height: 1; }
+.brand-word { display: block; height: .9em; width: auto; aspect-ratio: 821 / 112.2; }
+.brand-mark { display: block; height: 32px; width: auto; aspect-ratio: 1; flex: none; }
 .brand.compact .brand-name { font-size: 17px; }
-.side .brand-name { color: var(--on-dark); }
-.side .brand-name span { color: var(--ticket); }
+.side .brand { --brand-ink: #F8F9F5; --brand-green: #0FEE9A; }
 .brand.compact .brand-mark { height: 24px; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--fg); color: var(--surface); padding: 8px 12px; border-radius: var(--r); text-decoration: none; }
 .skip:focus { top: 12px; }
@@ -432,7 +433,6 @@ dl.answers dd { margin: 0; overflow-wrap: anywhere; }
 /* Closed menus take no space; on phones the business menu opens from the right edge. */
 .menu:not([open]) > .menu-pop { display: none; }
 @media (max-width: 860px) { .mtop .org-pop { left: auto; right: 0; transform-origin: top right; } }
-.side .brand-mark { filter: brightness(0) invert(.95) sepia(.15); }
 /* Settings: a sticky index of sections beside the content */
 .set-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: start; }
 .set-index { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
