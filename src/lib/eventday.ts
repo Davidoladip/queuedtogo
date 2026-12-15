@@ -20,6 +20,8 @@ export type DayJob = {
   createdAt: string;
   completedAt: string | null;
   answers: Record<string, Answer>;
+  /** The form's question ids in form order, so answers print in the order they were asked. */
+  fieldOrder?: string[];
 };
 
 const COUNTED = new Set(["choice", "dropdown", "multi", "sizes", "colors", "icons"]);
@@ -106,4 +108,27 @@ export function itemsLine(j: Pick<DayJob, "answers" | "summary">, max = 90): str
   const parts = Object.values(j.answers ?? {}).filter((a) => COUNTED.has(a.type)).map((a) => formatAnswer(a));
   const s = parts.length ? parts.join(" · ") : j.summary ?? "";
   return s.length > max ? s.slice(0, max - 1) + "…" : s;
+}
+
+const isBlank = (v: Answer["value"]) =>
+  v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !("file" in v) && !Object.keys(v).length);
+
+/**
+ * The question-and-answer lines for a 4×6 ticket: in the form's order, without unanswered questions, uploads,
+ * the name already printed as the ticket's heading, or a second copy of the phone number.
+ */
+export function ticketRows(j: DayJob): { label: string; value: string }[] {
+  const pos = new Map((j.fieldOrder ?? []).map((id, i) => [id, i]));
+  const entries = Object.entries(j.answers ?? {}).sort(([a], [b]) => (pos.get(a) ?? 1e6) - (pos.get(b) ?? 1e6));
+  const name = j.customerName?.trim().toLowerCase();
+  const rows: { label: string; value: string }[] = [];
+  let hasPhone = false;
+  for (const [, a] of entries) {
+    if (a.type === "upload" || isBlank(a.value)) continue;
+    if (name && /name/i.test(a.label) && typeof a.value === "string" && a.value.trim().toLowerCase() === name) continue;
+    if (a.type === "phone" && typeof a.value === "string") { hasPhone = true; rows.push({ label: a.label, value: prettyPhone(a.value) }); continue; }
+    rows.push({ label: a.label, value: formatAnswer(a) });
+  }
+  if (j.phone && !hasPhone) rows.push({ label: "Mobile", value: prettyPhone(j.phone) });
+  return rows;
 }

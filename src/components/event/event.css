@@ -35,13 +35,14 @@ a.qe-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); bord
 /* Printed tickets and labels */
 .qe .qe-sheet { background: #fff; color: #000; }
 /* A ticket is exactly one 4×6 in label. --fit (set by TicketFit) shrinks the text when an order has a lot of answers. */
-.qe .qe-ticket { --fit: 1; width: 4in; height: 6in; box-sizing: border-box; overflow: hidden; border: 1px dashed #999; border-radius: 8px; padding: 0.2in; margin-bottom: 16px; display: flex; flex-direction: column; gap: calc(8px * var(--fit)); break-inside: avoid; }
+.qe .qe-ticket { --fit: 1; width: 4in; height: 6in; box-sizing: border-box; overflow: hidden; border: 1px dashed #999; border-radius: 8px; padding: 0.25in 0.3in; margin-bottom: 16px; display: flex; flex-direction: column; gap: calc(8px * var(--fit)); break-inside: avoid; }
 /* Each ticket after the first starts a new label; nothing breaks after the last, so no blank label follows it. */
 .qe .qe-ticket + .qe-ticket { break-before: page; page-break-before: always; }
 .qe .qe-ticket .num { font: 700 calc(34px * var(--fit))/1 ui-monospace, Menlo, monospace; }
 .qe .qe-ticket .who { font-size: calc(20px * var(--fit)); font-weight: 700; }
 .qe .qe-ticket .biz { font-size: calc(12px * var(--fit)); color: #555; }
-.qe .qe-ticket dl { margin: 0; font-size: calc(13px * var(--fit)); display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+/* Question column takes at most ~45%, so a long question wraps instead of squeezing (or pushing out) the answers. */
+.qe .qe-ticket dl { margin: 0; font-size: calc(13px * var(--fit)); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 4px 10px; overflow-wrap: anywhere; }
 .qe .qe-ticket dt { color: #555; }
 .qe .qe-ticket dd { margin: 0; overflow-wrap: anywhere; }
 .qe .qe-ticket .qr { width: max(0.75in, calc(1.1in * var(--fit))); height: max(0.75in, calc(1.1in * var(--fit))); flex: none; align-self: flex-start; }
@@ -58,7 +59,8 @@ a.qe-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); bord
   .app { display: block !important; min-height: 0 !important; }
   .app-main { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
   main.page, .page.wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; min-height: 0 !important; }
-  .qe .qe-ticket { border: 0; border-radius: 0; margin: 0; }
+  /* A hair under 6 in: some label drivers report the page a fraction short, which would push a full-height ticket onto a second label. */
+  .qe .qe-ticket { border: 0; border-radius: 0; margin: 0; height: 5.94in; }
   .qe .qe-label { border: 0; }
   .qe .panel { border: 0; padding: 0; }
 }

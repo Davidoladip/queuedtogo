@@ -1,8 +1,7 @@
 import "./event.css";
 import { Fragment } from "react";
 import { formatDay } from "@/lib/board";
-import { itemsLine, prettyPhone, type DayJob } from "@/lib/eventday";
-import { formatAnswer } from "@/lib/submission";
+import { itemsLine, ticketRows, type DayJob } from "@/lib/eventday";
 import { TicketFit } from "./TicketFit";
 
 /**
@@ -28,8 +27,7 @@ export function PrintSheet({ kind, jobs, stageName, business, qr, auto }: { kind
             {qr.get(j.id) && <div className="qr" aria-label="QR code: open this job" dangerouslySetInnerHTML={{ __html: qr.get(j.id)! }} />}
           </div>
           <dl>
-            {Object.values(j.answers ?? {}).filter((a) => a.type !== "upload").map((a, i) => (<Fragment key={i}><dt>{a.label}</dt><dd>{formatAnswer(a)}</dd></Fragment>))}
-            {j.phone && <><dt>Mobile</dt><dd>{prettyPhone(j.phone)}</dd></>}
+            {ticketRows(j).map((r, i) => (<Fragment key={i}><dt>{r.label}</dt><dd>{r.value}</dd></Fragment>))}
             <dt>Stage</dt><dd>{stageName(j.stageId)}</dd>
             {j.dueDate && <><dt>Due</dt><dd>{formatDay(j.dueDate)}</dd></>}
             {j.assignee && <><dt>Assigned</dt><dd>{j.assignee}</dd></>}

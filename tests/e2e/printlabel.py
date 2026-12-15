@@ -43,6 +43,11 @@ with sync_playwright() as p:
     pg2.goto(BASE + "/dev/event/print?kind=tickets&ids=00000000-0000-4000-8c00-000000000001"); pg2.wait_for_timeout(900)
     pages, size, text = pdf_pages(pg2)
     check("one order prints exactly one 4×6 label", pages == 1 and size == [288, 432] and text[0] > 0, (pages, size, text))
+    edge = pg2.evaluate("""(() => { const t = document.querySelector('.qe-ticket').getBoundingClientRect();
+      let l = 1e9, r = 1e9; for (const e of document.querySelectorAll('.qe-ticket dt, .qe-ticket dd, .qe-ticket .num, .qe-ticket .who, .qe-ticket .biz')) {
+        const b = e.getBoundingClientRect(); l = Math.min(l, b.left - t.left); r = Math.min(r, t.right - b.right); }
+      return [Math.round(l), Math.round(r)] })()""")
+    check("no text sits closer than 0.3 in to the label's left or right edge", edge[0] >= 28 and edge[1] >= 28, edge)
     check("... and the ticket is exactly 4×6 in", pg2.evaluate("(() => { const r = document.querySelector('.qe-ticket').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()") == [384, 576])
 
     # A long order: its text shrinks so it still fits on its one label

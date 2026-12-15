@@ -8,7 +8,7 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 type Row = {
   id: string; number: number; title: string; summary: string | null; stage_id: string; due_date: string | null; priority: number;
   assignee_id: string | null; created_at: string; completed_at: string | null; form_id: string | null;
-  forms: { title: string } | null;
+  forms: { title: string; form_fields: { id: string; position: number }[] | null } | null;
   customers: { name: string | null; phone: string | null; email: string | null; consent_updates: boolean } | null;
   form_submissions: { answers: Record<string, Answer> | null } | null;
 };
@@ -19,7 +19,7 @@ export type DayFilter = { formId?: string | null; stageId?: string | null; ids?:
 export async function loadDayJobs(db: Db, orgId: string, f: DayFilter = {}) {
   const [stages, members] = await Promise.all([loadStages(db, orgId), loadMembers(db, orgId)]);
   let q = db.from("jobs")
-    .select("id, number, title, summary, stage_id, due_date, priority, assignee_id, created_at, completed_at, form_id, forms(title), customers(name, phone, email, consent_updates), form_submissions(answers)")
+    .select("id, number, title, summary, stage_id, due_date, priority, assignee_id, created_at, completed_at, form_id, forms(title, form_fields(id, position)), customers(name, phone, email, consent_updates), form_submissions(answers)")
     .eq("org_id", orgId).order("number", { ascending: true }).limit(f.limit ?? 2000);
   if (f.formId) q = q.eq("form_id", f.formId);
   if (f.stageId) q = q.eq("stage_id", f.stageId);
@@ -34,6 +34,7 @@ export async function loadDayJobs(db: Db, orgId: string, f: DayFilter = {}) {
     customerName: r.customers?.name ?? null, phone: r.customers?.phone ?? null, email: r.customers?.email ?? null, consent: Boolean(r.customers?.consent_updates),
     formId: r.form_id, formTitle: r.forms?.title ?? null, assignee: r.assignee_id ? names.get(r.assignee_id) ?? null : null,
     createdAt: r.created_at, completedAt: r.completed_at, answers: (r.form_submissions?.answers ?? {}) as Record<string, Answer>,
+    fieldOrder: [...(r.forms?.form_fields ?? [])].sort((a, b) => a.position - b.position).map((f) => f.id),
   }));
   return { stages, jobs };
 }

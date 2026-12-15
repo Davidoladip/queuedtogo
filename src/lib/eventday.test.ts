@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, itemsLine, ordersCsv, searchPickup, tallyItems, toCsv, type DayJob } from "./eventday";
+import { csvCell, itemsLine, ordersCsv, searchPickup, tallyItems, toCsv, type DayJob, ticketRows } from "./eventday";
 
 const job = (n: number, answers: DayJob["answers"], extra: Partial<DayJob> = {}): DayJob => ({
   id: "j" + n, number: n, title: "t", summary: null, stageId: "s1", dueDate: null, priority: 0, customerName: "Lena Ortiz", phone: "+15551234567",
@@ -57,5 +57,29 @@ describe("pickup search", () => {
   it("makes a short items line for labels", () => {
     expect(itemsLine({ answers: { i: { label: "Item", type: "choice", value: "Hoodie" }, s: { label: "Sizes", type: "sizes", value: { M: 2 } } }, summary: null })).toBe("Hoodie · M × 2");
     expect(itemsLine({ answers: {}, summary: "x".repeat(200) }, 20)).toHaveLength(20);
+  });
+});
+
+describe("ticketRows", () => {
+  const a = (label: string, type: string, value: unknown) => ({ label, type, value }) as never;
+  const j = job(1129, {
+    e: a("Email", "email", null),
+    n: a("Your name", "short", "Liz"),
+    m: a("Mobile number", "phone", "+13015310648"),
+    t: a("Thread Color for the Tote Bag", "colors", "Taupe (#A67954)"),
+    p: a("Personalization", "short", "LOV"),
+    q: a("Quarter Zip Size", "dropdown", ""),
+    u: a("Logo", "upload", { file: "a.png" }),
+  }, { customerName: "Liz", phone: "+13015310648", fieldOrder: ["n", "m", "e", "p", "t", "q", "u"] });
+  it("prints answers in form order, without blanks, uploads, the heading's name or a second phone", () => {
+    expect(ticketRows(j)).toEqual([
+      { label: "Mobile number", value: "(301) 531-0648" },
+      { label: "Personalization", value: "LOV" },
+      { label: "Thread Color for the Tote Bag", value: "Taupe (#A67954)" },
+    ]);
+  });
+  it("adds the customer's mobile when the form asked for no phone", () => {
+    const k = job(2, { p: a("Personalization", "short", "AB") }, { phone: "+13015310648" });
+    expect(ticketRows(k).at(-1)).toEqual({ label: "Mobile", value: "(301) 531-0648" });
   });
 });
