@@ -1,5 +1,6 @@
 "use client";
 
+import { QuickPrint } from "@/components/event/QuickPrint";
 import "./board.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -141,7 +142,7 @@ export function JobPanel(p: Props) {
               {stage && !stage.isFinal && done && <button type="button" className="btn primary" disabled={busy} onClick={() => void moveTo(done.id)}>Mark complete</button>}
               {stage?.isFinal && reopen && <button type="button" className="btn" disabled={busy} onClick={() => void moveTo(reopen.id)}>Reopen (back to {reopen.name})</button>}
               {!editing && <button type="button" className="btn ghost" onClick={() => setEditing(true)}>Edit title and summary</button>}
-              {p.printHref && <a className="btn ghost" href={p.printHref} target="_blank" rel="noopener">Print ticket</a>}
+              {p.printHref && <QuickPrint href={p.printHref} label="Print ticket" className="btn ghost" />}
             </div>
             {editing && (
               <form

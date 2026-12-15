@@ -4,6 +4,7 @@ import { DayBars, countByDay, daysAgoIso } from "@/components/ui/DayBars";
 import type { Metadata } from "next";
 import { SubTabs, submissionTabs } from "@/components/shell/SubTabs";
 import Link from "next/link";
+import { QuickPrint } from "@/components/event/QuickPrint";
 import { requireWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { storedSummary, type Answer } from "@/lib/submission";
@@ -25,7 +26,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
   const supabase = await createClient();
   let q = supabase
     .from("form_submissions")
-    .select("id, created_at, consent, form_id, answers, forms(title, form_fields(id, position)), customers(name, email, phone), jobs(number, summary)")
+    .select("id, created_at, consent, form_id, answers, forms(title, form_fields(id, position)), customers(name, email, phone), jobs(id, number, summary)")
     .eq("org_id", org.id)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -65,7 +66,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
       {subs.length ? (
         <div className="tablewrap">
           <table className="list">
-            <thead><tr><th>Order</th><th>Submitted</th><th>Customer</th><th>Form</th><th>Summary</th></tr></thead>
+            <thead><tr><th>Order</th><th>Submitted</th><th>Customer</th><th>Form</th><th>Summary</th><th><span className="sr-only">Print</span></th></tr></thead>
             <tbody>
               {subs.map((s) => {
                 const job = Array.isArray(s.jobs) ? s.jobs[0] : s.jobs;
@@ -77,6 +78,7 @@ export default async function SubmissionsPage({ params, searchParams }: {
                     <td><b style={{ fontWeight: 500 }}>{c?.name ?? c?.email ?? c?.phone ?? "—"}</b>{c?.phone && c?.name ? <div className="muted" style={{ fontSize: 12.5 }}>{c.phone}</div> : null}</td>
                     <td>{s.forms?.title}</td>
                     <td className="muted" style={{ maxWidth: 360 }}>{orderSummary(s) || job?.summary || "—"}</td>
+                    <td className="sub-print">{job && <QuickPrint href={`/w/${org.slug}/event/print?kind=tickets&ids=${job.id}`} title={`Print QTG-${job.number} on a 4×6 label`} />}</td>
                   </tr>
                 );
               })}

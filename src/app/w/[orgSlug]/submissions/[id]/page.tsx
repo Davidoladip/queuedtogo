@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { QuickPrint } from "@/components/event/QuickPrint";
 import Link from "next/link";
 import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
@@ -45,6 +46,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ org
         {job && (
           <div className="row-btns" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <span className="pill accent">{job.workflow_stages?.name ?? "On the board"}</span>
+            <QuickPrint href={`/w/${org.slug}/event/print?kind=tickets&ids=${job.id}`} label="Print ticket" className="btn small" />
             <Link href={`/w/${org.slug}/board/${job.id}`} className="btn small">Open the job</Link>
           </div>
         )}

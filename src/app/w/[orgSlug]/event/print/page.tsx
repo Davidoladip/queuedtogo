@@ -11,7 +11,7 @@ import { PrintButton } from "@/components/event/PrintButton";
 
 export const metadata: Metadata = { title: "Print" };
 
-/** ?kind=tickets|labels, optional ?form, ?stage, or ?ids=a,b (specific jobs, e.g. from a job page). */
+/** ?kind=tickets|labels, optional ?form, ?stage, or ?ids=a,b (specific jobs, e.g. from a job page); ?auto=1 opens the print dialog at once. */
 export default async function PrintPage({ params, searchParams }: { params: Promise<{ orgSlug: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { orgSlug } = await params;
   const sp = await searchParams;
@@ -36,7 +36,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
         </div>
         <PrintButton />
       </div>
-      <PrintSheet kind={kind} jobs={jobs} stageName={(id) => names.get(id) ?? ""} business={org.name} qr={qr} />
+      <PrintSheet kind={kind} jobs={jobs} stageName={(id) => names.get(id) ?? ""} business={org.name} qr={qr} auto={sp.auto === "1"} />
     </>
   );
 }
