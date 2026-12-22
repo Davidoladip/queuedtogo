@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Logo } from "@/components/ui/Logo";
-import { LEGAL } from "@/lib/legal";
 import { PASSES, PASS_ORDER } from "@/lib/plans";
 import { FAQ } from "@/lib/faq";
 import { PLATFORM_FEE_RATE } from "@/lib/payments";
@@ -11,56 +9,27 @@ import { FormShowcase, SeasonPreview } from "./FormShowcase";
 import { SHOWCASE, SEASONS, SEASON_KEYS } from "@/lib/samples/showcase";
 import { HowItWorks } from "./HowItWorks";
 import { PricingPlans } from "./PricingPlans";
-import { Reveal } from "./Reveal";
-import "./home.css";
+import { MarketingShell } from "@/components/site/MarketingShell";
+import { NavIcon, Arrow } from "@/components/site/NavIcon";
+import { PRODUCTS, SOLUTIONS } from "@/lib/site-nav";
 
 /** The public homepage (signed-out visitors). Every claim here is something the product does today. */
 const pct = (r: number) => `${+(r * 100).toFixed(1)}%`;
 const feeRange = `${pct(Math.min(...Object.values(PLATFORM_FEE_RATE)))} to ${pct(Math.max(...Object.values(PLATFORM_FEE_RATE)))}`;
 
-const Arrow = () => <svg viewBox="0 0 20 20" aria-hidden="true" className="hb-arrow"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-
+/** The six solution pages, each with the homepage card's art class and a one-line summary. */
 const USES = [
-  { k: "embroidery", t: "Live activations", d: "Embroidery, printing, engraving or on-site branding: take personalised orders at the stand, make them in order, and text each guest when theirs is ready." },
-  { k: "planners", t: "Event planners", d: "One workspace for every client event: forms, guest lists, check-in and updates." },
-  { k: "popup", t: "Pop-up vendors", d: "A QR code on the table, orders on your board, and pickup by order number." },
-  { k: "brands", t: "Creative brands", d: "Forms that look like your brand, with your artwork, colours and fonts." },
-  { k: "tickets", t: "Ticketed events", d: "Ticket types, limits and sales end dates, paid to your own Stripe or Square account." },
-  { k: "weddings", t: "Weddings and private events", d: "Invitations in a sealed envelope, RSVPs with plus-ones, and a door list." },
-];
+  { k: "embroidery", d: "Embroidery, printing or engraving at the stand: take personalised orders, make them in order and text each guest when theirs is ready." },
+  { k: "brands", d: "Forms that look like the client's brand, a production line behind them and updates that go out on their own." },
+  { k: "planners", d: "Registration with session picks, a guest list for the door and confirmation emails with calendar links." },
+  { k: "popup", d: "A QR code on the table, orders on your board, and pickup by order number." },
+  { k: "weddings", d: "Invitations in a sealed envelope, RSVPs with plus-ones and a waitlist, and a door list." },
+  { k: "tickets", d: "Ticket types, limits and sales end dates, paid to your own Stripe or Square account." },
+].map((u, i) => ({ ...u, href: SOLUTIONS[i].href, t: SOLUTIONS[i].label }));
 
 export function Landing() {
   return (
-    <div className="hm">
-      <Reveal />
-      <a className="hm-skip" href="#main">Skip to content</a>
-
-      {/* 1 · Navigation */}
-      <header className="hn">
-        <div className="hm-in hn-in">
-          <Logo />
-          <nav aria-label="Main" className="hn-nav">
-            <a href="#how">How it works</a>
-            <a href="#features">Features</a>
-            <a href="#solutions">Solutions</a>
-            <a href="#pricing">Pricing</a>
-          </nav>
-          <div className="hn-act">
-            <Link href="/login" className="hn-link">Sign in</Link>
-            <Link href="/signup" className="hb hb-primary hb-sm">Start building</Link>
-          </div>
-          <details className="hn-menu">
-            <summary aria-label="Menu"><span /><span /><span /></summary>
-            <div className="hn-sheet">
-              <a href="#how">How it works</a><a href="#features">Features</a><a href="#solutions">Solutions</a><a href="#pricing">Pricing</a>
-              <Link href="/login">Sign in</Link>
-              <Link href="/signup" className="hb hb-primary hb-block">Start building</Link>
-            </div>
-          </details>
-        </div>
-      </header>
-
-      <main id="main">
+    <MarketingShell>
         {/* 2 · Hero */}
         <section className="hh" aria-labelledby="hm-title">
           <div className="hh-light" aria-hidden="true" />
@@ -69,14 +38,27 @@ export function Landing() {
               <h1 id="hm-title">
                 <span>Every event.</span> <span>Every order.</span> <span>Every detail.</span> <span className="hh-motion">In motion.</span>
               </h1>
-              <p className="hh-lede">One powerful platform to create event experiences, manage orders, coordinate production and keep everyone informed.</p>
+              <p className="hh-lede">Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.</p>
               <div className="hh-cta">
-                <Link href="/signup" className="hb hb-primary hb-lg">Start building <Arrow /></Link>
-                <a href="#how" className="hb hb-glass hb-lg">Explore how it works</a>
+                <Link href="/signup" className="hb hb-primary hb-lg">Get Started Free <Arrow /></Link>
+                <Link href="/demos" className="hb hb-glass hb-lg">Explore Live Demos</Link>
               </div>
-              <p className="hh-note">Build and test for free. Publish with a plan or a one-time event pass.</p>
+              <p className="hh-note">No credit card required. Build and test before you publish.</p>
             </div>
             <HeroOrbit />
+          </div>
+          <div className="hm-in">
+            <ul className="hh-products" aria-label="QueuedToGo products">
+              {PRODUCTS.map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href} className="hh-prod">
+                    <span className="sn-ic">{p.icon && <NavIcon kind={p.icon} />}</span>
+                    <span><b>{p.label}</b><small>{p.desc}</small></span>
+                    <Arrow />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -101,7 +83,7 @@ export function Landing() {
           <div className="hm-in">
             <div className="hs-head rv">
               <h2 id="hm-how" className="hm-h2">How QueuedToGo works</h2>
-              <p className="hm-sub">Three steps from idea to a smooth event day.</p>
+              <p className="hm-sub">From first idea to event day in three steps.</p>
             </div>
             <ol className="hs-steps">
               <li className="hs-step rv">
@@ -110,26 +92,27 @@ export function Landing() {
                   <div className="hs-swatches"><i /><i /><i /><i /></div>
                 </div>
                 <span className="hs-n">01</span>
-                <h3>Create your experience</h3>
-                <p>Build a custom order form, event ticket or digital invitation, with your artwork, colours and fonts.</p>
+                <h3>Create</h3>
+                <p>Build your order form, ticketing page or invitation, with your own artwork, colours and fonts.</p>
+              </li>
+              <li className="hs-step rv">
+                <div className="hs-art hs-art-3" aria-hidden="true">
+                  <div className="hs-qr"><svg viewBox="0 0 7 7" shapeRendering="crispEdges"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" /></svg><span>queuedtogo.com/f/…</span></div>
+                </div>
+                <span className="hs-n">02</span>
+                <h3>Share</h3>
+                <p>Send your unique link, or print your QR code for the table, the door or the invitation.</p>
               </li>
               <li className="hs-step rv">
                 <div className="hs-art hs-art-2" aria-hidden="true">
                   <div className="hs-cols"><span><i /><i /></span><span><i /></span><span><i /><i /><i /></span></div>
                 </div>
-                <span className="hs-n">02</span>
-                <h3>Manage everything</h3>
-                <p>Collect orders, manage guests and organise production through one workspace.</p>
-              </li>
-              <li className="hs-step rv">
-                <div className="hs-art hs-art-3" aria-hidden="true">
-                  <div className="hs-phone"><i className="b1">Your order is ready</i><i className="b2">See you at stand 4</i></div>
-                </div>
                 <span className="hs-n">03</span>
-                <h3>Keep everyone connected</h3>
-                <p>Run event-day operations and send automatic updates to customers and guests.</p>
+                <h3>Manage</h3>
+                <p>Track submissions, coordinate your team and keep customers and guests updated automatically.</p>
               </li>
             </ol>
+            <div className="hs-more rv"><Link href="/getting-started" className="hb hb-secondary">See how to get started <Arrow /></Link><Link href="/templates" className="hb hb-secondary">Explore Templates</Link></div>
           </div>
         </section>
 
@@ -259,6 +242,7 @@ export function Landing() {
               <h2 id="hm-prod" className="hm-h2">Orders move. You stay in control.</h2>
               <p className="hm-sub">Every order lands on your production board in the order it came in. Drag it through your own stages, set due dates and assign your team. When it reaches a stage you choose, the customer gets a text.</p>
               <ul className="hm-ticks"><li>Your own stages, colours and order</li><li>Due dates, priorities and assignees</li><li>Overdue and due-today at a glance</li></ul>
+              <Link href="/products/live-orders" className="hb hb-secondary">Explore Live Orders <Arrow /></Link>
             </div>
             <div className="hp-demo rv" aria-hidden="true">
               <div className="hp-board">
@@ -309,7 +293,7 @@ export function Landing() {
                 <li>Confirmation and reminder emails with calendar links</li>
                 <li>Printable guest list and door check-in</li>
               </ul>
-              <Link href="/demo/invitation" className="hb hb-secondary">Open the demo invitation <Arrow /></Link>
+              <div className="hs-more"><Link href="/products/digital-invitations" className="hb hb-secondary">Explore Digital Invitations <Arrow /></Link><Link href="/demo/invitation" className="hb hb-secondary">Open the demo invitation</Link></div>
             </div>
           </div>
         </section>
@@ -325,6 +309,7 @@ export function Landing() {
                 <li>Prices shown with all fees included</li>
                 <li>Refunds and disputes handled in your own account</li>
               </ul>
+              <Link href="/products/event-ticketing" className="hb hb-secondary">Explore Event Ticketing <Arrow /></Link>
               <p className="hpay-fine">QueuedToGo adds a small booking fee to each paid order, from {feeRange} depending on your plan. You choose whether guests pay it or you do. Stripe&apos;s or Square&apos;s own card fees also apply.</p>
             </div>
             <div className="hpay-art rv" aria-hidden="true">
@@ -343,7 +328,7 @@ export function Landing() {
             </div>
             <ul className="hu-grid">
               {USES.map((u) => (
-                <li key={u.k} className={`hu-card hu-${u.k} rv`}><span className="hu-art" aria-hidden="true" /><h3>{u.t}</h3><p>{u.d}</p></li>
+                <li key={u.k} className={`hu-card hu-${u.k} rv`}><span className="hu-art" aria-hidden="true" /><h3><Link href={u.href} className="hu-link">{u.t}</Link></h3><p>{u.d}</p></li>
               ))}
             </ul>
           </div>
@@ -357,6 +342,7 @@ export function Landing() {
               <p className="hm-sub">Build and test your forms for free. Go live with a plan, or pay once with an event pass. Change or cancel any time.</p>
             </div>
             <div className="rv"><PricingPlans /></div>
+            <p className="hpr-more rv"><Link href="/pricing" className="hb hb-secondary">View Pricing <Arrow /></Link></p>
             <div className="hpr-passes rv" aria-labelledby="hm-pass-h">
               <div><h3 id="hm-pass-h">Just one event? Get an event pass</h3><p>Pay once for one form: orders, tickets or RSVPs. It doesn&apos;t renew, includes the sealed envelope and every design, and lasts until 30 days after your event.</p></div>
               <ul>
@@ -380,31 +366,13 @@ export function Landing() {
           <div className="hz-orbit" aria-hidden="true"><i /><i /><i /><b /></div>
           <div className="hm-in hz-in rv">
             <h2 id="hm-end">Your next event deserves a better way to work.</h2>
-            <p>Build your form and test it for free tonight.</p>
+            <p>Start your first event tonight. No credit card required.</p>
             <div className="hh-cta hz-cta">
-              <Link href="/signup" className="hb hb-primary hb-lg">Start building with QueuedToGo <Arrow /></Link>
-              <Link href="/demo" className="hb hb-glass hb-lg">Try the demo</Link>
+              <Link href="/signup" className="hb hb-primary hb-lg">Start Your First Event <Arrow /></Link>
+              <Link href="/demos" className="hb hb-glass hb-lg">Explore Live Demos</Link>
             </div>
           </div>
         </section>
-      </main>
-
-      {/* 14 · Footer */}
-      <footer className="hft">
-        <div className="hm-in hft-in">
-          <div className="hft-brand">
-            <Logo />
-            <p>Event forms, orders, production, guests and updates in one workspace.</p>
-            <p className="hft-made">Made by {LEGAL.operator} in {LEGAL.address}.</p>
-          </div>
-          <nav aria-label="Product"><h3>Product</h3><a href="#how">How it works</a><a href="#features">Features</a><a href="#samples">Sample forms</a><Link href="/demo">Demo</Link></nav>
-          <nav aria-label="Solutions"><h3>Solutions</h3><a href="#solutions">Live activations</a><a href="#solutions">Pop-up vendors</a><a href="#tickets">Ticketed events</a><a href="#invitations">Weddings and private events</a></nav>
-          <nav aria-label="Pricing"><h3>Pricing</h3><a href="#pricing">Plans</a><a href="#pricing">Event passes</a></nav>
-          <nav aria-label="Support"><h3>Support</h3><a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a><Link href="/login">Sign in</Link><Link href="/signup">Create an account</Link></nav>
-          <nav aria-label="Legal"><h3>Legal</h3><Link href="/terms-of-service">Terms of Service</Link><Link href="/terms">Texting terms</Link><Link href="/privacy">Privacy</Link></nav>
-        </div>
-        <div className="hm-in hft-base"><span>© {LEGAL.operator}</span></div>
-      </footer>
-    </div>
+    </MarketingShell>
   );
 }

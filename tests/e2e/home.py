@@ -22,25 +22,28 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(BASE + "/")
 
-    check("page title", pg.title() == "QueuedToGo: order forms and updates for live events", pg.title())
+    check("page title", pg.title() == "QueuedToGo: live orders, event ticketing and digital invitations in one platform", pg.title())
     check("one main heading with the new promise", pg.locator("h1").count() == 1 and pg.inner_text("h1").replace("\n", " ").split() == "Every event. Every order. Every detail. In motion.".split(), pg.inner_text("h1"))
     hero = pg.locator(".hh")
     cta = hero.locator(".hh-cta a")
-    check("the hero buttons are Start building and Explore how it works", [t.strip() for t in cta.all_inner_texts()] == ["Start building", "Explore how it works"], cta.all_inner_texts())
-    check("Start building goes to sign-up, Explore jumps to how it works", cta.nth(0).get_attribute("href") == "/signup" and cta.nth(1).get_attribute("href") == "#how")
-    check("the lede says what it does", pg.inner_text(".hh-lede") == "One powerful platform to create event experiences, manage orders, coordinate production and keep everyone informed.")
+    check("the hero buttons are Get Started Free and Explore Live Demos", [t.strip() for t in cta.all_inner_texts()] == ["Get Started Free", "Explore Live Demos"], cta.all_inner_texts())
+    check("Get Started Free goes to sign-up, Explore Live Demos to the demos", cta.nth(0).get_attribute("href") == "/signup" and cta.nth(1).get_attribute("href") == "/demos")
+    check("the lede says what it does", pg.inner_text(".hh-lede") == "Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.")
+    check("the reassurance line is under the buttons", pg.inner_text(".hh-note") == "No credit card required. Build and test before you publish.")
+    prods = pg.evaluate("[...document.querySelectorAll('.hh-products a')].map(a => [a.querySelector('b, strong, h3, h2')?.innerText || a.innerText.split('\\n')[0], a.getAttribute('href')])")
+    check("three product entry points in the hero", prods == [["Live Orders", "/products/live-orders"], ["Event Ticketing", "/products/event-ticketing"], ["Digital Invitations", "/products/digital-invitations"]], prods)
     lg = pg.locator(".hn .brand")
     check("the logo mark comes before the name", lg.locator(".brand-mark").bounding_box()["x"] < lg.locator(".brand-name").bounding_box()["x"])
     check("the logo is the new traced mark and wordmark, white on the dark bar",
           lg.locator("svg.brand-mark path").count() == 2 and lg.locator("svg.brand-word path").count() == 2
           and lg.evaluate("e => getComputedStyle(e).getPropertyValue('--brand-ink').trim()").upper() == "#F8F9F5")
     desc = pg.locator('meta[name="description"]').get_attribute("content") or ""
-    check("search description", "QR-code form" in desc, desc)
+    check("search description", "QR-code orders" in desc and "tickets" in desc and "invitations" in desc, desc)
     check("share image", (pg.locator('meta[property="og:image"]').get_attribute("content") or "").endswith("/og.png") or pg.locator('meta[property="og:image"]').count() == 1)
-    check("the header's Start building goes to sign-up", pg.locator(".hn-act").get_by_role("link", name="Start building").get_attribute("href") == "/signup")
-    check("sign in link", pg.get_by_role("link", name="Sign in").first.get_attribute("href") == "/login")
-    nav = [t.strip() for t in pg.locator(".hn-nav a").all_inner_texts()]
-    check("the navigation has How it works, Features, Solutions and Pricing", nav == ["How it works", "Features", "Solutions", "Pricing"], nav)
+    check("the header's Get Started Free goes to sign-up", pg.locator(".hn-act").get_by_role("link", name="Get Started Free").get_attribute("href") == "/signup")
+    check("log in link", pg.locator(".hn-act").get_by_role("link", name="Log In").get_attribute("href") == "/login")
+    nav = [t.strip() for t in pg.locator(".sn-bar > li > a, .sn-bar > li > button").all_inner_texts()]
+    check("the navigation has Products, Solutions, Templates, Demos, Pricing, Resources and About", nav == ["Products", "Solutions", "Templates", "Demos", "Pricing", "Resources", "About"], nav)
     for h in ["#how", "#features", "#solutions", "#pricing"]:
         check(f"the {h} section exists", pg.locator(h).count() == 1)
     check("the navigation stays on screen while scrolling", pg.locator(".hn").evaluate("e => getComputedStyle(e).position") == "sticky")
@@ -59,12 +62,14 @@ with sync_playwright() as p:
     order = pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.className.split(' ')[0])")
     check("sections follow the story", order == ["hh", "hv", "hs", "hf", "hb6", "hp", "he", "hg", "hpay", "hu", "hpr", "hq", "hz"], order)
     check("the value statement makes no invented claims", not any(c.isdigit() for c in pg.inner_text(".hv")), pg.inner_text(".hv"))
-    check("how it works has three illustrated stages", pg.locator(".hs-step").count() == 3 and [h.strip() for h in pg.locator(".hs-step h3").all_inner_texts()] == ["Create your experience", "Manage everything", "Keep everyone connected"])
+    check("how it works has three illustrated stages", pg.locator(".hs-step").count() == 3 and [h.strip() for h in pg.locator(".hs-step h3").all_inner_texts()] == ["Create", "Share", "Manage"])
     check("the feature showcase has seven different tiles", pg.locator(".bento .bt").count() == 7 and len(set(pg.evaluate("[...document.querySelectorAll('.bento .bt')].map(e => e.className)"))) == 7)
-    check("six use cases", [h.strip() for h in pg.locator(".hu-card h3").all_inner_texts()] == ["Live activations", "Event planners", "Pop-up vendors", "Creative brands", "Ticketed events", "Weddings and private events"])
-    check("final call to action", pg.inner_text("#hm-end") == "Your next event deserves a better way to work." and pg.get_by_role("link", name="Start building with QueuedToGo").get_attribute("href") == "/signup")
+    check("six use cases", [h.strip() for h in pg.locator(".hu-card h3").all_inner_texts()] == ["Live Personalization Businesses", "Brand Activation Agencies", "Corporate Event Planners", "Pop-up Vendors", "Wedding Planners", "Event Organizers"])
+    check("each use case opens its solution page", pg.evaluate("[...document.querySelectorAll('.hu-card')].every(c => (c.closest('a') || c.querySelector('a'))?.getAttribute('href')?.startsWith('/solutions/'))"))
+    check("final call to action", pg.inner_text("#hm-end") == "Your next event deserves a better way to work." and pg.get_by_role("link", name="Start Your First Event").get_attribute("href") == "/signup")
     foot = [h.strip() for h in pg.locator("footer h3").all_inner_texts()]
-    check("the footer has product, solutions, pricing, support and legal", foot == ["Product", "Solutions", "Pricing", "Support", "Legal"], foot)
+    check("the footer has products, solutions, resources, company and legal", foot == ["Products", "Solutions", "Resources", "Company", "Legal"], foot)
+    check("the footer describes the platform", "QueuedToGo brings event experiences, ordering and operations together in one intelligent platform." in pg.inner_text("footer"))
     # Screenshots and images
     pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.wait_for_timeout(300)
     for y in range(0, pg.evaluate("document.body.scrollHeight"), 700):
@@ -101,10 +106,10 @@ with sync_playwright() as p:
     ph = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page()
     ph.goto(BASE + "/"); ph.wait_for_timeout(800)
     check("no sideways scrolling on a phone", ph.evaluate("document.documentElement.scrollWidth") <= 390, ph.evaluate("document.documentElement.scrollWidth"))
-    check("on a phone the menu folds into a button", not ph.locator(".hn-nav").is_visible() and ph.locator(".hn-menu summary").is_visible())
-    ph.locator(".hn-menu summary").click()
-    check("... which opens every link and Start building", ph.locator(".hn-sheet").get_by_role("link", name="Pricing").is_visible() and ph.locator(".hn-sheet").get_by_role("link", name="Start building").is_visible())
-    ph.locator(".hn-menu summary").click()
+    check("on a phone the menu folds into a button", not ph.locator(".sn-nav").is_visible() and ph.locator("#sn-burger").is_visible())
+    ph.locator("#sn-burger").click()
+    check("... which opens every link and Get Started Free", ph.locator("#sn-sheet").get_by_role("link", name="Pricing").is_visible() and ph.locator("#sn-sheet").get_by_role("link", name="Get Started Free").is_visible())
+    ph.locator("#sn-burger").click()
     hb2, sb2 = ph.locator(".hh .hh-cta").bounding_box(), ph.locator(".ho").bounding_box()
     check("on a phone the 3D scene comes after the headline and buttons", sb2["y"] >= hb2["y"] + hb2["height"] - 10, (hb2, sb2))
     ph.screenshot(path=f"{SHOTS}/home-phone.png", full_page=True)
@@ -189,7 +194,7 @@ with sync_playwright() as p:
 
     # Payments and tickets
     pg.goto(BASE + "/")
-    check("the menu links to pricing", pg.locator('.hn-nav a[href="#pricing"]').count() == 1)
+    check("the menu links to pricing", pg.locator('.sn-bar a[href="/pricing"]').count() == 1)
     tix = pg.locator("#tickets")
     check("a section explains getting paid and selling tickets", tix.get_by_role("heading", name="Get paid your way").count() == 1 and "Stripe or Square" in tix.inner_text())
     check("it states the booking fee range", "0.5% to 3%" in tix.inner_text(), tix.inner_text()[-200:])
@@ -213,7 +218,7 @@ with sync_playwright() as p:
     txt = pg.request.get(BASE + "/robots.txt").text()
     check("robots.txt allows the site, blocks API routes and points to the sitemap", "Allow: /" in txt and "Disallow: /api/" in txt and "Sitemap: " in txt and "Disallow: /\n" not in txt, txt)
     sm = pg.request.get(BASE + "/sitemap.xml").text()
-    check("sitemap lists the public pages and no private ones", all(f"/{p}</loc>" in sm for p in ["", "signup", "privacy", "terms", "terms-of-service"]) and "/w/" not in sm and "/demo" not in sm, sm[:300])
+    check("sitemap lists the public pages and no private ones", all(f"/{p}</loc>" in sm for p in ["", "signup", "privacy", "terms", "terms-of-service", "demos", "pricing", "products/live-orders", "solutions/weddings"]) and "/w/" not in sm and "/demo/" not in sm and "/demo</loc>" not in sm and "/about/story" not in sm, sm[:300])
     home = pg.request.get(BASE + "/").text()
     m = _re.search(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', home, _re.S)
     types = [g["@type"] for g in _json.loads(m.group(1))["@graph"]] if m else []

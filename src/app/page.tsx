@@ -9,8 +9,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { homepageStructuredData } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
-  title: { absolute: "QueuedToGo: order forms and updates for live events" },
-  description: "Take orders at your event with a QR-code form, sell tickets to paid events, and send RSVP invitations. Work through orders on a production board and text customers when they're ready. Free to start.",
+  title: { absolute: "QueuedToGo: live orders, event ticketing and digital invitations in one platform" },
+  description: "The event operations platform: take live and QR-code orders, sell tickets and send digital invitations with RSVPs, then run production, check-in and customer updates from one place. No credit card required to build.",
   alternates: { canonical: "/" },
 };
 

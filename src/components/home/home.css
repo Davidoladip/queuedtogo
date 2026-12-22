@@ -549,7 +549,7 @@
 .hx-shapes { display: flex; gap: 10px; } .hx-shapes i { width: 34px; height: 34px; border: 2px solid #19B5A5; }
 .hx-shapes .sq { border-radius: 2px; } .hx-shapes .sl { border-radius: 8px; } .hx-shapes .ro { border-radius: 14px; } .hx-shapes .pi { border-radius: 99px; width: 54px; }
 .hx-btns { display: flex; flex-wrap: wrap; gap: 8px; } .hx-btns span { font-size: 12.5px; font-weight: 700; padding: 8px 12px; }
-.hx-btns .b1 { background: #FF3D7F; color: #fff; border-radius: 2px; text-transform: uppercase; letter-spacing: .04em; } .hx-btns .b2 { background: #8A6B3E; color: #fff; border-radius: 6px; font-family: Georgia, serif; font-style: italic; } .hx-btns .b3 { background: #FFC93C; color: #2A1240; border-radius: 99px; }
+.hx-btns .b1 { background: #D6175F; color: #fff; border-radius: 2px; text-transform: uppercase; letter-spacing: .04em; } .hx-btns .b2 { background: #8A6B3E; color: #fff; border-radius: 6px; font-family: Georgia, serif; font-style: italic; } .hx-btns .b3 { background: #FFC93C; color: #2A1240; border-radius: 99px; }
 
 @media (max-width: 1100px) {
   .hb6-top { grid-template-columns: minmax(0, 1fr); }
