@@ -38,27 +38,19 @@ export function Landing() {
               <h1 id="hm-title">
                 <span>Every event.</span> <span>Every order.</span> <span>Every detail.</span> <span className="hh-motion">In motion.</span>
               </h1>
+              <p className="hh-tag">Excellence in every experience.</p>
               <p className="hh-lede">Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.</p>
-              <div className="hh-cta">
-                <Link href="/signup" className="hb hb-primary hb-lg">Get Started Free <Arrow /></Link>
-                <Link href="/demos" className="hb hb-glass hb-lg">Explore Live Demos</Link>
-              </div>
+              {/* One button per product. The invitations label becomes "Free Digital Invitations" when the free invitation plan ships. */}
+              <nav className="hh-cta hh-prods" aria-label="QueuedToGo products">
+                {PRODUCTS.map((p) => (
+                  <Link key={p.href} href={p.href} className="hb hb-lg hh-pbtn">
+                    {p.icon && <NavIcon kind={p.icon} size={20} />}{p.label}
+                  </Link>
+                ))}
+              </nav>
               <p className="hh-note">No credit card required. Build and test before you publish.</p>
             </div>
             <HeroOrbit />
-          </div>
-          <div className="hm-in">
-            <ul className="hh-products" aria-label="QueuedToGo products">
-              {PRODUCTS.map((p) => (
-                <li key={p.href}>
-                  <Link href={p.href} className="hh-prod">
-                    <span className="sn-ic">{p.icon && <NavIcon kind={p.icon} />}</span>
-                    <span><b>{p.label}</b><small>{p.desc}</small></span>
-                    <Arrow />
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
