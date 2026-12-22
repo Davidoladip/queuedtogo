@@ -76,10 +76,22 @@ with sync_playwright() as p:
     check("the scene tilts toward the pointer", float(ho.evaluate("e => getComputedStyle(e).getPropertyValue('--px')") or 0) > 0.1)
     # Sections in order
     order = pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.className.split(' ')[0])")
-    check("sections follow the story", order == ["hh", "hv", "hs", "hf", "hb6", "hp", "he", "hg", "hpay", "hu", "hpr", "hq", "hz"], order)
-    check("the value statement makes no invented claims", not any(c.isdigit() for c in pg.inner_text(".hv")), pg.inner_text(".hv"))
+    check("sections follow the story: hero, intro, directory, three products, then the rest", order == ["hh", "hv", "hd", "hpm", "hg", "hpay", "hs", "hb6", "hu", "hpr", "hq", "hz"], order)
+    check("the intro states the platform", pg.inner_text(".hv h2") == "Every Event. Every Detail. One Platform." and "all in one powerful workspace" in pg.inner_text(".hv") and pg.inner_text(".hv-tag") == "Because every detail matters.")
+    ids = pg.evaluate("[...document.querySelectorAll('[id]')].map(e => e.id)")
+    check("no two elements share an id", len(ids) == len(set(ids)), [i for i in set(ids) if ids.count(i) > 1])
+    check("the three product sections follow the directory, in order", pg.evaluate("['live-event-management', 'digital-invitations-rsvp', 'event-ticketing'].map(i => document.getElementById(i)?.tagName)") == ["SECTION"] * 3)
+    heads = [pg.inner_text(f"#{i} h2") for i in ["live-event-management", "digital-invitations-rsvp", "event-ticketing"]]
+    check("each product section has its own heading", heads == ["Live Event Management", "Digital Invitations & RSVP", "Event Ticketing"], heads)
+    kick = [pg.inner_text(f"#{i} .hp-kicker") for i in ["live-event-management", "digital-invitations-rsvp", "event-ticketing"]]
+    check("... and supporting headline", kick == ["Bring Every Live Experience Together.", "Make Every Invitation an Experience.", "Turn Every Event Into a Seamless Experience."], kick)
+    ctas = [[a.get_attribute("href"), a.inner_text().strip()] for a in [pg.locator(f"#{i}").get_by_role("link", name=n) for i, n in [("live-event-management", "Explore Live Event Management"), ("digital-invitations-rsvp", "Create Your Invitation"), ("event-ticketing", "Explore Event Ticketing")]]]
+    check("each product section has its call to action", [c[0] for c in ctas] == ["/products/live-orders", "/signup", "/products/event-ticketing"], ctas)
+    sect_text = " ".join(pg.inner_text(f"#{i}") for i in ["live-event-management", "digital-invitations-rsvp", "event-ticketing"]).lower()
+    check("product sections claim no unbuilt features", not any(x in sect_text for x in ["budget", "vendor coordination", "promo code", "discount code", "reserved seating", "qr-code ticket", "scan"]))
+    check("product sections show no unreleased packages or ticket tiers", not any(x in sect_text for x in ["$14.99", "$29.99", "$49.99", "$79.99", "luxe", "all access", "2.5% +", "3.5% +", "$0.99"]))
+    check("old section links still land in the right place", all(pg.evaluate(f"!!document.getElementById('{i}')?.closest('#{p}')") for i, p in [("tickets", "event-ticketing"), ("invitations", "digital-invitations-rsvp"), ("features", "live-event-management")]))
     check("how it works has three illustrated stages", pg.locator(".hs-step").count() == 3 and [h.strip() for h in pg.locator(".hs-step h3").all_inner_texts()] == ["Create", "Share", "Manage"])
-    check("the feature showcase has seven different tiles", pg.locator(".bento .bt").count() == 7 and len(set(pg.evaluate("[...document.querySelectorAll('.bento .bt')].map(e => e.className)"))) == 7)
     check("six use cases", [h.strip() for h in pg.locator(".hu-card h3").all_inner_texts()] == ["Live Personalization Businesses", "Brand Activation Agencies", "Corporate Event Planners", "Pop-up Vendors", "Wedding Planners", "Event Organizers"])
     check("each use case opens its solution page", pg.evaluate("[...document.querySelectorAll('.hu-card')].every(c => (c.closest('a') || c.querySelector('a'))?.getAttribute('href')?.startsWith('/solutions/'))"))
     check("final call to action", pg.inner_text("#hm-end") == "Your next event deserves a better way to work." and pg.get_by_role("link", name="Start Your First Event").get_attribute("href") == "/signup")
@@ -131,6 +143,12 @@ with sync_playwright() as p:
     check("on a phone the three cards stack, full width, right under the copy", pb[0]["y"] < pb[1]["y"] < pb[2]["y"] and all(b["width"] > 330 for b in pb) and pb[0]["y"] < ph.locator(".ho").bounding_box()["y"], pb)
     hb2, sb2 = ph.locator(".hh-aud").bounding_box(), ph.locator(".ho").bounding_box()
     check("on a phone the 3D scene comes after the headline and cards", sb2["y"] >= hb2["y"] + hb2["height"] - 10, (hb2, sb2))
+    dc = [ph.locator(".hd-card").nth(i).bounding_box() for i in range(3)]
+    check("on a phone the directory cards stack, full width", dc[0]["y"] < dc[1]["y"] < dc[2]["y"] and all(c["width"] > 330 for c in dc), dc)
+    ph.locator(".hd-card").nth(2).tap(); ph.wait_for_timeout(1300)
+    t = ph.locator("#event-ticketing h2").bounding_box()["y"]
+    check("on a phone a tap jumps to the section, heading clear of the header", ph.locator(".hn").bounding_box()["height"] <= t < 300, t)
+    check("on a phone nothing scrolls sideways", ph.evaluate("document.documentElement.scrollWidth") <= 390 or ph.evaluate("[...document.querySelectorAll('.hv, .hd, .hpm, .hg, .hpay')].every(s => s.scrollWidth <= 390)"))
     ph.screenshot(path=f"{SHOTS}/home-phone.png", full_page=True)
 
 
@@ -194,28 +212,40 @@ with sync_playwright() as p:
     hdr = pg.request.get(BASE + "/demonstration-not-a-demo").headers
     check("only the demo paths are framable", hdr.get("x-frame-options") == "DENY", hdr)
 
-    # How it works: summary, three experiences as tabs, and what's included
+    # The product directory: three cards that jump to sections on this same page
     pg.goto(BASE + "/")
-    how = pg.locator(".hf-more")
-    check("How it works opens with a summary of the whole platform", all(x in how.locator(".hw-sum").inner_text() for x in ["order form", "ticketed event", "digital invitation", "text updates"]))
-    tabs = how.get_by_role("tab")
-    check("three experiences, as tabs", tabs.all_inner_texts() == ["Live event forms", "Ticketed events", "Digital invitations"], tabs.all_inner_texts())
-    check("the first is shown first, with three steps", tabs.nth(0).get_attribute("aria-selected") == "true" and how.locator(".hw-panel:not([hidden]) .hm-steps li").count() == 3 and "Build your order form" in how.locator(".hw-panel:not([hidden])").inner_text())
-    tabs.nth(1).click()
-    check("choosing Ticketed events shows its steps", "Set up your tickets" in how.locator(".hw-panel:not([hidden])").inner_text() and tabs.nth(1).get_attribute("aria-selected") == "true" and how.locator(".hw-panel:not([hidden])").count() == 1)
-    tabs.nth(1).focus(); pg.keyboard.press("ArrowRight")
-    check("arrow keys move between tabs", tabs.nth(2).get_attribute("aria-selected") == "true" and "Design your invitation" in how.locator(".hw-panel:not([hidden])").inner_text() and pg.evaluate("() => document.activeElement.id") == "hw-tab-invites")
-    pg.keyboard.press("Home")
-    check("Home goes back to the first", tabs.nth(0).get_attribute("aria-selected") == "true")
-    check("every step's text is in the page for search engines, even on hidden tabs", how.locator(".hw-panel .hm-steps li").count() == 9)
-    inc = how.locator(".hw-inc-list li b").all_inner_texts()
-    check("what every experience includes is listed", len(inc) == 5 and "Event-day tools" in inc, inc)
+    cards = pg.locator(".hd-card")
+    names = [cards.nth(i).locator("b").inner_text() for i in range(cards.count())]
+    check("the directory has the three products", names == ["Live Event Management", "Digital Invitations & RSVP", "Event Ticketing"], names)
+    check("each card describes its product and says it explores it", all("Explore product" in cards.nth(i).inner_text() and len(cards.nth(i).locator(".hd-desc").inner_text()) > 60 for i in range(3)))
+    check("the cards point at sections on this page, not other pages", [cards.nth(i).get_attribute("href") for i in range(3)] == ["#live-event-management", "#digital-invitations-rsvp", "#event-ticketing"])
+    hdr_h = pg.locator(".hn").bounding_box()["height"]
+    for i, sid in enumerate(["live-event-management", "digital-invitations-rsvp", "event-ticketing"]):
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(100)
+        cards.nth(i).click(); pg.wait_for_timeout(1200)
+        top = pg.locator(f"#{sid} h2").bounding_box()["y"]
+        check(f"clicking card {i + 1} scrolls to its section, heading clear of the sticky header", hdr_h <= top < 400 and pg.url.endswith(f"#{sid}"), (top, hdr_h, pg.url))
+        check(f"... and moves keyboard focus to that heading", pg.evaluate(f"document.activeElement === document.querySelector('#{sid} h2')"))
+    pg.evaluate("window.scrollTo(0, 0)")
+    cards.nth(1).focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(1200)
+    check("the cards work from the keyboard", pg.url.endswith("#digital-invitations-rsvp") and pg.locator("#digital-invitations-rsvp h2").bounding_box()["y"] < 400)
+    strip = pg.locator("#event-ticketing .hpm-chip")
+    check("each section marks which product you're in", strip.count() == 3 and pg.locator("#event-ticketing .hpm-chip[aria-current='true']").inner_text() == "Event Ticketing")
+    pg.locator("#event-ticketing .hpm-chip", has_text="Live Event Management").click(); pg.wait_for_timeout(1200)
+    check("... and jumps to the others", pg.url.endswith("#live-event-management") and 0 < pg.locator("#live-event-management h2").bounding_box()["y"] < 400)
+    rm = b.new_context(viewport={"width": 1366, "height": 860}, reduced_motion="reduce").new_page()
+    rm.goto(BASE + "/"); rm.locator(".hd-card").nth(2).click(); rm.wait_for_timeout(150)
+    check("with reduced motion the jump is instant", 0 < rm.locator("#event-ticketing h2").bounding_box()["y"] < 400)
+    rm.goto(BASE + "/#digital-invitations-rsvp"); rm.wait_for_timeout(300)
+    check("opening a product address directly lands below the header", rm.locator(".hn").bounding_box()["height"] <= rm.locator("#digital-invitations-rsvp").bounding_box()["y"] + 2)
+    rm.close()
 
     # Payments and tickets
     pg.goto(BASE + "/")
     check("the menu links to pricing", pg.locator('.sn-bar a[href="/pricing"]').count() == 1)
-    tix = pg.locator("#tickets")
-    check("a section explains getting paid and selling tickets", tix.get_by_role("heading", name="Get paid your way").count() == 1 and "Stripe or Square" in tix.inner_text())
+    tix = pg.locator("#event-ticketing")
+    check("the ticketing section explains getting paid", tix.get_by_role("heading", name="Event Ticketing").count() == 1 and "Stripe or Square" in tix.inner_text())
+    check("it shows a real ticket page, loaded", tix.locator("img.hpay-shot").evaluate("i => i.complete && i.naturalWidth > 0"))
     check("it states the booking fee range", "0.5% to 3%" in tix.inner_text(), tix.inner_text()[-200:])
     check("the FAQ answers whether you can sell tickets", pg.get_by_text("Can I sell tickets to a paid event?").count() == 1)
 

@@ -7,7 +7,8 @@ import { MoneyFlow } from "@/components/art/Art";
 import { HeroOrbit } from "./HeroOrbit";
 import { FormShowcase, SeasonPreview } from "./FormShowcase";
 import { SHOWCASE, SEASONS, SEASON_KEYS } from "@/lib/samples/showcase";
-import { HowItWorks } from "./HowItWorks";
+import { JumpLink, ProductStrip } from "./ProductJump";
+import { PRODUCT_SECTIONS } from "./product-sections";
 import { PricingPlans } from "./PricingPlans";
 import { MarketingShell } from "@/components/site/MarketingShell";
 import { NavIcon, Arrow } from "@/components/site/NavIcon";
@@ -62,23 +63,144 @@ export function Landing() {
           </div>
         </section>
 
-        {/* 3 · Positioning */}
+        {/* 3 · Brand introduction */}
         <section className="hv" aria-labelledby="hm-value">
           <div className="hm-in">
-            <p id="hm-value" className="hv-statement rv">
-              For live activations, pop-ups and events of every kind: from the first form to the final pickup, <b>QueuedToGo</b> keeps orders, guests and your team moving together, in one workspace.
-            </p>
-            <ul className="hv-facts rv" aria-label="What's included">
-              <li><b>QR code ordering</b><span>Customers order from their phone</span></li>
-              <li><b>Production board</b><span>Every order, in the order to make it</span></li>
-              <li><b>Texts and email</b><span>Updates as orders move</span></li>
-              <li><b>Stripe and Square</b><span>Paid into your own account</span></li>
-              <li><b>RSVP and check-in</b><span>Guest lists at the door</span></li>
-            </ul>
+            <h2 id="hm-value" className="hv-title rv">Every Event. Every Detail. One Platform.</h2>
+            <p className="hv-lede rv">Streamline live event experiences, create beautiful invitations, and manage ticketed events — all in one powerful workspace.</p>
+            <p className="hv-tag rv">Because every detail matters.</p>
           </div>
         </section>
 
-        {/* 4 · How it works */}
+        {/* 4 · Three-product directory: jumps to the sections below, on this page */}
+        <section className="hd" aria-label="QueuedToGo products">
+          <div className="hm-in">
+            <nav aria-label="Jump to a product">
+              <ul className="hd-grid">
+                {PRODUCT_SECTIONS.map((p) => (
+                  <li key={p.id} className="rv">
+                    <JumpLink to={p.id} className={`hd-card hd-${p.key}`}>
+                      <span className="hd-ic" aria-hidden="true"><NavIcon kind={p.icon} size={24} /></span>
+                      <b>{p.name}</b>
+                      <span className="hd-desc">{p.blurb}</span>
+                      <span className="hd-go">Explore product <span aria-hidden="true" className="hd-down"><Arrow /></span></span>
+                    </JumpLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </section>
+
+        {/* 5 · Product one: Live Event Management (production board, then event-day tools) */}
+        <section id="live-event-management" className="hpm hpm-live" aria-labelledby="hm-prod">
+          <span id="features" className="hm-alias" aria-hidden="true" />
+          <div className="hp">
+          <div className="hm-in hp-in">
+            <div className="hp-copy rv">
+              <ProductStrip current="live-event-management" />
+              <h2 id="hm-prod" className="hm-h2">Live Event Management</h2>
+              <p className="hp-kicker">Bring Every Live Experience Together.</p>
+              <p className="hm-sub">From corporate activations and brand experiences to pop-ups, conferences, and large-scale events, QueuedToGo gives you the tools to plan, coordinate, and manage every moving part from one powerful workspace.</p>
+              <ul className="hm-ticks">
+                <li>QR-code ordering from guests&apos; own phones</li>
+                <li>A production board with your own stages, due dates, priorities and assignees</li>
+                <li>Your team in one workspace, with roles for owners, admins and members</li>
+                <li>Automatic text and email updates as each order moves</li>
+                <li>Live progress: overdue, due today and ready at a glance</li>
+              </ul>
+              <Link href="/products/live-orders" className="hb hb-primary hb-lg">Explore Live Event Management <Arrow /></Link>
+            </div>
+            <div className="hp-demo rv" aria-hidden="true">
+              <div className="hp-board">
+                {[["New order", "#7B8194"], ["In production", "#3559E8"], ["Quality check", "#C9A24A"], ["Ready", "#1D7A50"]].map(([n, c]) => (
+                  <div key={n} className="hp-lane" style={{ ["--c" as string]: c }}><small>{n}</small></div>
+                ))}
+                <div className="hp-card hp-card-move"><b>QTG-1043</b><span>Lena Ortiz</span><em>Hoodie · M × 2</em></div>
+                <div className="hp-card hp-c2"><b>QTG-1044</b><span>Sam Lee</span><em>Cap</em></div>
+                <div className="hp-card hp-c3"><b>QTG-1041</b><span>Ada Byron</span><em>Apron</em></div>
+                <div className="hp-sms">Text sent: &ldquo;Your order is ready&rdquo;</div>
+              </div>
+            </div>
+          </div>
+        </div>
+          <div className="he" role="group" aria-labelledby="hm-ev">
+          <div className="hm-in">
+            <div className="hs-head rv">
+              <h3 id="hm-ev" className="hm-h2 he-h">Built for the busiest hour of your event</h3>
+              <p className="hm-sub">Everything you need at the stand, in one place.</p>
+            </div>
+            <div className="he-grid">
+              <Image className="he-shot rv" src="/home/pickup.webp" alt="The pickup screen: a search for 100 finds two orders, each with a Mark collected button." width={980} height={470} sizes="(max-width: 900px) 92vw, 620px" />
+              <ul className="he-tools">
+                {[["lookup", "Order lookup", "Search by number, name or the last 4 digits of a phone."], ["qr", "QR code ordering", "Print the code. Customers order from their own phone."], ["tickets", "Print order tickets", "One ticket per order, ready to pin to the work."], ["labels", "Print labels", "Labels for bags and boxes, with the order number."], ["summary", "Daily summary", "What's open, due and finished today."], ["export", "Export orders", "Download every order as a spreadsheet file."]].map(([k, t, d]) => (
+                  <li key={k} className={`he-tool he-${k} rv`}><span className="he-ic" aria-hidden="true" /><b>{t}</b><span>{d}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+        </section>
+
+        {/* 6 · Product two: Digital Invitations & RSVP (picture left, words right) */}
+        <section id="digital-invitations-rsvp" className="hg hpm" aria-labelledby="hm-inv">
+          <span id="invitations" className="hm-alias" aria-hidden="true" />
+          <div className="hm-in hg-in">
+            <div className="hg-art rv">
+              <div className="hg-orbit" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}</div>
+              <Image className="hg-env" src="/home/envelope.webp" alt="A sealed ivory envelope with a gold seal." width={558} height={372} sizes="(max-width: 900px) 60vw, 360px" />
+              <Image className="hg-card" src="/home/invite_open.webp" alt="The opened invitation: “You're invited!” in gold script with an Accept your invitation button." width={616} height={423} sizes="(max-width: 900px) 70vw, 380px" />
+            </div>
+            <div className="hg-copy rv">
+              <ProductStrip current="digital-invitations-rsvp" />
+              <h2 id="hm-inv" className="hm-h2">Digital Invitations &amp; RSVP</h2>
+              <p className="hp-kicker">Make Every Invitation an Experience.</p>
+              <p className="hm-sub">Create beautiful, personalized digital invitations for weddings, birthdays, corporate gatherings, celebrations, and special occasions. Give your guests an elegant invitation experience while keeping RSVPs and event details organized.</p>
+              <ul className="hm-ticks">
+                <li>Invitation templates you make your own: colours, fonts, paper, seal and your photos or artwork</li>
+                <li>A sealed envelope guests tap to open, revealing your invitation</li>
+                <li>Date, time, venue and your own questions, such as a meal choice</li>
+                <li>Personal invitations by email, each guest with their own link</li>
+                <li>Replies of yes, no or maybe, with plus-ones, capacity and a waitlist</li>
+                <li>A live guest list, reminder emails with calendar links, and door check-in</li>
+                <li>Preview every page before you share it</li>
+              </ul>
+              <div className="hs-more"><Link href="/signup" className="hb hb-primary hb-lg">Create Your Invitation <Arrow /></Link><Link href="/demo/invitation" className="hb hb-secondary">Open the demo invitation</Link></div>
+            </div>
+          </div>
+        </section>
+
+        {/* 7 · Product three: Event Ticketing (words left, the real ticket form right) */}
+        <section id="event-ticketing" className="hpay hpm" aria-labelledby="hm-pay">
+          <span id="tickets" className="hm-alias" aria-hidden="true" />
+          <div className="hm-in hpay-in">
+            <div className="hpay-copy rv">
+              <ProductStrip current="event-ticketing" />
+              <h2 id="hm-pay" className="hm-h2">Event Ticketing</h2>
+              <p className="hp-kicker">Turn Every Event Into a Seamless Experience.</p>
+              <p className="hm-sub">Create events, sell tickets, manage registrations, and welcome attendees with a streamlined ticketing experience. From intimate gatherings to large-scale events, QueuedToGo makes event ticketing simpler.</p>
+              <ul className="hm-ticks">
+                <li>Free and paid tickets on one event page</li>
+                <li>Ticket types such as general admission, VIP or early bird, each with its own price and quantity</li>
+                <li>Sales end dates and a limit per order; sold out shows by itself</li>
+                <li>Paid by card straight to your own Stripe or Square account, with prices shown with all fees</li>
+                <li>A confirmation with an order number, by email or text</li>
+                <li>Every registration in one list, with door check-in by name, number or phone</li>
+              </ul>
+              <Link href="/products/event-ticketing" className="hb hb-primary hb-lg">Explore Event Ticketing <Arrow /></Link>
+              <p className="hpay-fine">QueuedToGo adds a small booking fee to each paid order, from {feeRange} depending on your plan. You choose whether guests pay it or you do. Stripe&apos;s or Square&apos;s own card fees also apply.</p>
+            </div>
+            <div className="hpay-art rv">
+              <Image className="hpay-shot" src="/site/tickets-form.webp" alt="A sample festival ticket page made with QueuedToGo: Day pass $45, Weekend pass $79 and VIP weekend $149, each with a quantity box." width={1200} height={900} sizes="(max-width: 900px) 92vw, 560px" />
+              <div aria-hidden="true">
+                <MoneyFlow />
+                <div className="hpay-labels"><span>Buyer</span><span>Your account</span><span>Your bank</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 8 · How it works, across all three products */}
         <section id="how" className="hs" aria-labelledby="hm-how">
           <div className="hm-in">
             <div className="hs-head rv">
@@ -116,57 +238,7 @@ export function Landing() {
           </div>
         </section>
 
-        {/* 5 · Feature showcase */}
-        <section id="features" className="hf" aria-labelledby="hm-feat">
-          <div className="hm-in">
-            <div className="hs-head rv">
-              <h2 id="hm-feat" className="hm-h2">Everything an event runs on</h2>
-              <p className="hm-sub">Seven tools that work as one.</p>
-            </div>
-            <div className="bento">
-              <article className="bt bt-builder rv">
-                <div className="bt-tx"><h3>Custom form builder</h3><p>Design order forms, tickets and invitations that look like your brand.</p></div>
-                <Image src="/home/builder.webp" alt="The QueuedToGo form builder: questions on the left, a live preview of a festival order form on the right." width={1232} height={760} sizes="(max-width: 900px) 92vw, 640px" className="bt-shot" />
-              </article>
-              <article className="bt bt-board rv">
-                <div className="bt-tx"><h3>Production board</h3><p>Every order is a card. Drag it from stage to stage until it&apos;s ready.</p></div>
-                <div className="bt-lanes" aria-hidden="true">
-                  {[["New", ["QTG-1046", "QTG-1047", "QTG-1048"]], ["Making", ["QTG-1044", "QTG-1045"]], ["Ready", ["QTG-1043"]]].map(([l, cards], i) => (
-                    <div key={l as string} className="bt-lane"><small>{l as string}</small>
-                      {(cards as string[]).map((c, j) => <i key={c} style={{ ["--d" as string]: `${(i + j) * 0.6}s` }}><em>{c}</em><u /><u /></i>)}
-                    </div>
-                  ))}
-                </div>
-              </article>
-              <article className="bt bt-guests rv">
-                <div className="bt-tx"><h3>Guests and RSVP</h3><p>Replies, plus-ones, capacity, a waitlist and door check-in.</p></div>
-                <div className="bt-ring" aria-hidden="true"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" className="t" /><circle cx="21" cy="21" r="15.9" className="a" /><circle cx="21" cy="21" r="15.9" className="b" /></svg><b>Coming</b></div>
-              </article>
-              <article className="bt bt-sms rv">
-                <div className="bt-tx"><h3>Automatic text updates</h3><p>Customers hear the moment their order moves.</p></div>
-                <div className="bt-bubbles" aria-hidden="true"><span>We&apos;ve started your order</span><span>Your order is ready</span></div>
-              </article>
-              <article className="bt bt-event rv">
-                <div className="bt-tx"><h3>Event-day operations</h3><p>Find any order in seconds and hand it over.</p></div>
-                <div className="bt-search" aria-hidden="true"><i />1043<span>QTG-1043 · Lena Ortiz</span></div>
-              </article>
-              <article className="bt bt-pay rv">
-                <div className="bt-tx"><h3>Payments</h3><p>Connect your own Stripe or Square account.</p></div>
-                <div className="bt-flow" aria-hidden="true"><MoneyFlow /></div>
-              </article>
-              <article className="bt bt-orders rv">
-                <div className="bt-tx"><h3>Order management</h3><p>Every order numbered, searchable and exportable.</p></div>
-                <ul className="bt-list" aria-hidden="true"><li><b>QTG-1043</b>Lena Ortiz</li><li><b>QTG-1044</b>Sam Lee</li><li><b>QTG-1045</b>Ada Byron</li></ul>
-              </article>
-            </div>
-            <div className="hf-more rv">
-              <h3 className="hf-more-h">The full toolkit</h3>
-              <HowItWorks />
-            </div>
-          </div>
-        </section>
-
-        {/* 6 · Form builder experience */}
+        {/* 9 · Form builder experience */}
         <section id="samples" className="hb6" aria-labelledby="hm-ex">
           <div className="hm-in">
             <div className="hb6-top">
@@ -231,91 +303,6 @@ export function Landing() {
                   <div className="hx-btns"><span className="b1">Place order</span><span className="b2">Send my reply</span><span className="b3">Get passes</span></div>
                 </div>
               </article>
-            </div>
-          </div>
-        </section>
-
-        {/* 7 · Production management */}
-        <section className="hp" aria-labelledby="hm-prod">
-          <div className="hm-in hp-in">
-            <div className="hp-copy rv">
-              <h2 id="hm-prod" className="hm-h2">Orders move. You stay in control.</h2>
-              <p className="hm-sub">Every order lands on your production board in the order it came in. Drag it through your own stages, set due dates and assign your team. When it reaches a stage you choose, the customer gets a text.</p>
-              <ul className="hm-ticks"><li>Your own stages, colours and order</li><li>Due dates, priorities and assignees</li><li>Overdue and due-today at a glance</li></ul>
-              <Link href="/products/live-orders" className="hb hb-secondary">Explore Live Orders <Arrow /></Link>
-            </div>
-            <div className="hp-demo rv" aria-hidden="true">
-              <div className="hp-board">
-                {[["New order", "#7B8194"], ["In production", "#3559E8"], ["Quality check", "#C9A24A"], ["Ready", "#1D7A50"]].map(([n, c]) => (
-                  <div key={n} className="hp-lane" style={{ ["--c" as string]: c }}><small>{n}</small></div>
-                ))}
-                <div className="hp-card hp-card-move"><b>QTG-1043</b><span>Lena Ortiz</span><em>Hoodie · M × 2</em></div>
-                <div className="hp-card hp-c2"><b>QTG-1044</b><span>Sam Lee</span><em>Cap</em></div>
-                <div className="hp-card hp-c3"><b>QTG-1041</b><span>Ada Byron</span><em>Apron</em></div>
-                <div className="hp-sms">Text sent: &ldquo;Your order is ready&rdquo;</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 8 · Event day */}
-        <section className="he" aria-labelledby="hm-ev">
-          <div className="hm-in">
-            <div className="hs-head rv">
-              <h2 id="hm-ev" className="hm-h2">Built for the busiest hour of your event</h2>
-              <p className="hm-sub">Everything you need at the stand, in one place.</p>
-            </div>
-            <div className="he-grid">
-              <Image className="he-shot rv" src="/home/pickup.webp" alt="The pickup screen: a search for 100 finds two orders, each with a Mark collected button." width={980} height={470} sizes="(max-width: 900px) 92vw, 620px" />
-              <ul className="he-tools">
-                {[["lookup", "Order lookup", "Search by number, name or the last 4 digits of a phone."], ["qr", "QR code ordering", "Print the code. Customers order from their own phone."], ["tickets", "Print order tickets", "One ticket per order, ready to pin to the work."], ["labels", "Print labels", "Labels for bags and boxes, with the order number."], ["summary", "Daily summary", "What's open, due and finished today."], ["export", "Export orders", "Download every order as a spreadsheet file."]].map(([k, t, d]) => (
-                  <li key={k} className={`he-tool he-${k} rv`}><span className="he-ic" aria-hidden="true" /><b>{t}</b><span>{d}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* 9 · Guests and communication */}
-        <section id="invitations" className="hg" aria-labelledby="hm-inv">
-          <div className="hm-in hg-in">
-            <div className="hg-art rv">
-              <div className="hg-orbit" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}</div>
-              <Image className="hg-env" src="/home/envelope.webp" alt="A sealed ivory envelope with a gold seal." width={558} height={372} sizes="(max-width: 900px) 60vw, 360px" />
-              <Image className="hg-card" src="/home/invite_open.webp" alt="The opened invitation: “You're invited!” in gold script with an Accept your invitation button." width={616} height={423} sizes="(max-width: 900px) 70vw, 380px" />
-            </div>
-            <div className="hg-copy rv">
-              <h2 id="hm-inv" className="hm-h2">Invitations they&apos;ll want to open</h2>
-              <p className="hm-sub">Switch any form to RSVP. Guests reply yes, no or maybe, with how many they&apos;re bringing, and can open a sealed envelope that reveals your invitation.</p>
-              <ul className="hm-ticks">
-                <li>Personal invitations by email, with each guest&apos;s own link</li>
-                <li>Plus-ones, capacity and a waitlist</li>
-                <li>Confirmation and reminder emails with calendar links</li>
-                <li>Printable guest list and door check-in</li>
-              </ul>
-              <div className="hs-more"><Link href="/products/digital-invitations" className="hb hb-secondary">Explore Digital Invitations <Arrow /></Link><Link href="/demo/invitation" className="hb hb-secondary">Open the demo invitation</Link></div>
-            </div>
-          </div>
-        </section>
-
-        {/* 10 · Payments */}
-        <section id="tickets" className="hpay" aria-labelledby="hm-pay">
-          <div className="hm-in hpay-in">
-            <div className="hpay-copy rv">
-              <h2 id="hm-pay" className="hm-h2">Get paid your way</h2>
-              <p className="hm-sub">Sell tickets and take pre-paid orders through your own Stripe or Square account. Buyers pay you directly, and payouts go straight to your bank.</p>
-              <ul className="hm-ticks">
-                <li>Ticket types with their own prices, limits and sales end dates</li>
-                <li>Prices shown with all fees included</li>
-                <li>Refunds and disputes handled in your own account</li>
-              </ul>
-              <Link href="/products/event-ticketing" className="hb hb-secondary">Explore Event Ticketing <Arrow /></Link>
-              <p className="hpay-fine">QueuedToGo adds a small booking fee to each paid order, from {feeRange} depending on your plan. You choose whether guests pay it or you do. Stripe&apos;s or Square&apos;s own card fees also apply.</p>
-            </div>
-            <div className="hpay-art rv" aria-hidden="true">
-              <div className="hpay-card"><b>Friday Night Live</b><span>General admission × 2</span><strong>$51.00</strong><em>Pay $51.00</em></div>
-              <MoneyFlow />
-              <div className="hpay-labels"><span>Buyer</span><span>Your account</span><span>Your bank</span></div>
             </div>
           </div>
         </section>
