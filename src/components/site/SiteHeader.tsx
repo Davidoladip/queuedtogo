@@ -15,7 +15,7 @@ const MENUS: Record<string, Menu> = {
   about: { id: "about", label: "About", items: ABOUT },
 };
 /** The order the top bar reads in: menus and plain links, as in the brief. */
-const BAR: (Menu | NavLink)[] = [MENUS.products, MENUS.solutions, TEMPLATES_LINK, DEMOS_LINK, PRICING_LINK, MENUS.resources, MENUS.about];
+const BAR: (Menu | NavLink)[] = [MENUS.about, MENUS.products, MENUS.solutions, TEMPLATES_LINK, DEMOS_LINK, PRICING_LINK, MENUS.resources];
 const isMenu = (x: Menu | NavLink): x is Menu => "items" in x;
 
 const Chevron = () => <svg className="sn-chev" aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;

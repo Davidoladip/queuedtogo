@@ -47,7 +47,7 @@ export function Landing() {
               </h1>
               <p className="hh-tag">Excellence in every experience.</p>
               <p className="hh-lede">Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.</p>
-              <p className="hh-note">No credit card required. Build and test before you publish.</p>
+              <p className="hh-note"><Link href="/about" className="hh-about">Learn more about QueuedToGo <Arrow /></Link></p>
             </div>
             <HeroOrbit />
             {/* Three entry points by audience. Each opens its product page, which carries sign-up and a live demo. */}

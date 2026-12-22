@@ -47,7 +47,8 @@ with sync_playwright() as p:
     check("the hero no longer has the plain product buttons", pg.locator(".hh-pbtn").count() == 0)
     check("no separate product tiles repeat the buttons", pg.locator(".hh-products").count() == 0)
     check("the lede says what it does", pg.inner_text(".hh-lede") == "Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.")
-    check("the reassurance line is under the buttons", pg.inner_text(".hh-note") == "No credit card required. Build and test before you publish.")
+    about = pg.locator(".hh").get_by_role("link", name="Learn more about QueuedToGo")
+    check("the hero links to the About page", about.count() == 1 and about.get_attribute("href") == "/about" and "No credit card required" not in pg.inner_text(".hh"))
     lg = pg.locator(".hn .brand")
     check("the logo mark comes before the name", lg.locator(".brand-mark").bounding_box()["x"] < lg.locator(".brand-name").bounding_box()["x"])
     check("the logo is the new traced mark and wordmark, white on the dark bar",
@@ -59,7 +60,7 @@ with sync_playwright() as p:
     check("the header's Get Started Free goes to sign-up", pg.locator(".hn-act").get_by_role("link", name="Get Started Free").get_attribute("href") == "/signup")
     check("log in link", pg.locator(".hn-act").get_by_role("link", name="Log In").get_attribute("href") == "/login")
     nav = [t.strip() for t in pg.locator(".sn-bar > li > a, .sn-bar > li > button").all_inner_texts()]
-    check("the navigation has Products, Solutions, Templates, Demos, Pricing, Resources and About", nav == ["Products", "Solutions", "Templates", "Demos", "Pricing", "Resources", "About"], nav)
+    check("the navigation has About first, then Products, Solutions, Templates, Demos, Pricing and Resources", nav == ["About", "Products", "Solutions", "Templates", "Demos", "Pricing", "Resources"], nav)
     for h in ["#how", "#features", "#solutions", "#pricing"]:
         check(f"the {h} section exists", pg.locator(h).count() == 1)
     check("the navigation stays on screen while scrolling", pg.locator(".hn").evaluate("e => getComputedStyle(e).position") == "sticky")
@@ -137,6 +138,7 @@ with sync_playwright() as p:
     check("no sideways scrolling on a phone", ph.evaluate("document.documentElement.scrollWidth") <= 390, ph.evaluate("document.documentElement.scrollWidth"))
     check("on a phone the menu folds into a button", not ph.locator(".sn-nav").is_visible() and ph.locator("#sn-burger").is_visible())
     ph.locator("#sn-burger").click()
+    check("the phone menu also starts with About", ph.locator("#sn-sheet summary").first.inner_text().strip() == "About")
     check("... which opens every link and Get Started Free", ph.locator("#sn-sheet").get_by_role("link", name="Pricing").is_visible() and ph.locator("#sn-sheet").get_by_role("link", name="Get Started Free").is_visible())
     ph.locator("#sn-burger").click()
     pb = [ph.locator(".hh-aud-card").nth(i).bounding_box() for i in range(3)]
