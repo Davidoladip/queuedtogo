@@ -130,6 +130,22 @@ with sync_playwright() as p:
     pg.goto(BASE + "/about")
     check("the About page links to the story", pg.locator('main a[href="/about/story"]').count() == 1)
 
+    # Pricing: each way to pay is labelled, passes are one-time, and phones show the same prices as desktop
+    def prices(page):
+        page.goto(BASE + "/pricing")
+        return page.evaluate("[...document.querySelectorAll('main .pp-price b, main .hpr-passes li b, main .pr-kinds em')].map(e => e.innerText.trim())")
+    pg.goto(BASE + "/pricing")
+    kinds = [x.strip() for x in pg.locator(".pr-kinds span").all_inner_texts()]
+    check("pricing names the three ways to pay", kinds == ["Monthly subscription", "One-time payment per event", "Booking fee per paid order"], kinds)
+    body = pg.inner_text("main")
+    check("plans are $29 / $69 / $139 a month and passes $21 / $44 / $99 once", all(x in body for x in ("Ready", "Set", "Go", "$29", "$69", "$139", "Ready Pass", "Set Pass", "Go Pass", "$21", "$44", "$99", "never renews")))
+    check("the old pass prices and plan names are gone", not any(x in body for x in ("$59", "$149", "Starter", "Up to 100 guests pass")))
+    check("passes are never called monthly", "pass" not in " ".join(t.lower() for t in pg.locator(".pp-plan").all_inner_texts()))
+    desk = prices(pg)
+    ph2 = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True).new_page()
+    check("phones show exactly the same prices as desktop", prices(ph2) == desk and len(desk) >= 7, (desk, prices(ph2)))
+    ph2.close()
+
     # Phone: burger opens a full-height menu with groups and actions
     ph = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page()
     for path in ["/", "/products/live-orders", "/solutions/pop-up-vendors", "/templates", "/demos", "/pricing", "/faq"]:

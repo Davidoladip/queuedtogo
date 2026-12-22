@@ -38,7 +38,7 @@ export function homepageStructuredData() {
             priceCurrency: "USD",
             ...(PLANS[k].price > 0 ? { priceSpecification: { "@type": "UnitPriceSpecification", price: String(PLANS[k].price), priceCurrency: "USD", unitCode: "MON" } } : {}),
           })),
-          ...PASS_ORDER.map((t) => ({ "@type": "Offer", name: `Event pass, ${PASSES[t].name.toLowerCase()}`, price: String(PASSES[t].price), priceCurrency: "USD" })),
+          ...PASS_ORDER.map((t) => ({ "@type": "Offer", name: `${PASSES[t].name}: one event, ${PASSES[t].guests.toLowerCase()} (one-time payment)`, price: String(PASSES[t].price), priceCurrency: "USD" })),
         ],
       },
       {

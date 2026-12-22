@@ -105,9 +105,10 @@ with sync_playwright() as p:
     check("... and says what that is a month", "$24.17 a month" in pg.locator(".pp-alt").first.inner_text())
     pg.get_by_role("radio", name="Monthly").click()
     check("no free trial or Free plan offered anywhere on the page", not any(x in pg.inner_text("#pricing").lower() for x in ["free trial", "free plan", "14-day"]))
-    check("plan buttons say Choose and go to sign-up", pg.get_by_role("link", name="Choose Pro").get_attribute("href") == "/signup")
+    check("plan buttons say Choose and go to sign-up", pg.get_by_role("link", name="Choose Set").get_attribute("href") == "/signup")
     passes = pg.inner_text(".hpr-passes")
-    check("event pass prices and texts", all(x in passes for x in ("$59", "$99", "$149", "300 texts", "900 texts", "2,000 texts")), passes)
+    check("single-event pass prices, names and texts", all(x in passes for x in ("$21", "$44", "$99", "Ready Pass", "Set Pass", "Go Pass", "One time", "300 texts", "900 texts", "2,000 texts")) and "$59" not in passes and "$149" not in passes, passes)
+    check("plans say they are subscriptions", pg.locator("#pricing .pp-kind").first.inner_text().startswith("Monthly subscription"))
     check("passes work for any kind of form", "orders, tickets or RSVPs" in passes)
     check("the pricing intro says building is free", "Build and test your forms for free" in pg.inner_text("#pricing"))
     first = pg.locator(".hq details").first

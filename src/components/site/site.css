@@ -216,3 +216,14 @@ a.pg-card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -22px rgb
 .hh-aud { margin-top: 18px; }
 @media (max-width: 960px) { .hh-aud { margin-top: 18px; grid-auto-rows: 1fr; } }
 @media (max-width: 520px) { .hh-aud-card { gap: 14px; padding: 18px 16px; } .hh-aud-ic { width: 46px; height: 46px; border-radius: 14px; } .hh-aud-go { width: 32px; height: 32px; } }
+
+/* Pricing page: the three ways to pay */
+.pr-kinds-sec { padding: 40px 0 0; }
+.pr-kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pr-kinds a { display: grid; gap: 4px; height: 100%; padding: 20px 22px; border-radius: 20px; text-decoration: none; color: #12251D; background: #fff; border: 1px solid #DCE8E1; transition: border-color .2s, transform .2s; }
+.pr-kinds a:hover { border-color: #3FBF86; transform: translateY(-2px); }
+.pr-kinds a:focus-visible { outline: 2px solid #1D7A50; outline-offset: 3px; }
+.pr-kinds b { font: 600 19px/1.2 var(--f-display); letter-spacing: -.02em; }
+.pr-kinds span { font-size: 14px; font-weight: 700; color: #1D7A50; }
+.pr-kinds em { font-style: normal; font-size: 14.5px; color: #4F6158; }
+@media (max-width: 760px) { .pr-kinds { grid-template-columns: minmax(0, 1fr); } }

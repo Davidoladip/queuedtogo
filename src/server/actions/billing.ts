@@ -197,7 +197,7 @@ export async function buyEventPass(orgSlug: string, formId: string, tier: PassTi
       line_items: [{ price, quantity: 1 }],
       metadata: meta,
       ...checkoutTaxOptions(),
-      payment_intent_data: { metadata: meta, description: `Event pass (${pass.name}) for "${form.title}"`.slice(0, 200) },
+      payment_intent_data: { metadata: meta, description: `${pass.name}, one-time (${pass.guests.toLowerCase()}) for "${form.title}"`.slice(0, 200) },
       custom_text: { submit: { message: "A one-time payment for this event. It does not renew. By paying you agree to the QueuedToGo Terms of Service (queuedtogo.com/terms-of-service)." } },
       success_url: `${base}?checkout={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}?checkout=cancelled`,

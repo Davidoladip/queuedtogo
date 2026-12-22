@@ -193,9 +193,9 @@ export function BillingPanel({ orgSlug, orgName, view, manage, connected, checko
       </section>
 
       <section className="panel" aria-labelledby="bl-pass">
-        <h2 id="bl-pass">Event pass</h2>
+        <h2 id="bl-pass">Single-event pass</h2>
         <p className="muted">
-          Just one event? Pay once for one form instead of a monthly plan. A pass doesn&apos;t renew, works with or without a plan, and
+          Just one event? Pay once for one form instead of a monthly plan. A pass is a one-time payment, never a subscription. It doesn&apos;t renew, works with or without a plan, and
           doesn&apos;t use your plan&apos;s live forms, replies or texts.
         </p>
         <ul className="bl-pass-inc">{PASS_INCLUDES.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -214,8 +214,9 @@ export function BillingPanel({ orgSlug, orgName, view, manage, connected, checko
                 const p = PASSES[t];
                 const owned = hasPass(t);
                 return (
-                  <article key={t} className="bl-passcard" aria-label={`${p.name} pass`}>
+                  <article key={t} className="bl-passcard" aria-label={p.name}>
                     <h3>{p.name}</h3>
+                    <p className="bl-small bl-guests">{p.guests}</p>
                     <p className="bl-price"><b>${p.price}</b><span> one time</span></p>
                     <p className="muted bl-small">{p.texts.toLocaleString("en-US")} texts included</p>
                     {owned ? <span className="pill good">Included</span> : (
@@ -236,7 +237,7 @@ export function BillingPanel({ orgSlug, orgName, view, manage, connected, checko
             <ul>
               {view.passes.map((p) => (
                 <li key={`${p.formId}-${p.tier}`}>
-                  <b>{p.title}</b> · {PASSES[p.tier].name} · {p.guestLimit === null ? `${p.used} replies` : `${p.used} of ${p.guestLimit} replies`}
+                  <b>{p.title}</b> · {PASSES[p.tier].name} ({PASSES[p.tier].guests.toLowerCase()}) · {p.guestLimit === null ? `${p.used} replies` : `${p.used} of ${p.guestLimit} replies`}
                   {p.textLimit !== null && <> · {p.textsUsed} of {p.textLimit.toLocaleString("en-US")} texts</>} · until {day(p.expiresAt)}
                 </li>
               ))}

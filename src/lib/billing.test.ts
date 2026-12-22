@@ -57,9 +57,12 @@ describe("plans", () => {
       expect(JSON.parse(m![1])).toEqual(PLANS[key].limits);
     }
   });
-  it("are priced $29 / $69 / $139 with passes at $59 / $99 / $149", () => {
+  it("are Ready $29 / Set $69 / Go $139 a month, with one-time passes at $21 / $44 / $99", () => {
     expect([PLANS.starter.price, PLANS.pro.price, PLANS.events.price]).toEqual([29, 69, 139]);
-    expect([PASSES["100"].price, PASSES["300"].price, PASSES.unlimited.price]).toEqual([59, 99, 149]);
+    expect([PLANS.starter.name, PLANS.pro.name, PLANS.events.name]).toEqual(["Ready", "Set", "Go"]);
+    expect([PASSES["100"].price, PASSES["300"].price, PASSES.unlimited.price]).toEqual([21, 44, 99]);
+    expect([PASSES["100"].name, PASSES["300"].name, PASSES.unlimited.name]).toEqual(["Ready Pass", "Set Pass", "Go Pass"]);
+    expect([PASSES["100"].guestLimit, PASSES["300"].guestLimit]).toEqual([100, 300]);
     expect([PASSES["100"].texts, PASSES["300"].texts, PASSES.unlimited.texts]).toEqual([300, 900, 2000]);
     expect(PASSES.unlimited.guestLimit).toBeNull();
   });
@@ -115,6 +118,10 @@ describe("event passes", () => {
     expect(t.event_passes[0]).toMatchObject({ status: "paid", stripe_payment_intent: "pi_PASS000001" });
     expect(String(t.event_passes[0].expires_at)).toMatch(/^2027-01-30/);
   });
+  it("bought at the old price before the change still activate at that price", async () => {
+    const t = { ...tables(), event_passes: [{ ...tables().event_passes[0], amount_cents: 5900 }] as R[] };
+    expect(await markPassPaid(fakeAdmin(t), session({ amount_total: 5900, amount_subtotal: 5900 }))).toBe("paid");
+  });
   it("aren't unlocked by an unpaid, underpaid, mismatched or other business's session", async () => {
     for (const bad of [{ payment_status: "unpaid" }, { amount_total: 100 }, { id: "cs_test_OTHER0001" }, { metadata: { org_id: "22222222-2222-4222-8222-222222222222", pass_id: "p1" } }]) {
       const t = tables();
@@ -149,8 +156,23 @@ describe("Stripe prices", () => {
   it("create the product and price the first time", async () => {
     const { stripe, created } = fake(null);
     expect(await ensurePrice(stripe, { pass: "300" })).toBe("price_NEW");
-    expect(created[0]).toMatchObject({ product: "prod_NEW", unit_amount: 9900, lookup_key: "qtg_pass_300" });
+    expect(created[0]).toMatchObject({ product: "prod_NEW", unit_amount: 4400, lookup_key: "qtg_pass_300" });
     expect(created[0].recurring).toBeUndefined();
+  });
+  it("replace a pass's old $59 / $99 / $149 price with the new one-time amount, on the same product", async () => {
+    for (const [tier, oldCents, newCents] of [["100", 5900, 2100], ["300", 9900, 4400], ["unlimited", 14900, 9900]] as const) {
+      const { stripe, created } = fake({ id: "price_OLD", unit_amount: oldCents, currency: "usd", product: "prod_PASS" });
+      expect(await ensurePrice(stripe, { pass: tier })).toBe("price_NEW");
+      expect(created[0]).toMatchObject({ product: "prod_PASS", unit_amount: newCents, lookup_key: `qtg_pass_${tier}`, transfer_lookup_key: true });
+      expect(created[0].recurring).toBeUndefined();
+    }
+  });
+  it("keep plan prices on the same lookup keys, so subscribers are untouched", async () => {
+    for (const [plan, cents] of [["starter", 2900], ["pro", 6900], ["events", 13900]] as const) {
+      const { stripe, created } = fake({ id: "price_LIVE", unit_amount: cents, currency: "usd", product: "prod_PLAN" });
+      expect(await ensurePrice(stripe, { plan })).toBe("price_LIVE");
+      expect(created).toHaveLength(0);
+    }
   });
 });
 

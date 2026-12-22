@@ -339,15 +339,15 @@ export function Landing() {
           <div className="hm-in">
             <div className="hs-head hs-center rv">
               <h2 id="hm-price" className="hm-h2">Simple pricing</h2>
-              <p className="hm-sub">Build and test your forms for free. Go live with a plan, or pay once with an event pass. Change or cancel any time.</p>
+              <p className="hm-sub">Build and test your forms for free. Go live with a monthly plan, or pay once for a single event. Change or cancel any time.</p>
             </div>
             <div className="rv"><PricingPlans /></div>
             <p className="hpr-more rv"><Link href="/pricing" className="hb hb-secondary">View Pricing <Arrow /></Link></p>
             <div className="hpr-passes rv" aria-labelledby="hm-pass-h">
-              <div><h3 id="hm-pass-h">Just one event? Get an event pass</h3><p>Pay once for one form: orders, tickets or RSVPs. It doesn&apos;t renew, includes the sealed envelope and every design, and lasts until 30 days after your event.</p></div>
+              <div><span className="pr-kind">One-time payment per event</span><h3 id="hm-pass-h">Just one event? Get a single-event pass</h3><p>Pay once for one form: orders, tickets or RSVPs. It isn&apos;t a subscription and never renews. It includes the sealed envelope and every design, and lasts until 30 days after your event.</p></div>
               <ul>
                 {PASS_ORDER.map((t) => (
-                  <li key={t}><b>${PASSES[t].price}</b><span>{PASSES[t].name}</span><small>{PASSES[t].texts.toLocaleString("en-US")} texts included</small></li>
+                  <li key={t}><b>${PASSES[t].price}</b><span>{PASSES[t].name}<em>{PASSES[t].guests}</em></span><small>One time · {PASSES[t].texts.toLocaleString("en-US")} texts included</small></li>
                 ))}
               </ul>
             </div>

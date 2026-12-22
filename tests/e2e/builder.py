@@ -405,7 +405,7 @@ with sync_playwright() as p:
     pg.locator("button", has_text="Settings").first.click()
     cov = pg.get_by_label("Show a cover page first")
     if not cov.is_checked(): cov.check()
-    check("the envelope switch says which plans include it", pg.get_by_text("Included with Pro, Events and event passes").count() >= 1)
+    check("the envelope switch says which plans include it", pg.get_by_text("Included with Set, Go and every single-event pass").count() >= 1)
 
     check("no browser errors", not errors, errors[:5])
     b.close()

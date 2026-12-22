@@ -574,3 +574,10 @@
 .sp-chips { align-items: flex-start; }
 .fs-tabs button { white-space: nowrap; }
 @media (max-width: 720px) { .fs-tabs button { padding: 10px 6px; font-size: 13.5px; } .fs-pick { gap: 6px; } .fs-chip { padding: 9px 10px; } }
+
+/* Pricing: how each price is paid */
+.pp-kind { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #1D7A50; }
+.pp-plan.pick .pp-kind { color: #7FE3B4; }
+.pp-kind + .pp-alt { margin-top: 2px; }
+.pr-kind { display: inline-block; margin-bottom: 10px; padding: 5px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 700; color: #145C3B; background: #E3F6EC; box-shadow: inset 0 0 0 1px rgba(29,122,80,.2); }
+.hpr-passes li span em { display: block; font-style: normal; font-weight: 500; font-size: 13.5px; color: var(--soft); }

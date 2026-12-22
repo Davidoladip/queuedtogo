@@ -12,6 +12,7 @@ import { deleteForm } from "@/server/actions/forms";
 import { ColorInput, NumberInput, Seg, Select, TextInput, Toggle } from "./controls";
 import { formIsPaid, refundText, type FeePayer, type RefundPolicy } from "@/lib/pricing";
 import type { PaymentsStatus } from "@/lib/payments";
+import { PLANS } from "@/lib/plans";
 import type { Status, Update, Upload } from "./Builder";
 
 type Props = {
@@ -171,7 +172,7 @@ export function SettingsPanel({ form, update, orgSlug, siteUrl, status, version,
               hint="A soft metallic shine on the heading, made from your button colour (Design → Global theme → Buttons)." />
             <Toggle label="Start in a sealed envelope" checked={form.settings.cover.envelope.on}
               onChange={(v) => { update((d) => { d.settings.cover.envelope.on = v; }); if (v) onPreviewEnvelope(); }}
-              hint="Guests first see a sealed envelope. They tap the seal, the flap lifts and your invitation slides out. Included with Pro, Events and event passes." />
+              hint={`Guests first see a sealed envelope. They tap the seal, the flap lifts and your invitation slides out. Included with ${PLANS.pro.name}, ${PLANS.events.name} and every single-event pass.`} />
             {form.settings.cover.envelope.on && (
               <div className="b-env form">
                 <div>

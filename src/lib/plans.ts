@@ -22,19 +22,19 @@ export const PLANS: Record<PlanKey, Plan> = {
     features: ["1 live form", "50 replies a month", "Production board and email updates"],
   },
   starter: {
-    key: "starter", name: "Starter", price: 29, annual: 290, blurb: "For a small shop doing regular events.",
+    key: "starter", name: "Ready", price: 29, annual: 290, blurb: "For a small shop doing regular events.",
     limits: { live_forms: 3, members: 2, monthly_replies: 500, monthly_texts: 0 },
     features: ["3 live forms", "500 replies a month", "2 team members", "All form designs and RSVP"],
   },
   pro: {
-    key: "pro", name: "Pro", price: 69, annual: 690, blurb: "For busy vendors and growing teams.",
+    key: "pro", name: "Set", price: 69, annual: 690, blurb: "For busy vendors and growing teams.",
     limits: { live_forms: null, members: 5, monthly_replies: null, monthly_texts: 1000 },
     features: ["Unlimited live forms and replies", "5 team members", "1,000 texts a month", "Event-day tools"],
   },
   events: {
-    key: "events", name: "Events", price: 139, annual: 1390, blurb: "For planners and venues running many events.",
+    key: "events", name: "Go", price: 139, annual: 1390, blurb: "For planners and venues running many events.",
     limits: { live_forms: null, members: 15, monthly_replies: null, monthly_texts: 3000 },
-    features: ["Everything in Pro", "15 team members", "3,000 texts a month", "Priority help"],
+    features: ["Everything in Set", "15 team members", "3,000 texts a month", "Priority help"],
   },
 };
 /** The plans on sale, in order. */
@@ -43,17 +43,27 @@ export const PAID_PLANS: PaidPlan[] = PLAN_ORDER;
 export const isPaidPlan = (v: unknown): v is PaidPlan => v === "starter" || v === "pro" || v === "events";
 
 export type PassTier = "100" | "300" | "unlimited";
-/** A one-time pass for one event's form: replies (guests or orders) up to `guestLimit`, and `texts` text messages. */
-export type Pass = { tier: PassTier; name: string; price: number; guestLimit: number | null; texts: number };
+/**
+ * A one-time pass for one event's form: replies (guests or orders) up to `guestLimit`, and `texts` text messages.
+ * One payment, never a subscription. The tier keys stay "100" / "300" / "unlimited" so passes already sold keep working.
+ */
+export type Pass = { tier: PassTier; name: string; guests: string; price: number; guestLimit: number | null; texts: number };
 export const PASSES: Record<PassTier, Pass> = {
-  "100": { tier: "100", name: "Up to 100 guests", price: 59, guestLimit: 100, texts: 300 },
-  "300": { tier: "300", name: "Up to 300 guests", price: 99, guestLimit: 300, texts: 900 },
-  unlimited: { tier: "unlimited", name: "Unlimited guests", price: 149, guestLimit: null, texts: 2000 },
+  "100": { tier: "100", name: "Ready Pass", guests: "Up to 100 guests", price: 21, guestLimit: 100, texts: 300 },
+  "300": { tier: "300", name: "Set Pass", guests: "Up to 300 guests", price: 44, guestLimit: 300, texts: 900 },
+  unlimited: { tier: "unlimited", name: "Go Pass", guests: "Unlimited guests", price: 99, guestLimit: null, texts: 2000 },
 };
 /** What every pass includes, besides its guests and texts. */
 export const PASS_INCLUDES = ["Any kind of form: orders, tickets or RSVPs", "The sealed envelope opening and every design", "Lasts until 30 days after your event"];
 export const PASS_ORDER: PassTier[] = ["100", "300", "unlimited"];
 export const isPassTier = (v: unknown): v is PassTier => v === "100" || v === "300" || v === "unlimited";
+
+/** How each kind of purchase is paid, in the words shown next to its prices. */
+export const PAYMENT_TYPE = {
+  plan: "Monthly subscription",
+  pass: "One-time payment per event",
+  fee: "Booking fee per paid order",
+} as const;
 
 /** Billing period of a plan. */
 export type Interval = "month" | "year";

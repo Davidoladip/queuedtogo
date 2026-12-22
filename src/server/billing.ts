@@ -26,13 +26,13 @@ export function checkoutTaxOptions(): Partial<Stripe.Checkout.SessionCreateParam
   return { automatic_tax: { enabled: true }, billing_address_collection: "required", customer_update: { address: "auto", name: "auto" } };
 }
 
-const PRODUCT_NAMES: Record<string, string> = {
-  qtg_starter_monthly: "QueuedToGo Starter",
-  qtg_pro_monthly: "QueuedToGo Pro",
-  qtg_events_monthly: "QueuedToGo Events",
-  qtg_pass_100: "Event invitation pass: up to 100 guests",
-  qtg_pass_300: "Event invitation pass: up to 300 guests",
-  qtg_pass_unlimited: "Event invitation pass: unlimited guests",
+export const PRODUCT_NAMES: Record<string, string> = {
+  qtg_starter_monthly: "QueuedToGo Ready plan",
+  qtg_pro_monthly: "QueuedToGo Set plan",
+  qtg_events_monthly: "QueuedToGo Go plan",
+  qtg_pass_100: "QueuedToGo Ready Pass (one event, up to 100 guests)",
+  qtg_pass_300: "QueuedToGo Set Pass (one event, up to 300 guests)",
+  qtg_pass_unlimited: "QueuedToGo Go Pass (one event, unlimited guests)",
 };
 
 type PriceItem = { plan: PaidPlan; interval?: Interval } | { pass: PassTier };
