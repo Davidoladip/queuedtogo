@@ -25,11 +25,26 @@ with sync_playwright() as p:
     check("page title", pg.title() == "QueuedToGo: live orders, event ticketing and digital invitations in one platform", pg.title())
     check("one main heading with the new promise", pg.locator("h1").count() == 1 and pg.inner_text("h1").replace("\n", " ").split() == "Every event. Every order. Every detail. In motion.".split(), pg.inner_text("h1"))
     hero = pg.locator(".hh")
-    cta = hero.locator(".hh-cta a")
     check("the tagline sits under the headline", pg.inner_text(".hh-tag") == "Excellence in every experience." and pg.locator(".hh-tag").bounding_box()["y"] > pg.locator("h1").bounding_box()["y"] + pg.locator("h1").bounding_box()["height"] - 2)
-    btns = pg.evaluate("[...document.querySelectorAll('.hh .hh-cta a')].map(a => [a.innerText.trim(), a.getAttribute('href')])")
-    check("the hero buttons are the three products", btns == [["Live Orders", "/products/live-orders"], ["Event Ticketing", "/products/event-ticketing"], ["Digital Invitations", "/products/digital-invitations"]], btns)
-    check("the hero no longer has Get Started Free or Explore Live Demos", hero.get_by_role("link", name="Get Started Free").count() == 0 and hero.get_by_role("link", name="Explore Live Demos").count() == 0)
+    cards = pg.evaluate("[...document.querySelectorAll('.hh-aud a')].map(a => [a.querySelector('b').innerText, a.querySelector('small').innerText, a.getAttribute('href'), !!a.querySelector('.hh-aud-ic svg'), !!a.querySelector('.hh-aud-go svg')])")
+    check("the hero has three audience cards with title, description, icon and arrow", cards == [
+        ["Live Event Vendors", "Manage orders, queues and on-site guest experiences.", "/products/live-orders", True, True],
+        ["Ticketed Event Hosts", "Create events, sell tickets and manage attendees.", "/products/event-ticketing", True, True],
+        ["Invitation & RSVP Experiences", "Create beautiful digital invitations and manage RSVPs.", "/products/digital-invitations", True, True]], cards)
+    boxes = [pg.locator(".hh-aud-card").nth(i).bounding_box() for i in range(3)]
+    check("on desktop the cards sit in one row of equal height", len({round(b["y"]) for b in boxes}) == 1 and len({round(b["height"]) for b in boxes}) == 1, boxes)
+    check("the cards show on a laptop screen without scrolling", max(b["y"] + b["height"] for b in boxes) <= 900, boxes)
+    c0 = pg.locator(".hh-aud-card").first
+    before = c0.evaluate("e => getComputedStyle(e).borderColor"); c0.hover(); pg.wait_for_timeout(400)
+    check("hovering a card lights its border", c0.evaluate("e => getComputedStyle(e).borderColor") != before)
+    pg.mouse.move(5, 5)
+    pg.locator(".hh-aud-card").nth(1).focus()
+    check("cards are reachable by keyboard with a visible focus ring", pg.evaluate("getComputedStyle(document.activeElement).outlineStyle") == "solid")
+    for i, path in enumerate(["/products/live-orders", "/products/event-ticketing", "/products/digital-invitations"]):
+        pg.locator(".hh-aud-card").nth(i).click(); pg.wait_for_url("**" + path)
+        check(f"card {i + 1} opens {path}, which has sign-up and a demo", pg.get_by_role("link", name="Get Started Free").count() >= 1 and pg.locator('a[href^="/demo"]').count() >= 1)
+        pg.go_back(); pg.wait_for_selector(".hh-aud-card")
+    check("the hero no longer has the plain product buttons", pg.locator(".hh-pbtn").count() == 0)
     check("no separate product tiles repeat the buttons", pg.locator(".hh-products").count() == 0)
     check("the lede says what it does", pg.inner_text(".hh-lede") == "Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.")
     check("the reassurance line is under the buttons", pg.inner_text(".hh-note") == "No credit card required. Build and test before you publish.")
@@ -111,10 +126,10 @@ with sync_playwright() as p:
     ph.locator("#sn-burger").click()
     check("... which opens every link and Get Started Free", ph.locator("#sn-sheet").get_by_role("link", name="Pricing").is_visible() and ph.locator("#sn-sheet").get_by_role("link", name="Get Started Free").is_visible())
     ph.locator("#sn-burger").click()
-    pb = [ph.locator(".hh-pbtn").nth(i).bounding_box() for i in range(3)]
-    check("on a phone the three product buttons stack, full width", pb[0]["y"] < pb[1]["y"] < pb[2]["y"] and all(b["width"] > 300 for b in pb), pb)
-    hb2, sb2 = ph.locator(".hh .hh-cta").bounding_box(), ph.locator(".ho").bounding_box()
-    check("on a phone the 3D scene comes after the headline and buttons", sb2["y"] >= hb2["y"] + hb2["height"] - 10, (hb2, sb2))
+    pb = [ph.locator(".hh-aud-card").nth(i).bounding_box() for i in range(3)]
+    check("on a phone the three cards stack, full width, right under the copy", pb[0]["y"] < pb[1]["y"] < pb[2]["y"] and all(b["width"] > 330 for b in pb) and pb[0]["y"] < ph.locator(".ho").bounding_box()["y"], pb)
+    hb2, sb2 = ph.locator(".hh-aud").bounding_box(), ph.locator(".ho").bounding_box()
+    check("on a phone the 3D scene comes after the headline and cards", sb2["y"] >= hb2["y"] + hb2["height"] - 10, (hb2, sb2))
     ph.screenshot(path=f"{SHOTS}/home-phone.png", full_page=True)
 
 

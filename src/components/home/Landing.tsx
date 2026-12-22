@@ -11,7 +11,7 @@ import { HowItWorks } from "./HowItWorks";
 import { PricingPlans } from "./PricingPlans";
 import { MarketingShell } from "@/components/site/MarketingShell";
 import { NavIcon, Arrow } from "@/components/site/NavIcon";
-import { PRODUCTS, SOLUTIONS } from "@/lib/site-nav";
+import { SOLUTIONS, type NavIcon as NavIconKind } from "@/lib/site-nav";
 
 /** The public homepage (signed-out visitors). Every claim here is something the product does today. */
 const pct = (r: number) => `${+(r * 100).toFixed(1)}%`;
@@ -27,6 +27,12 @@ const USES = [
   { k: "tickets", d: "Ticket types, limits and sales end dates, paid to your own Stripe or Square account." },
 ].map((u, i) => ({ ...u, href: SOLUTIONS[i].href, t: SOLUTIONS[i].label }));
 
+const AUDIENCES: { title: string; desc: string; href: string; icon: NavIconKind }[] = [
+  { title: "Live Event Vendors", desc: "Manage orders, queues and on-site guest experiences.", href: "/products/live-orders", icon: "store" },
+  { title: "Ticketed Event Hosts", desc: "Create events, sell tickets and manage attendees.", href: "/products/event-ticketing", icon: "tickets" },
+  { title: "Invitation & RSVP Experiences", desc: "Create beautiful digital invitations and manage RSVPs.", href: "/products/digital-invitations", icon: "mail" },
+];
+
 export function Landing() {
   return (
     <MarketingShell>
@@ -40,17 +46,19 @@ export function Landing() {
               </h1>
               <p className="hh-tag">Excellence in every experience.</p>
               <p className="hh-lede">Manage live orders, create unforgettable guest experiences and keep your entire event running smoothly — all from one platform.</p>
-              {/* One button per product. The invitations label becomes "Free Digital Invitations" when the free invitation plan ships. */}
-              <nav className="hh-cta hh-prods" aria-label="QueuedToGo products">
-                {PRODUCTS.map((p) => (
-                  <Link key={p.href} href={p.href} className="hb hb-lg hh-pbtn">
-                    {p.icon && <NavIcon kind={p.icon} size={20} />}{p.label}
-                  </Link>
-                ))}
-              </nav>
               <p className="hh-note">No credit card required. Build and test before you publish.</p>
             </div>
             <HeroOrbit />
+            {/* Three entry points by audience. Each opens its product page, which carries sign-up and a live demo. */}
+            <nav className="hh-aud" aria-label="Find the QueuedToGo experience for you">
+              {AUDIENCES.map((a) => (
+                <Link key={a.href} href={a.href} className="hh-aud-card">
+                  <span className="hh-aud-ic" aria-hidden="true"><NavIcon kind={a.icon} size={24} /></span>
+                  <span className="hh-aud-tx"><b>{a.title}</b><small>{a.desc}</small></span>
+                  <span className="hh-aud-go" aria-hidden="true"><Arrow /></span>
+                </Link>
+              ))}
+            </nav>
           </div>
         </section>
 

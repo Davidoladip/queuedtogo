@@ -2,7 +2,7 @@
 import { storyReady } from "@/lib/marketing/story";
 
 export type NavLink = { href: string; label: string; desc?: string; icon?: NavIcon };
-export type NavIcon = "orders" | "tickets" | "invites" | "stitch" | "spark" | "briefcase" | "tent" | "rings" | "calendar" | "help" | "rocket" | "book" | "faq" | "info" | "mail";
+export type NavIcon = "orders" | "tickets" | "invites" | "stitch" | "spark" | "briefcase" | "tent" | "rings" | "calendar" | "help" | "rocket" | "book" | "faq" | "info" | "mail" | "store";
 
 export const PRODUCTS: NavLink[] = [
   { href: "/products/live-orders", label: "Live Orders", desc: "Manage live ordering, production and fulfillment.", icon: "orders" },
