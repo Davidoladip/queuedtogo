@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { MarketingShell } from "@/components/site/MarketingShell";
 import { CtaBand, PageHero, SectionHead } from "@/components/site/Sections";
+import { storyReady } from "@/lib/marketing/story";
 import { NavIcon } from "@/components/site/NavIcon";
 import { LEGAL } from "@/lib/legal";
 import { PRODUCTS, SOLUTIONS } from "@/lib/site-nav";
@@ -50,7 +51,7 @@ export default function AboutPage() {
           <ul className="pg-cards">
             {SOLUTIONS.map((s) => <li key={s.href} className="rv"><Link href={s.href} className="pg-card"><span className="pg-card-tx">{s.icon && <span className="sn-ic"><NavIcon kind={s.icon} /></span>}<b>{s.label}</b><span>{s.desc}</span></span></Link></li>)}
           </ul>
-          <p className="pg-also rv">QueuedToGo is made by {LEGAL.operator} in {LEGAL.address}. Questions? <Link href="/contact">Get in touch</Link>.</p>
+          <p className="pg-also rv">QueuedToGo is made by {LEGAL.operator} in {LEGAL.address}. {storyReady() && <><Link href="/about/story">Read our story</Link>. </>}Questions? <Link href="/contact">Get in touch</Link>.</p>
         </div>
       </section>
 

@@ -28,7 +28,7 @@ PAGES = {
     "/demos": None,
     "/pricing": "Simple pricing for every kind of event.",
     "/help": None, "/getting-started": None, "/tutorials": None, "/faq": None,
-    "/about": None, "/contact": None,
+    "/about": None, "/about/story": "Born from Courage. Built for Excellence.", "/contact": None,
 }
 
 with sync_playwright() as p:
@@ -64,10 +64,11 @@ with sync_playwright() as p:
         r = pg.request.get(BASE + href, max_redirects=5)
         if r.status >= 400: bad.append((href, r.status))
     check(f"all {len(links)} internal links resolve", not bad, bad)
-    check("no Blog link and no unfinished Our Story link anywhere", not any(h.startswith("/blog") or h == "/about/story" for h in links), [h for h in links if "blog" in h or "story" in h])
+    check("no Blog link anywhere", not any(h.startswith("/blog") for h in links), [h for h in links if "blog" in h])
+    check("Our Story is linked from the site", "/about/story" in links)
 
     # Unknown slugs and the unpublished story page are 404s
-    for path in ["/products/nope", "/solutions/nope", "/about/story"]:
+    for path in ["/products/nope", "/solutions/nope"]:
         check(f"{path} is not found", pg.request.get(BASE + path).status == 404)
 
     # Desktop dropdowns: click, keyboard, Escape, outside click
@@ -100,7 +101,7 @@ with sync_playwright() as p:
     check("the current section is marked", pg.locator("#sn-btn-resources").get_attribute("aria-current") is not None or pg.locator('.sn [aria-current="page"]').count() >= 1)
     pg.locator("#sn-btn-about").click()
     ab = [x.strip().split("\n")[0] for x in pg.locator("#sn-panel-about a.sn-link").all_inner_texts()]
-    check("About lists About and Contact (the story waits for its text)", ab == ["About QueuedToGo", "Contact"], ab)
+    check("About lists About, Our Story and Contact", ab == ["About QueuedToGo", "Our Story", "Contact"], ab)
     pg.locator("#sn-btn-about").click()
     pg.locator("#sn-btn-products").hover(); pg.wait_for_timeout(300)
     check("hovering opens a menu with a mouse", pg.locator("#sn-panel-products").is_visible())
@@ -119,6 +120,15 @@ with sync_playwright() as p:
         pg.goto(BASE + x)
         if "threadtogo" in pg.inner_text("main").lower(): bad_tt.append(x)
     check("ThreadToGo is never shown as a sample brand or form", not bad_tt, bad_tt)
+
+    # Our Story: the founder's words, unchanged, with the two key lines as pull quotes
+    pg.goto(BASE + "/about/story")
+    body = pg.inner_text("main")
+    check("the story opens with its first line under the title", "QueuedToGo was born from a journey that began with a little fear" in pg.inner_text(".pg-hero"))
+    check("the story ends with its closing line", "created for those who believe every detail matters." in body)
+    check("two lines are set as pull quotes", [q.strip() for q in pg.locator(".pg-quote").all_inner_texts()] == ["When excellence is the standard, no detail is too small.", "Because excellence shouldn’t be a luxury. It should be accessible."])
+    pg.goto(BASE + "/about")
+    check("the About page links to the story", pg.locator('main a[href="/about/story"]').count() == 1)
 
     # Phone: burger opens a full-height menu with groups and actions
     ph = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page()

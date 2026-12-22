@@ -218,7 +218,7 @@ with sync_playwright() as p:
     txt = pg.request.get(BASE + "/robots.txt").text()
     check("robots.txt allows the site, blocks API routes and points to the sitemap", "Allow: /" in txt and "Disallow: /api/" in txt and "Sitemap: " in txt and "Disallow: /\n" not in txt, txt)
     sm = pg.request.get(BASE + "/sitemap.xml").text()
-    check("sitemap lists the public pages and no private ones", all(f"/{p}</loc>" in sm for p in ["", "signup", "privacy", "terms", "terms-of-service", "demos", "pricing", "products/live-orders", "solutions/weddings"]) and "/w/" not in sm and "/demo/" not in sm and "/demo</loc>" not in sm and "/about/story" not in sm, sm[:300])
+    check("sitemap lists the public pages and no private ones", all(f"/{p}</loc>" in sm for p in ["", "signup", "privacy", "terms", "terms-of-service", "demos", "pricing", "products/live-orders", "solutions/weddings"]) and "/w/" not in sm and "/demo/" not in sm and "/demo</loc>" not in sm and "/about/story</loc>" in sm, sm[:300])
     home = pg.request.get(BASE + "/").text()
     m = _re.search(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', home, _re.S)
     types = [g["@type"] for g in _json.loads(m.group(1))["@graph"]] if m else []
